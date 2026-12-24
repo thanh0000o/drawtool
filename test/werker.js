@@ -1,6 +1,6 @@
 // Draait de werker zonder browser: tekent, haalt terug, doet opnieuw en kijkt of alles klopt.
 const fs=require('fs'),src=['engine.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
-const uit=[],zelf={postMessage:m=>uit.push(m)};const M=new Function('zelf',src+'\nreturn { K, BR, mesh, parts: () => parts, undoL: () => undoL, sw: swatch }')(zelf);
+const uit=[],zelf={postMessage:m=>uit.push(m)};const M=new Function('zelf',src+'\nruimte = 2e9; return { K, BR, mesh, parts: () => parts, undoL: () => undoL, sw: swatch }')(zelf);
 const zend=(t,d={})=>{uit.length=0;const a=performance.now();zelf.onmessage({data:{t,...d}});return{ms:performance.now()-a,s:uit.find(m=>m.t=='stand'),f:uit.find(m=>m.t=='fout')}};
 const som=()=>M.parts().map(p=>{let a=0,b=0;for(let i=0;i<p.f.length;i++){a+=p.f[i]*((i%97)+1);b+=p.c[i]*((i%31)+1)+p.cm[i]}return[p.n.join('x'),a.toFixed(2),b,p.nq].join()}).sort().join('|');
 const heelGelijk=()=>M.parts().every(p=>M.mesh(p).nq==p.nq);
@@ -11,6 +11,11 @@ stap('klei',zend('streek',{o:o('klei',S(-1.6,0,3.2,.2)),Ts:[E1]}));stap('chroom 
 stap('groef',zend('streek',{o:o('klei',S(-1.4,0,2.8,.1),{stapel:'druk',set:{...M.BR.klei.set,size:.05}}),Ts:[E1]}));stap('gat',zend('streek',{o:o('klei',S(.8,-.3,.1,.5),{stapel:'snij',set:{...M.BR.klei.set,size:.05}}),Ts:[E1]}));
 stap('gespiegeld los van elkaar',zend('streek',{o:o('lak',S(1.4,1,.6,.1)),Ts:[E1,{...E1,a:-1}]}));stap('rondom 8',zend('streek',{o:o('doorn',S(0,-1.2,.7,.1)),Ts:Array.from({length:8},(_,i)=>{const c=Math.cos(i*Math.PI/4),s=Math.sin(i*Math.PI/4);return{a:c,b:s,c:-s,d:c,x:0,y:-1.2*(1-c)-1.2*0*s,...(i?{x:-1.2*s,y:-1.2+1.2*c}:{x:0,y:0})}})}));
 stap('laag 2',zend('streek',{o:o('parel',S(-1,.1,2,.3),{laag:2}),Ts:[E1]}));for(let i=0;i<6;i++)stap('klei '+i,zend('streek',{o:o('klei',S(-1.6+i*.2,-.5+i*.2,2,.15)),Ts:[E1]}));
+const cirkel=(x,y,r)=>Array.from({length:40},(_,i)=>[x+Math.cos(i/40*6.2832)*r,y+Math.sin(i/40*6.2832)*r,0,1]);zend('nieuw');H.push(som());n++;
+stap('bol met rand',zend('streek',{o:o('klei',cirkel(0,0,.6),{vul:'kussen',vorm:'cirkel',dicht:true,vast:true,rand:.06,set:{...M.BR.klei.set,bol:1}}),Ts:[E1]}));
+for(const [k,a,r] of [['rechts',0,1],['links',0,-1],['boven',1,1],['onder',1,-1],['achter',2,-1],['voor',2,1]]){const v=M.parts().map(p=>[...p.lo,...p.hi]);const L0=Math.min(...v.map(q=>q[a])),H0=Math.max(...v.map(q=>q[a+3]));zend('kant',{kant:k});stap('neus op '+k,zend('streek',{o:o('noppen',[[0,0,0,1]],{kant:k,stapel:'los',set:{...M.BR.noppen.set,size:.1}}),Ts:[E1]}));const w=M.parts(),L1=Math.min(...w.map(q=>q.lo[a])),H1=Math.max(...w.map(q=>q.hi[a]));const goed=r>0?H1>H0+.05&&Math.abs(L1-L0)<.02:L1<L0-.05&&Math.abs(H1-H0)<.02;if(!goed){ok=false;console.log('  VERKEERDE KANT',k,L0,H0,L1,H1)}}
+zend('kant',{kant:'rechts'});stap('gat van opzij',zend('streek',{o:o('klei',S(-.2,.2,.4,.02),{kant:'rechts',stapel:'snij',set:{...M.BR.klei.set,size:.06}}),Ts:[E1]}));stap('groef van boven',zend('streek',{o:o('klei',S(-.4,.1,.8,.02),{kant:'boven',stapel:'druk',set:{...M.BR.klei.set,size:.06}}),Ts:[E1]}));
+stap('oren aan beide kanten',zend('streek',{o:o('lak',S(-.2,.5,.3,.05),{kant:'rechts',beide:true}),Ts:[E1]}));const g0=M.parts()[0];stap('platter',zend('deel',{id:g0.id,wat:'platter'}));stap('dieper',zend('deel',{id:M.parts()[0].id,wat:'diepte',kant:'rechts',z:.8}));zend('kant',{kant:'voor'});
 stap('schuif',zend('schuif',{id:M.parts()[0].id,d:[5,3,2]}));stap('draai',zend('deel',{id:M.parts()[0].id,wat:'links'}));
 let g=0;for(let i=n-1;i>=0;i--){zend('terug');if(som()!=H[i]){g++;console.log('TERUG KLOPT NIET',i)}}for(let i=1;i<=n;i++){zend('opnieuw');if(som()!=H[i]){g++;console.log('OPNIEUW KLOPT NIET',i)}}
 console.log(ok&&!g?'alles klopt':'FOUT',n,'stappen terug en opnieuw');process.exit(ok&&!g?0:1);
