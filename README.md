@@ -53,7 +53,7 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `src/engine.js` | van streek naar volume naar net, en alle exportformaten |
 | `src/werker.js` | houdt de tekening bij op de achtergrond: tegels, lagen, terug en opnieuw, bewaren |
 | `src/app.js` | beeld, invoer, knoppen |
-| `src/voorbeelden.js` | klare vormen en de vier voorbeelden |
+| `src/voorbeelden.js` | klare vormen en de drie voorbeelden |
 | `src/index.html` | opmaak |
 | `src/hdri/` | de HDRI-foto's, omgezet naar kleine webp-bestanden |
 | `build.py` | maakt `dist/kneed.html` (alles in één) en `dist/web.html` (three.js via cdnjs) |
