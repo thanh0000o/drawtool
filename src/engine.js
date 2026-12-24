@@ -58,9 +58,14 @@ const CHIPS = ['#e23b2e', '#2f62c9', '#f0b429', '#23955a', '#1c1c1f', '#f28ab2',
 const lin = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 
+// creatieve instellingen op hun neutrale stand
+const NEUTRAAL = { ritme: 0, ritmel: 1, golf: 0, golfl: 1, punt: 1, tussen: 1, lang: 1, pschaal: 1, psterk: 1, pdraai: 0 };
+// eigen glans, metaal en korrel uit de instellingen, in stappen van 5% zodat het aantal stalen klein blijft
+const eigenMat = (br, s) => s?.ruw == null ? null : [s.metaal, s.ruw, s.korrel].map(v => Math.round(Math.max(0, Math.min(1, +v || 0)) * 20) / 20).concat(BR[br].mat[3]);
+
 // staal = kleur + materiaal; mats = wat er uiteindelijk naar Blender gaat
-function swatch(hex, br, plat) {
-  const m = plat ? [0, .55, 0, 0] : BR[br].mat, key = hex + m.join() + (BR[br].chips && !plat ? 'c' : '');
+function swatch(hex, br, plat, eigen) {
+  const m = plat ? [0, .55, 0, 0] : Array.isArray(eigen) && eigen.length == 4 && eigen.every(Number.isFinite) ? eigen : BR[br].mat, key = hex + m.join() + (BR[br].chips && !plat ? 'c' : '');
   if (K.swKey[key] == null) { if (K.sw.length > 250) return 0; K.swKey[key] = K.sw.push({ hex, br, m, chips: !!(BR[br].chips && !plat), plat: !!plat }) - 1 }
   return K.swKey[key];
 }
@@ -89,47 +94,57 @@ const STEMPEL = {
   kruis: [[.32, .95], [-.32, .95], [-.32, .32], [-.95, .32], [-.95, -.32], [-.32, -.32], [-.32, -.95], [.32, -.95], [.32, -.32], [.95, -.32], [.95, .32], [.32, .32]],
 };
 function buildMaps(st, cell, quick) {
-  const s = st.set, b = BR[st.brush], line = st.fill == 'lijn', M = (quick ? 5 : Math.max(7, Math.min(14, st.set.k / cell + 2))) * cell; let P = st.pts;
+  const s = { ...NEUTRAAL, ...st.set }, b = BR[st.brush], line = st.fill == 'lijn', M = Math.max((quick ? 5 : Math.max(7, Math.min(14, s.k / cell + 2))) * cell, s.psterk > 1 && (b.pat || b.kreuk) ? s.size * .3 * s.psterk + 2 * cell : 0); let P = st.pts;
   if (P.length == 1) P = line ? [P[0], P[0].map((v, i) => i ? v : v + 1e-4)] : P;
   const step = line ? Math.max(cell * 1.3, s.size * .2) : Math.max(cell * 2, .03);
   P = st.vast ? resample(P, line ? step : cell * 3, st.closed) : smooth(resample(smooth(P, 2), step, !line || st.closed), line ? 3 : 2, !line || st.closed);
-  let len = 0; const S = P.map((p, i) => i ? len += hyp(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), sz = s.size, sd = st.seed || 1;
-  const T = Math.min(len * .45, sz * 7), lintH = [];
+  const sz = s.size, sd = st.seed || 1, rond = st.closed || !line;
+  if (s.golf > 0 && P.length > 1) { // golvende lijn of geschulpte rand: elk punt schuift dwars op de lijn
+    const n = P.length; let L = 0; const A = P.map((p, i) => i ? L += hyp(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), tot = rond ? L + hyp(P[0][0] - P[n - 1][0], P[0][1] - P[n - 1][1]) : L;
+    const lg = Math.max(sz * 6 * s.golfl, (L / (n - 1)) * 8), f = rond ? Math.max(1, Math.round(tot / lg)) / (tot || 1) : 1 / lg;
+    P = P.map((p, i) => { const q = P[rond ? (i + 1) % n : Math.min(n - 1, i + 1)], o = P[rond ? (i + n - 1) % n : Math.max(0, i - 1)], dx = q[0] - o[0], dy = q[1] - o[1], l = hyp(dx, dy) || 1, a = sz * 2 * s.golf * Math.sin(6.2832 * f * A[i]); return [p[0] - dy / l * a, p[1] + dx / l * a, p[2], p[3]] });
+  }
+  let len = 0; const S = P.map((p, i) => i ? len += hyp(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0);
+  const T = Math.min(len * Math.min(.49, .45 * s.punt), sz * 7 * s.punt), lintH = [];
+  const slag = st.closed ? Math.max(1, Math.round(len / (sz * 3 * s.ritmel))) / (len || 1) : 1 / (sz * 3 * s.ritmel); // ritme: kralen en insnoeringen
   let Rr = P.map((p, i) => {
     let r = sz * (p[3] ?? 1), a = S[i] / sz; r *= 1 + s.chaos * .75 * n3(a * .55, sd, 7) + s.chaos * .3 * n3(a * 1.6, sd, 3);
     if (b.pat == 'tent' && line) r *= 1.05 - .85 * S[i] / (len || 1);
     if (b.pat == 'lint' && line) { const n = P.length, q = P[Math.min(n - 1, i + 2)], o = P[Math.max(0, i - 2)], h = Math.sin(Math.atan2(q[1] - o[1], q[0] - o[0]) - .78); lintH[i] = h; r *= Math.max(.16, Math.abs(h)) }
     if (b.druppel) r *= .72 + .3 * Math.abs(Math.sin(a * .95 + 2 * n3(a * .3, sd, 1)));
+    if (line && s.ritme > 0) r *= 1 + s.ritme * .8 * Math.cos(6.2832 * S[i] * slag);
     for (const [e, q] of [[s.begin, S[i]], [s.einde, len - S[i]]]) { if (st.closed || !line) break; if (e == 'spits' && q < T) { const m = Math.min(r, cell * 1.35); r = m + (r - m) * (q / T) ** .72 } if (e == 'bol') r *= 1 + .75 * Math.exp(-((q / (sz * 1.3)) ** 2)) }
     return Math.max(r, cell * 1.4);
   });
+  // patroonlengte: telt sneller waar de streek dun is, zodat ringen en schubben meekrimpen zonder te verspringen
+  const volgt = line && /^(touw|room|schub|las|brei|snoep)$/.test(b.pat); let lenP = len, Sp = S; if (volgt) { lenP = 0; const bij = (i, j) => hyp(P[i][0] - P[j][0], P[i][1] - P[j][1]) * 2 * sz / (Rr[i] + Rr[j]); Sp = P.map((p, i) => i ? lenP += bij(i, i - 1) : 0); if (st.closed) lenP += bij(0, P.length - 1) }
   const LP = st.loops && !line ? st.loops.map(l => resample(l, cell * 2, true)) : [P]; if (st.loops && !line) P = LP.flat();
   const binnen = (x, y) => { let wn = 0; for (const L of LP) for (let q = 0, p = L.length - 1; q < L.length; p = q++) { const A = L[p], B = L[q], c = (B[0] - A[0]) * (y - A[1]) - (B[1] - A[1]) * (x - A[0]); if (A[1] <= y) { if (B[1] > y && c > 0) wn++ } else if (B[1] <= y && c < 0) wn-- } return wn != 0 };
   let segs = null, circ = false, h_ = 0; const rnd = () => h3(h_++, sd, 77), op = t => { const x = Math.max(0, Math.min(P.length - 1.0001, t * (P.length - 1))), j = x | 0, f = x - j; return [P[j].map((v, k) => v + ((P[j + 1] || P[j])[k] - v) * f), Rr[j]] };
   if ((b.stempel || b.ketting) && !line) { const o = Math.max(len, 1e-6); P = [...P, P[0]]; Rr = [...Rr, Rr[0]]; len = o + hyp(P[P.length - 1][0] - P[P.length - 2][0], P[P.length - 1][1] - P[P.length - 2][1]) }
-  if (b.stempel || b.ketting) { segs = []; circ = true; const dicht = st.closed || !line, stap = sz * (b.stempel ? 2.05 : 1.62), n = Math.max(dicht ? 3 : 1, Math.round(len / stap));
-    for (let i = 0; i <= n && !(dicht && i == n); i++) { const t = i / n, [p, r] = op(t), [q] = op(Math.min(1, t + .4 / n)), [o] = op(Math.max(0, t - .4 / n)), a = Math.atan2(q[1] - o[1], q[0] - o[0]), c = Math.cos(a), s = Math.sin(a), pt = (x, y, z) => [p[0] + (x * c - y * s) * r, p[1] + (x * s + y * c) * r, p[2] + (z || 0) * r];
+  if (b.stempel || b.ketting) { segs = []; circ = true; const dicht = st.closed || !line, stap = sz * (b.stempel ? 2.05 * s.tussen : 1.62), n = Math.max(dicht ? 3 : 1, Math.round(len / stap));
+    for (let i = 0; i <= n && !(dicht && i == n); i++) { const t = i / n, [p, r] = op(t), [q] = op(Math.min(1, t + .4 / n)), [o] = op(Math.max(0, t - .4 / n)), a = Math.atan2(q[1] - o[1], q[0] - o[0]) + (b.stempel ? s.pdraai * Math.PI : 0), c = Math.cos(a), sn = Math.sin(a), pt = (x, y, z) => [p[0] + (x * c - y * sn) * r, p[1] + (x * sn + y * c) * r, p[2] + (z || 0) * r];
       if (b.stempel) segs.push({ poly: STEMPEL[st.stempel || 'ster'].map(v => pt(v[0], v[1])), z: p[2] });
       else if (i & 1) segs.push([pt(-1.05, 0, .16), pt(1.05, 0, .16), r * .3, r * .3, 0, 0]);
       else { const K_ = []; for (let j = 0; j < 14; j++) { const h = j / 14 * 6.2832; K_.push(pt(Math.cos(h) * .62 + Math.sign(Math.cos(h)) * .5, Math.sin(h) * .72)) } K_.forEach((A, j) => segs.push([A, K_[(j + 1) % 14], r * .28, r * .28, 0, 0])) } }
   } else if (b.noppen || b.bubbel) { segs = []; circ = true; const bal = (x, y, z, r, s) => { const p = [x, y, z]; segs.push([p, p, r, r, s, s]) };
-    if (line) { if (b.noppen) { const n = Math.max(1, Math.round(len / (sz * 2.35))); for (let i = 0; i <= n && !(st.closed && i == n); i++) { const [p, r] = op(i / n); bal(p[0], p[1], p[2], r, i) } }
-      else { const n = Math.min(500, Math.max(3, Math.round(len / (sz * .3)))); for (let i = 0; i <= n; i++) { const [p, r] = op(i / n), a = rnd() * 6.283, d = Math.sqrt(rnd()) * r * .75, q = (.22 + .5 * rnd() ** 1.6) * r; bal(p[0] + Math.cos(a) * d, p[1] + Math.sin(a) * d, p[2] + (rnd() - .3) * r * .5, q, i) } } }
-    else { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]) } const g = sz * (b.noppen ? 2.3 : .62); let j = 0; for (let y = y0; y <= y1 && segs.length < 3000; y += g * .87, j++) for (let x = x0 + (j & 1) * g / 2; x <= x1; x += g) { const u = x + (b.noppen ? 0 : (rnd() - .5) * g), v = y + (b.noppen ? 0 : (rnd() - .5) * g); if (binnen(u, v)) bal(u, v, P[0][2] + (b.noppen ? 0 : (rnd() - .3) * sz * .5), b.noppen ? sz : (.22 + .5 * rnd() ** 1.6) * sz, j) } if (!segs.length) bal((x0 + x1) / 2, (y0 + y1) / 2, P[0][2], sz, 0) }
-  } else if (line) { segs = []; const n = st.closed ? P.length : P.length - 1, m = b.stekel ? .5 : 1; for (let q = 0; q < n; q++) { const k = (q + 1) % P.length; segs.push([P[q], P[k], Rr[q] * m, Rr[k] * m, b.pat == 'lint' ? lintH[q] : S[q], b.pat == 'lint' ? lintH[k] : k ? S[k] : len + 1e-3]) } }
-  if (b.koraal) { segs ??= []; const tak = (x, y, z, a, r, d) => { const L = r * (2.6 + 2.2 * rnd()), X = x + Math.cos(a) * L, Y = y + Math.sin(a) * L; if (segs.length > 900) return; segs.push([[x, y, z], [X, Y, z], r, r * .8, 0, 0]); if (d) for (const k of [-1, 1]) if (rnd() < .82) tak(X, Y, z, a + k * (.35 + .5 * rnd()), r * .78, d - 1); else 0; else segs.push([[X, Y, z], [X, Y, z], r * 1.15, r * 1.15, 0, 0]) }; const n = Math.min(60, Math.max(1, Math.round(len / (sz * 2.1)))); for (let i = 0; i <= n; i++) { const t = (i + .2 + .5 * rnd()) / (n + 1), [p, r] = op(t), [q] = op(Math.min(1, t + .02)), a = Math.atan2(q[1] - p[1], q[0] - p[0]), k = line ? (i & 1 ? 1 : -1) : binnen(p[0] - Math.sin(a) * cell * 3, p[1] + Math.cos(a) * cell * 3) ? -1 : 1; tak(p[0], p[1], p[2], a + k * (1 + .5 * rnd()), r * .55, 2) } }
-  if (b.stekel) { segs ??= []; const n = Math.min(400, Math.max(2, Math.round(len / (sz * .42)))); for (let i = 0; i <= n; i++) { const t = i / n, [p, r] = op(t), [q] = op(Math.min(1, t + .5 / n)), [o] = op(Math.max(0, t - .5 / n)); let dx = q[0] - o[0], dy = q[1] - o[1]; const l = hyp(dx, dy) || 1; dx /= l; dy /= l; const kant = line ? (i & 1 ? 1 : -1) : 0; for (const k of kant ? [kant] : [1, -1]) { const L = r * (1.15 + .7 * rnd()), h = (rnd() - .35) * .9, nx = -dy * k + dx * h, ny = dx * k + dy * h; if (!kant && binnen(p[0] + nx * cell * 3, p[1] + ny * cell * 3)) continue; segs.push([p, [p[0] + nx * L, p[1] + ny * L, p[2]], r * .38, cell * 1.1, 0, 0]) } } }
+    if (line) { if (b.noppen) { const n = Math.max(1, Math.round(len / (sz * 2.35 * s.tussen))); for (let i = 0; i <= n && !(st.closed && i == n); i++) { const [p, r] = op(i / n); bal(p[0], p[1], p[2], r, i) } }
+      else { const n = Math.min(500, Math.max(3, Math.round(len / (sz * .3 * s.tussen)))); for (let i = 0; i <= n; i++) { const [p, r] = op(i / n), a = rnd() * 6.283, d = Math.sqrt(rnd()) * r * .75, q = (.22 + .5 * rnd() ** 1.6) * r; bal(p[0] + Math.cos(a) * d, p[1] + Math.sin(a) * d, p[2] + (rnd() - .3) * r * .5, q, i) } } }
+    else { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]) } const g = sz * (b.noppen ? 2.3 : .62) * s.tussen; let j = 0; for (let y = y0; y <= y1 && segs.length < 3000; y += g * .87, j++) for (let x = x0 + (j & 1) * g / 2; x <= x1; x += g) { const u = x + (b.noppen ? 0 : (rnd() - .5) * g), v = y + (b.noppen ? 0 : (rnd() - .5) * g); if (binnen(u, v)) bal(u, v, P[0][2] + (b.noppen ? 0 : (rnd() - .3) * sz * .5), b.noppen ? sz : (.22 + .5 * rnd() ** 1.6) * sz, j) } if (!segs.length) bal((x0 + x1) / 2, (y0 + y1) / 2, P[0][2], sz, 0) }
+  } else if (line) { segs = []; const n = st.closed ? P.length : P.length - 1, m = b.stekel ? .5 : 1; for (let q = 0; q < n; q++) { const k = (q + 1) % P.length; segs.push([P[q], P[k], Rr[q] * m, Rr[k] * m, b.pat == 'lint' ? lintH[q] : Sp[q], b.pat == 'lint' ? lintH[k] : k ? Sp[k] : lenP + 1e-3]) } }
+  if (b.koraal) { segs ??= []; const tak = (x, y, z, a, r, d) => { const L = r * (2.6 + 2.2 * rnd()) * s.lang, X = x + Math.cos(a) * L, Y = y + Math.sin(a) * L; if (segs.length > 900) return; segs.push([[x, y, z], [X, Y, z], r, r * .8, 0, 0]); if (d) for (const k of [-1, 1]) if (rnd() < .82) tak(X, Y, z, a + k * (.35 + .5 * rnd()), r * .78, d - 1); else 0; else segs.push([[X, Y, z], [X, Y, z], r * 1.15, r * 1.15, 0, 0]) }; const n = Math.min(60, Math.max(1, Math.round(len / (sz * 2.1 * s.tussen)))); for (let i = 0; i <= n; i++) { const t = (i + .2 + .5 * rnd()) / (n + 1), [p, r] = op(t), [q] = op(Math.min(1, t + .02)), a = Math.atan2(q[1] - p[1], q[0] - p[0]), k = line ? (i & 1 ? 1 : -1) : binnen(p[0] - Math.sin(a) * cell * 3, p[1] + Math.cos(a) * cell * 3) ? -1 : 1; tak(p[0], p[1], p[2], a + k * (1 + .5 * rnd()), r * .55, 2) } }
+  if (b.stekel) { segs ??= []; const n = Math.min(400, Math.max(2, Math.round(len / (sz * .42 * s.tussen)))); for (let i = 0; i <= n; i++) { const t = i / n, [p, r] = op(t), [q] = op(Math.min(1, t + .5 / n)), [o] = op(Math.max(0, t - .5 / n)); let dx = q[0] - o[0], dy = q[1] - o[1]; const l = hyp(dx, dy) || 1; dx /= l; dy /= l; const kant = line ? (i & 1 ? 1 : -1) : 0; for (const k of kant ? [kant] : [1, -1]) { const L = r * (1.15 + .7 * rnd()) * s.lang, h = (rnd() - .35) * .9, nx = -dy * k + dx * h, ny = dx * k + dy * h; if (!kant && binnen(p[0] + nx * cell * 3, p[1] + ny * cell * 3)) continue; segs.push([p, [p[0] + nx * L, p[1] + ny * L, p[2]], r * .38, cell * 1.1, 0, 0]) } } }
   let takken = null; if (b.web) { // zijtakken die met een vlies aan de streek vastgroeien
-    takken = []; const n = Math.min(70, Math.max(1, Math.round(len / (sz * (b.web == 'doorn' ? 3 : 1.5))))), buig = (p, a, da, L, f) => { const k = 9, T = []; let [x, y] = p, o = [x, y, p[2]], r0 = f(0); for (let j = 1; j <= k; j++) { a += da / k; x += Math.cos(a) * L / k; y += Math.sin(a) * L / k; const q = [x, y, p[2]], r1 = f(j / k); T.push([o, q, r0, r1, 0, 0]); o = q; r0 = r1 } takken.push(T); return [x, y, a] };
+    takken = []; const n = Math.min(70, Math.max(1, Math.round(len / (sz * (b.web == 'doorn' ? 3 : 1.5) * s.tussen)))), buig = (p, a, da, L, f) => { const k = 9, T = []; let [x, y] = p, o = [x, y, p[2]], r0 = f(0); for (let j = 1; j <= k; j++) { a += da / k; x += Math.cos(a) * L / k; y += Math.sin(a) * L / k; const q = [x, y, p[2]], r1 = f(j / k); T.push([o, q, r0, r1, 0, 0]); o = q; r0 = r1 } takken.push(T); return [x, y, a] };
     for (let i = 0; i <= n; i++) { const t = Math.min(1, (i + .5 * rnd()) / n), [p, r] = op(t), [q] = op(Math.min(1, t + .02)), [o] = op(Math.max(0, t - .02)), a = Math.atan2(q[1] - o[1], q[0] - o[0]);
-      if (b.web == 'doorn') { const k = line ? (i & 1 ? 1 : -1) : binnen(p[0] - Math.sin(a) * cell * 3, p[1] + Math.cos(a) * cell * 3) ? -1 : 1, L = sz * (3.2 + 4.5 * rnd()), h = a + k * (1.25 - .5 * rnd()); buig(p, h, -k * (.3 + .9 * rnd()), L, u => cell * 1.1 + (r * .95 - cell * 1.1) * (1 - u) ** 1.15); if (rnd() < .4) { const T = takken[takken.length - 1][4], e = T[1]; buig(e, h + k * .7, -k * .6, L * .5, u => cell * 1.1 + Math.max(0, T[3] - cell * 1.1) * (1 - u)) } }
-      else { if (!line && binnen(p[0], p[1] - cell * 4)) continue; const L = sz * (1.2 + 13 * rnd() ** 2.4), d = r * (.26 + .16 * rnd()), g = Math.min(.9, L / (sz * 1.4)); buig(p, -1.5708 + (rnd() - .5) * .25, (rnd() - .5) * .25, L, u => (u > .84 ? d * (1 + .85 * g * Math.sin((u - .84) / .16 * 2.2)) : d * (1.25 - .35 * u))) } }
+      if (b.web == 'doorn') { const k = line ? (i & 1 ? 1 : -1) : binnen(p[0] - Math.sin(a) * cell * 3, p[1] + Math.cos(a) * cell * 3) ? -1 : 1, L = sz * (3.2 + 4.5 * rnd()) * s.lang, h = a + k * (1.25 - .5 * rnd()); buig(p, h, -k * (.3 + .9 * rnd()), L, u => cell * 1.1 + (r * .95 - cell * 1.1) * (1 - u) ** 1.15); if (rnd() < .4) { const T = takken[takken.length - 1][4], e = T[1]; buig(e, h + k * .7, -k * .6, L * .5, u => cell * 1.1 + Math.max(0, T[3] - cell * 1.1) * (1 - u)) } }
+      else { if (!line && binnen(p[0], p[1] - cell * 4)) continue; const L = sz * (1.2 + 13 * rnd() ** 2.4) * s.lang, d = r * (.26 + .16 * rnd()), g = Math.min(.9, L / (sz * 1.4)); buig(p, -1.5708 + (rnd() - .5) * .25, (rnd() - .5) * .25, L, u => (u > .84 ? d * (1 + .85 * g * Math.sin((u - .84) / .16 * 2.2)) : d * (1.25 - .35 * u))) } }
     if (!line) { segs = takken.flat(); takken = null } }
   const rm = segs ? segs.reduce((m, g) => Math.max(m, g.poly ? sz : Math.max(g[2], g[3])), 0) : 0, pad = rm + M + 2 * cell;
   let a = 1e9, c = 1e9, d = -1e9, e = -1e9, z0 = 1e9, z1 = -1e9; for (const p of segs ? P.concat(...segs.map(g => g.poly || [g[0], g[1]]), ...(takken || []).map(T => T.map(g => g[1]))) : P) { a = Math.min(a, p[0]); d = Math.max(d, p[0]); c = Math.min(c, p[1]); e = Math.max(e, p[1]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]) }
   const u0 = a - pad, v0 = c - pad, w = Math.ceil((d - a + 2 * pad) / cell) + 2, h = Math.ceil((e - c + 2 * pad) / cell) + 2, N = w * h;
   if (N > 4e6) throw Error('groot');
-  const E = new Float32Array(N).fill(-BIG), R = new Float32Array(N).fill(sz), Z = new Float32Array(N), pat = b.pat && line, W = pat ? new Float32Array(N) : null, L = pat ? new Float32Array(N) : null; let U = null, G = null, um = 0;
+  const E = new Float32Array(N).fill(-BIG), R = new Float32Array(N).fill(sz), Z = new Float32Array(N), pat = b.pat && line, W = pat ? new Float32Array(N) : null, L = pat ? new Float32Array(N) : null, dichtst = pat ? new Float32Array(N).fill(BIG) : null; let U = null, G = null, um = 0;
   const stempel = g => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of g.poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]) }
     x0 = Math.max(0, ((x0 - M - u0) / cell) | 0); y0 = Math.max(0, ((y0 - M - v0) / cell) | 0); x1 = Math.min(w - 1, Math.ceil((x1 + M - u0) / cell)); y1 = Math.min(h - 1, Math.ceil((y1 + M - v0) / cell)); const O = [], P = g.poly; let mx = cell;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const px = u0 + x * cell, py = v0 + y * cell; let m = 1e9, wn = 0; for (let q = 0, p = P.length - 1; q < P.length; p = q++) { const A = P[p], B = P[q], dx = B[0] - A[0], dy = B[1] - A[1], ax = px - A[0], ay = py - A[1]; let t = (ax * dx + ay * dy) / (dx * dx + dy * dy); t = t < 0 ? 0 : t > 1 ? 1 : t; m = Math.min(m, (ax - dx * t) ** 2 + (ay - dy * t) ** 2); if (A[1] <= py) { if (B[1] > py && dx * ay - dy * ax > 0) wn++ } else if (B[1] <= py && dx * ay - dy * ax < 0) wn-- } const D = (wn ? 1 : -1) * Math.sqrt(m); if (D > mx) mx = D; O.push(y * w + x, D) }
@@ -139,7 +154,8 @@ function buildMaps(st, cell, quick) {
     const x0 = Math.max(0, ((Math.min(A[0], B[0]) - m - u0) / cell) | 0), x1 = Math.min(w - 1, Math.ceil((Math.max(A[0], B[0]) + m - u0) / cell)), y0 = Math.max(0, ((Math.min(A[1], B[1]) - m - v0) / cell) | 0), y1 = Math.min(h - 1, Math.ceil((Math.max(A[1], B[1]) + m - v0) / cell));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const px = u0 + x * cell - A[0], py = v0 + y * cell - A[1]; let t = (px * dx + py * dy) / l2; const t0 = t; t = t < 0 ? 0 : t > 1 ? 1 : t;
-      const r = ra + (rb - ra) * t, D = r - hyp(px - dx * t, py - dy * t), i = y * w + x; if (D > E[i]) { E[i] = D; if (line || circ) { R[i] = r; Z[i] = A[2] + (B[2] - A[2]) * t } if (pat) { W[i] = b.pat == 'lint' ? sa + (sb - sa) * t : sa + (sb - sa) * t + (sa == 0 && t0 < 0 || sb >= len - 1e-3 && t0 > 1 ? (t0 - t) * l1 : 0); L[i] = (dx * py - dy * px) / l1 / r } }
+      const r = ra + (rb - ra) * t, af = hyp(px - dx * t, py - dy * t), D = r - af, i = y * w + x; if (D > E[i]) { E[i] = D; if (line || circ) { R[i] = r; Z[i] = A[2] + (B[2] - A[2]) * t } }
+      if (pat && af < dichtst[i]) { dichtst[i] = af; W[i] = b.pat == 'lint' ? sa + (sb - sa) * t : sa + (sb - sa) * t + (sa == 0 && t0 < 0 || sb >= lenP - 1e-3 && t0 > 1 ? (t0 - t) * l1 : 0); L[i] = (dx * py - dy * px) / l1 }
     } } };
   if (!line && !circ) {
     let n = P.length, za = 0; for (const p of P) za += p[2] / n; Z.fill(za); z0 = z1 = za;
@@ -148,7 +164,7 @@ function buildMaps(st, cell, quick) {
         if (A[1] <= py) { if (B[1] > py && dx * ay - dy * ax > 0) wn++ } else if (B[1] <= py && dx * ay - dy * ax < 0) wn-- }
       E[y * w + x] = (wn ? 1 : -1) * Math.sqrt(m) } }
   }
-  if (segs) streep();
+  if (segs) streep(); if (pat) for (let i = 0; i < N; i++) L[i] /= R[i];
   if (takken) { // zacht maximum van de doorsneden, zo ontstaan vliezen in de oksels
     U = new Float32Array(N); const q2 = i => { const e = E[i], r = R[i]; return e < -BIG / 2 ? -BIG : r * r - (r - e) ** 2 }, k2 = sz * sz * 1.5, E0 = E.slice(), R0 = R.slice(), Z0 = Z.slice(); for (let i = 0; i < N; i++) U[i] = q2(i); const hoofdS = segs;
     for (const T of takken) { E.fill(-BIG); segs = T; streep(); for (let i = 0; i < N; i++) { if (E[i] < -BIG / 2) continue; const a = U[i], c = q2(i), h = Math.max(k2 - Math.abs(a - c), 0) / k2; U[i] = Math.max(a, c) + h * h * k2 * .3; if (E[i] > E0[i]) { E0[i] = E[i]; R0[i] = R[i]; Z0[i] = Z[i] } } }
@@ -170,31 +186,31 @@ function buildMaps(st, cell, quick) {
   }
   const bol = s.bol; let H = takken ? Math.sqrt(um) * Math.max(1, bol) : line || circ ? rm * Math.max(1, bol) : st.fill == 'blok' ? sz : b.vorm == 'beitel' ? 0 : Math.min(Math.sqrt(um) * bol, st.fill == 'kussen' && s.top < 1 ? .03 + s.top * .5 : 9);
   if (!line && !circ && b.vorm == 'beitel' && st.fill == 'kussen') { let m = 0; for (let i = 0; i < N; i++) if (E[i] > m) m = E[i]; H = m * 1.1 * bol }
-  H += sz * .5 + (b.pat == 'pixel' ? sz * 1.5 : 0) + (b.kreuk || 0) * sz + s.deuk * sz * .4;
+  H += sz * .5 + (b.pat == 'pixel' ? sz * 1.5 * Math.max(1, s.pschaal * s.psterk) : 0) + (b.kreuk || 0) * sz * s.psterk + s.deuk * sz * .4;
   return { w, h, u0, v0, u1: u0 + (w - 1) * cell, v1: v0 + (h - 1) * cell, cell, E, R, Z, U, G, W, L, um, M, circ, sz: z2, len, web: !!takken, lw, inset, zlo: z0 - H - M, zhi: z1 + H + M };
 }
 
 // ---------- van kaart naar 3D-afstand ----------
 function makeField(st, m) {
-  const { w, h, u0, v0, cell, E, R, Z, U, G, W, L, lw, inset } = m, s = st.set, b = BR[st.brush], c = s.bol, line = st.fill == 'lijn' || m.circ, pat = b.pat, gp = Math.max(s.size * .5, 4.2 * cell), sz = m.sz, vorm = b.vorm, q = 1 / cell, sd = (st.seed || 1) * 3.7;
+  const { w, h, u0, v0, cell, E, R, Z, U, G, W, L, lw, inset } = m, s = { ...NEUTRAAL, ...st.set }, b = BR[st.brush], c = s.bol, line = st.fill == 'lijn' || m.circ, pat = b.pat, ps = s.pschaal, st2 = s.psterk, gp = Math.max(s.size * .5 * ps, 4.2 * cell), sz = m.sz, vorm = b.vorm, q = 1 / cell, sd = (st.seed || 1) * 3.7;
   const box = (a, b) => a > 0 || b > 0 ? hyp(a > 0 ? a : 0, b > 0 ? b : 0) : a > b ? a : b;
   const fr = x => x - Math.floor(x), Es = (u, v) => { const i = Math.round((u - u0) * q), j = Math.round((v - v0) * q); return i < 0 || j < 0 || i >= w || j >= h ? -BIG : E[j * w + i] };
-  const nabij = 2.6 * cell, ruis = s.deuk * .6 + (b.kreuk || 0) * .62; // ruis is duur en telt alleen vlak bij het oppervlak
+  const nabij = 2.6 * cell, ruis = s.deuk * .6 + (b.kreuk || 0) * .62 * st2; // ruis is duur en telt alleen vlak bij het oppervlak
   const kap = st.fill == 'kussen' && s.top < 1 ? ((.03 + s.top * .5) / (s.bol || 1)) ** 2 : 0;
-  let u = 0, v = 0, e = 0, r = sz, z_ = 0, u_ = 0, gu = 0, l = 0, t = 0, thA = 0;
+  let u = 0, v = 0, e = 0, r = sz, z_ = 0, u_ = 0, gu = 0, l = 0, t = 0;
   const kol = (pu, pv) => { // alles wat voor de hele kolom geldt, één keer
     u = pu; v = pv; const X = (u - u0) * q, Y = (v - v0) * q, i = Math.floor(X), j = Math.floor(Y); if (i < 0 || j < 0 || i > w - 2 || j > h - 2) return false;
     const k = j * w + i; if (E[k] < -m.M - 4 * cell) return false; const a = X - i, d = Y - j, A = (1 - a) * (1 - d), B = a * (1 - d), C = (1 - a) * d, D = a * d, k1 = k + 1, k2 = k + w, k3 = k + w + 1; e = E[k] * A + E[k1] * B + E[k2] * C + E[k3] * D;
     if (e < -m.M) return false; F_.e = e; if (line) r = R[k] * A + R[k1] * B + R[k2] * C + R[k3] * D; z_ = Z[k] * A + Z[k1] * B + Z[k2] * C + Z[k3] * D;
     if (U) { u_ = U[k] * A + U[k1] * B + U[k2] * C + U[k3] * D; gu = G[k] * A + G[k1] * B + G[k2] * C + G[k3] * D; if (kap && u_ > 0) { const q = (u_ / kap) ** 4; gu *= (1 + q) ** -1.25; u_ *= (1 + q) ** -.25 } }
-    if (L) { l = L[k] * A + L[k1] * B + L[k2] * C + L[k3] * D; const wA = W[k]; t = Math.abs(W[k3] - wA) > 4 * cell ? wA : wA * A + W[k1] * B + W[k2] * C + W[k3] * D; thA = Math.asin(l < -1 ? -1 : l > 1 ? 1 : l) }
+    if (L) { l = L[k] * A + L[k1] * B + L[k2] * C + L[k3] * D; const wA = W[k]; t = Math.abs(W[k3] - wA) > 4 * cell ? wA : wA * A + W[k1] * B + W[k2] * C + W[k3] * D; }
     F_.zc = z_; F_.hh = line && vorm == 'rond' && !m.web && !pat ? Math.sqrt(Math.max(0, (r * (c > 1 ? c : 1) + m.M) ** 2 - (r - e) ** 2)) + ruis * r : 9; return true;
   };
   const at = z => {
     LAY = LAY2 = 0; LM = BIG; z -= z_;
     const az = z < 0 ? -z : z; let f, rr = r;
     if (pat == 'pixel') { // op een rooster van bakstenen
-      const i = Math.floor(u / gp), j = Math.floor(v / gp), x = (i + .5) * gp, y = (j + .5) * gp, g = Es(x, y), T = gp * .5 * c; LAY = h3(i, j, sd | 0) > .62 ? 1 : 0; if (g < 0) return Math.max(cell * .8, Math.min(gp * .5 + cell - Math.max(Math.abs(u - x), Math.abs(v - y)), 1) * .5 + cell * .3);
+      const i = Math.floor(u / gp), j = Math.floor(v / gp), x = (i + .5) * gp, y = (j + .5) * gp, g = Es(x, y), T = gp * .5 * c * (.2 + .8 * st2); LAY = h3(i, j, sd | 0) > .62 ? 1 : 0; if (g < 0) return Math.max(cell * .8, Math.min(gp * .5 + cell - Math.max(Math.abs(u - x), Math.abs(v - y)), 1) * .5 + cell * .3);
       const n = st.fill == 'lijn' ? (g > r * .55 ? 2 : 1) : Math.min(st.fill == 'blok' ? 2 : 5, 1 + Math.floor(g / (gp * 1.6))), H = T * n + h3(j, i, 3) * T * .25, bv = Math.min(gp * .16, 1.6 * cell); return Math.max(box(Math.max(Math.abs(u - x), Math.abs(v - y)) - gp * .5 + cell * .55 + bv, Math.abs(z) - H + bv) - bv, st.plat ? -z - gp * .3 : -BIG);
     }
     if (vorm == 'sticker' || vorm == 'graffiti') {
@@ -218,23 +234,24 @@ function makeField(st, m) {
       else if (line && !m.web) { f = (pat == 'boog' || pat == 'lint') && !m.circ ? box(.018 - e, az - Math.min(sz * (pat == 'lint' ? .2 : .45), .12) * c + .018) - .018 : (hyp(r - e, az / c) - r) * Math.min(1, c); if (vorm == 'ribbel') f += r * .13 * (.5 - .5 * Math.cos(Math.PI * 4 * (r - e) / r)) }
       else { if (!line) rr = Math.min(sz, u_ > 0 ? Math.sqrt(u_) * c * 1.1 : 0); f = -(u_ * c * c - z * z) / Math.max(cell, hyp(c * c * gu, az + (u_ > 0 ? Math.sqrt(u_) * c : 0))); if (vorm == 'ribbel') f += rr * .14 * (.5 - .5 * Math.cos(6.283 * e / (sz * .55))) }
       if ((!line || m.web) && e < 0) f = Math.max(f, -e * .9);
-      if (pat && f < nabij + rr * .32 && f > -nabij - rr * .32) { // patroon langs de streek, of over het hele vlak bij een vulling
-        const fa = Math.min(1, 1.8 - 1.8 * Math.abs(f) / r), th = z < 0 ? -thA : thA;
-        if (pat == 'touw') { const g = Math.abs(Math.sin(Math.PI * (line ? t / (r * 1.25) + th * .55 : (u + v) / (sz * 1.1)))); f += fa * rr * .26 * (1 - g) ** 1.6 }
-        else if (pat == 'room') { const g = line ? .5 - .5 * Math.cos(5 * th + t / r * 2.1) : .5 - .5 * Math.cos((u * 1.2 + v) / sz * 5); f += fa * rr * .3 * g - (line ? r * .1 * Math.sin(t / r * 2.1) * (1 - Math.abs(l)) : 0) }
-        else if (pat == 'schub') { let g; if (line) g = fr(t / (r * .62) + .75 * l * l); else { const y = v / (sz * .62), n = Math.floor(y), x = fr(u / (sz * 1.15) + (n & 1) * .5) - .5; g = fr(y + 1.9 * x * x) } f += fa * rr * .3 * g }
-        else if (pat == 'las') { const g = line ? fr(t / (r * .42) - .7 * l * l) : fr((u + v) / (sz * .5)); f += fa * rr * .17 * g * g; if (line) { const q = Math.abs(l) - .74; LAY = q > 0 ? 1 : 0; LAY2 = 1 - LAY; LM = Math.abs(q) * r } }
-        else if (pat == 'verf') { const a = line ? l * 4.6 : v / sz * 4.6, k = line ? t / sz * .32 : u / sz * .32, h1 = n3(a, k, sd), h2 = n3(a * 2.7, k * 1.6, sd + 7); f -= fa * rr * (.2 * h1 + .14 * h2) * (z > 0 ? 1 : .3); const q = n3(a * .75 + 9, k * .8, sd + 3) + .35 * h2 - .22; LAY = q > 0 ? 1 : 0; LAY2 = 1 - LAY; LM = Math.abs(q) * sz * .22 }
-        else if (pat == 'brei') { const q = line ? Math.abs(l) : Math.abs(fr(u / (sz * 1.5)) * 2 - 1), a = line ? t / (r * .72) : v / (sz * .72), g = Math.abs(Math.sin(Math.PI * (a - q * .85))); f += fa * rr * (.3 * (1 - g) ** 1.8 + .26 * Math.exp(-((q / .13) ** 2)) + (line ? 0 : .2 * Math.exp(-(((1 - q) / .13) ** 2)))) }
-        else if (pat == 'lint') { if (line) LAY = t < 0 ? 1 : 0; else { const g = fr((u + v) / (sz * 2)); LAY = g < .5 ? 0 : 1; LAY2 = 1 - LAY; LM = (.25 - Math.abs(g % .5 - .25)) * sz * 1.4 } }
-        else if (pat == 'tent') { const q = line ? r : sz, a = line ? Math.log(Math.max(.02, 1.05 - .85 * Math.min(1, t / (m.len || 1)))) * -(m.len || 1) / (.85 * sz * .95) : v / (sz * .95), y = fr(a) - .5, x = line ? Math.abs(l) - .4 : (fr(u / (sz * .95) + .5 * (Math.floor(a) & 1)) - .5), d = hyp(line ? x * 1.25 : x, y), k = .27; if (z > 0 && d < k + .12) { f -= fa * rr * .2 * Math.max(0, 1 - (d / k) ** 4); f += fa * rr * .26 * Math.max(0, 1 - (d / (k * .55)) ** 2) } LAY = z > 0 && d < k ? 1 : 0; LAY2 = 1 - LAY; if (z > 0) LM = Math.abs(d - k) * q * .8 }
-        else if (pat == 'snoep') { const p = fr(line ? t / (r * 2.6) + th * .28 : (u + v) / (sz * 2.4)); LAY = p < .5 ? 0 : 1; LAY2 = 1 - LAY; LM = (.25 - Math.abs(p % .5 - .25)) * 2.4 * (line ? r : sz) }
-        else if (pat == 'boog') { const g = line ? (l + 1) * 3 : Math.max(0, e) / (sz * .32), n = Math.max(0, Math.floor(g)); LAY = line ? Math.min(5, n) : n % 6; { const q = g - n, o = q < .5 ? n - 1 : n + 1; if (o >= 0 && (!line || o < 6)) { LAY2 = o % 6; LM = Math.min(q, 1 - q) * (line ? r / 3 : sz * .32) } } f += fa * rr * .05 * (Math.abs(fr(g) - .5) * 2) ** 6 }
+      const uit = .32 * Math.max(1, st2); if (pat && f < nabij + rr * uit && f > -nabij - rr * uit) { // patroon langs de streek, of over het hele vlak bij een vulling
+        const fa = st2 * Math.min(1, 1.8 - 1.8 * Math.abs(f) / r), lr = l * r, zz = z / c, lh = lr / (hyp(lr, zz) || 1), th = Math.atan2(lr, zz) + s.pdraai * t / (s.size * 2), // hoek rond de streek, ook aan de achterkant
+          tt = t / ps, uu = u / ps, vv = v / ps; // schaal, sterkte en draai van het patroon
+        if (pat == 'touw') { const g = Math.abs(Math.sin(Math.PI * (line ? tt / (sz * 1.25) + th * .4775 : (uu + vv) / (sz * 1.1)))); f += fa * rr * .26 * (1 - g) ** 1.6 }
+        else if (pat == 'room') { const g = line ? .5 - .5 * Math.cos(5 * th + tt / sz * 2.1) : .5 - .5 * Math.cos((uu * 1.2 + vv) / sz * 5); f += fa * rr * .3 * g - (line ? r * .1 * Math.sin(tt / sz * 2.1) * (1 - Math.abs(l)) : 0) }
+        else if (pat == 'schub') { let g; if (line) g = fr(tt / (sz * .62) + .75 * lh * lh); else { const y = vv / (sz * .62), n = Math.floor(y), x = fr(uu / (sz * 1.15) + (n & 1) * .5) - .5; g = fr(y + 1.9 * x * x) } f += fa * rr * .3 * g }
+        else if (pat == 'las') { const g = line ? fr(tt / (sz * .42) - .7 * lh * lh) : fr((uu + vv) / (sz * .5)); f += fa * rr * .17 * g * g; if (line) { const q = Math.abs(l) - .74; LAY = q > 0 ? 1 : 0; LAY2 = 1 - LAY; LM = Math.abs(q) * r } }
+        else if (pat == 'verf') { const a = line ? l * 4.6 : vv / sz * 4.6, k = line ? tt / sz * .32 : uu / sz * .32, h1 = n3(a, k, sd), h2 = n3(a * 2.7, k * 1.6, sd + 7); f -= fa * rr * (.2 * h1 + .14 * h2) * (z > 0 ? 1 : .3); const q = n3(a * .75 + 9, k * .8, sd + 3) + .35 * h2 - .22; LAY = q > 0 ? 1 : 0; LAY2 = 1 - LAY; LM = Math.abs(q) * sz * .22 }
+        else if (pat == 'brei') { const q = line ? Math.abs(lh) : Math.abs(fr(uu / (sz * 1.5)) * 2 - 1), a = line ? tt / (sz * .72) : vv / (sz * .72), g = Math.abs(Math.sin(Math.PI * (a - q * .85))); f += fa * rr * (.3 * (1 - g) ** 1.8 + .26 * Math.exp(-((q / .13) ** 2)) + (line ? 0 : .2 * Math.exp(-(((1 - q) / .13) ** 2)))) }
+        else if (pat == 'lint') { if (line) LAY = t < 0 ? 1 : 0; else { const g = fr((uu + vv) / (sz * 2)); LAY = g < .5 ? 0 : 1; LAY2 = 1 - LAY; LM = (.25 - Math.abs(g % .5 - .25)) * sz * 1.4 * ps } }
+        else if (pat == 'tent') { const q = line ? r : sz, a = line ? Math.log(Math.max(.02, 1.05 - .85 * Math.min(1, t / (m.len || 1)))) * -(m.len || 1) / (.85 * sz * .95 * ps) : vv / (sz * .95), y = fr(a) - .5, x = line ? Math.abs(l) - .4 : (fr(uu / (sz * .95) + .5 * (Math.floor(a) & 1)) - .5), d = hyp(line ? x * 1.25 : x, y), k = .27; if (z > 0 && d < k + .12) { f -= fa * rr * .2 * Math.max(0, 1 - (d / k) ** 4); f += fa * rr * .26 * Math.max(0, 1 - (d / (k * .55)) ** 2) } LAY = z > 0 && d < k ? 1 : 0; LAY2 = 1 - LAY; if (z > 0) LM = Math.abs(d - k) * q * .8 }
+        else if (pat == 'snoep') { const p = fr(line ? tt / (sz * 2.6) + th * .3183 : (uu + vv) / (sz * 2.4)); LAY = p < .5 ? 0 : 1; LAY2 = 1 - LAY; LM = (.25 - Math.abs(p % .5 - .25)) * 2.4 * (line ? r : sz) * ps }
+        else if (pat == 'boog') { const g = line ? (l + 1) * 3 : Math.max(0, e) / (sz * .32 * ps), n = Math.max(0, Math.floor(g)); LAY = line ? Math.min(5, n) : n % 6; { const q = g - n, o = q < .5 ? n - 1 : n + 1; if (o >= 0 && (!line || o < 6)) { LAY2 = o % 6; LM = Math.min(q, 1 - q) * (line ? r / 3 : sz * .32 * ps) } } f += fa * rr * .05 * (Math.abs(fr(g) - .5) * 2) ** 6 }
       }
       if (st.plat) f = Math.max(f, -z - r * .12);
       const fade = Math.min(1, 1.6 - 1.6 * Math.abs(f) / sz); if (fade > 0 && ruis > 0 && f < nabij + ruis * rr && f > -nabij - ruis * rr) {
         if (s.deuk > 0) { const g = .8 / sz; f += fade * s.deuk * rr * .42 * (n3(u * g + sd, v * g, z * g) + .4 * n3(u * g * 2.3, v * g * 2.3 + sd, z * g * 2.3)) }
-        if (b.kreuk) { const g = 1.15 / sz, p = 1 - 2 * Math.abs(n3(u * g + sd, v * g, z * g + 5)), o = 1 - 2 * Math.abs(n3(u * g * 2.6, v * g * 2.6 + sd, z * g * 2.6)); f -= fade * b.kreuk * rr * (.3 * p + .2 * o - .1) }
+        if (b.kreuk) { const g = 1.15 / sz / ps, p = 1 - 2 * Math.abs(n3(u * g + sd, v * g, z * g + 5)), o = 1 - 2 * Math.abs(n3(u * g * 2.6, v * g * 2.6 + sd, z * g * 2.6)); f -= fade * b.kreuk * st2 * rr * (.3 * p + .2 * o - .1) }
       }
     }
     return f;
@@ -374,8 +391,8 @@ function hoogteVan(p, k) { // hoogste punt van deel p per rastercel, gezien vana
   if (k == 'voor') return { h: p.hm, o: [p.o[0], p.o[1]], n: [p.n[0], p.n[1]] }; const K_ = KANT[k], [ar, sr] = K_.R, [au, su] = K_.U, [an, sn] = K_.N, st = [1, p.n[0], p.n[0] * p.n[1]], N = [p.n[ar], p.n[au]], D = p.n[an], O = [sr > 0 ? p.o[ar] : -(p.o[ar] + N[0] - 1), su > 0 ? p.o[au] : -(p.o[au] + N[1] - 1)], on = sn > 0 ? p.o[an] : -(p.o[an] + D - 1), h = new Float32Array(N[0] * N[1]).fill(-1e9), f = p.f, dn = -sn * st[an];
   for (let j = 0, q = 0; j < N[1]; j++) for (let i = 0; i < N[0]; i++, q++) { let a = (sr > 0 ? i : N[0] - 1 - i) * st[ar] + (su > 0 ? j : N[1] - 1 - j) * st[au] + (sn > 0 ? D - 1 : 0) * st[an]; for (let z = D - 1; z >= 0; z--, a += dn) if (f[a] < 0) { const b = z < D - 1 ? f[a - dn] : 1; h[q] = (on + z + f[a] / (f[a] - b)) * K.cell; break } } return { h, o: O, n: N };
 }
-const stalen = (b, k, k2) => b == 'regenboog' ? BOOG.map(c => swatch(c, b)) : BR[b].twee && BR[b].pat ? [swatch(k, b), swatch(k2, b)] : b == 'sticker' ? [swatch('#0c0c0e', b, 1), swatch('#ffffff', b, 1), swatch(k2, b), swatch(k, b)] : b == 'graffiti' ? [swatch(k2, b, 1), swatch(k, b)] : [swatch(k, b)];
-const streekUit = o => { const b = o.pen; return { brush: b, fill: o.vorm == 'lijn' ? 'lijn' : o.vul, pts: o.pts, loops: o.loops, closed: o.dicht, vast: o.vast, set: o.set, seed: o.seed, stempel: o.stempel, plat: o.plat, sw: stalen(b, o.kleur, o.kleur2) } };
+const stalen = (b, k, k2, s) => { const m = eigenMat(b, s), z = c => swatch(c, b, false, m); return b == 'regenboog' ? BOOG.map(z) : BR[b].twee && BR[b].pat ? [z(k), z(k2)] : b == 'sticker' ? [swatch('#0c0c0e', b, 1), swatch('#ffffff', b, 1), z(k2), z(k)] : b == 'graffiti' ? [swatch(k2, b, 1), z(k)] : [z(k)] };
+const streekUit = o => { const b = o.pen; return { brush: b, fill: o.vorm == 'lijn' ? 'lijn' : o.vul, pts: o.pts, loops: o.loops, closed: o.dicht, vast: o.vast, set: o.set, seed: o.seed, stempel: o.stempel, plat: o.plat, sw: stalen(b, o.kleur, o.kleur2, o.set) } };
 
 // ---------- exporteren ----------
 const enc = new TextEncoder();
@@ -427,7 +444,7 @@ async function pack(parts, extra) {
 }
 async function unpack(blob) {
   const u = new Uint8Array(await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), hl = new Uint32Array(u.slice(0, 4).buffer)[0], H = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + hl))); if (H.kneed != 2) throw Error('onbekend');
-  K.cell = H.cell; const map = H.sw.map(s => swatch(/^#[0-9a-f]{6}$/i.test(s.hex) ? s.hex : '#888888', BR[s.br] ? s.br : 'klei', s.plat)); let o = 4 + hl; const B = band();
+  K.cell = H.cell; const map = H.sw.map(s => swatch(/^#[0-9a-f]{6}$/i.test(s.hex) ? s.hex : '#888888', BR[s.br] ? s.br : 'klei', s.plat, s.m)); let o = 4 + hl; const B = band();
   return { extra: H.extra, parts: H.parts.map(p => { const N = p.n[0] * p.n[1] * p.n[2], q = new Int16Array(u.slice(o, o + N * 2).buffer), f = new Float32Array(N); for (let i = 0; i < N; i++) f[i] = q[i] / 32000 * B; o += N * 2; const [c, c2, cm] = [0, 1, 2].map(() => { const a = u.slice(o, o + N); o += N; return a }); for (let i = 0; i < N; i++) { c[i] = map[c[i]] ?? 0; c2[i] = map[c2[i]] ?? 0 } return { o: p.o, n: p.n, f, c, c2, cm, mg: p.mg || 13 * K.cell, laag: p.laag || 1 } }) };
 }
-if (typeof module != 'undefined') module.exports = { K, BR, BOOG, swatch, stalen, streekUit, buildMaps, raster, snij, merge, cut, grow, touches, mesh, toOBJ, toGLB, toSTL, zip, toPDF, pack, unpack, sample, xform, band, KANT, kantel, naarWereld, naarKant, hoogteVan, vecK, naarK };
+if (typeof module != 'undefined') module.exports = { K, NEUTRAAL, BR, BOOG, swatch, stalen, streekUit, buildMaps, raster, snij, merge, cut, grow, touches, mesh, toOBJ, toGLB, toSTL, zip, toPDF, pack, unpack, sample, xform, band, KANT, kantel, naarWereld, naarKant, hoogteVan, vecK, naarK };

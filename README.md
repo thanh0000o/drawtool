@@ -17,6 +17,7 @@ Dubbelklik op `dist/kneed.html`. Dat is één bestand dat zonder internet werkt.
 
 - 35 penselen in vijf groepen: Metaal, Glans, Zacht, Pop en Wild
 - lijn, kussen of blok, met vrije hand, rechte lijn, punten of een vorm; een rand errond en een hoogste dikte
+- elk penseel afstelbaar: ritme, golven, patroon uitrekken en verdiepen, draaiing, tussenruimte, lengte van uitlopers en punten, plus mat, metaal en korrel; `Varieer` husselt ze
 - streken laten smelten, erop leggen, een groef of een gat laten maken
 - zes kanten om op te tekenen, plus een vrije 3D-weergave
 - diepte: op wat er al ligt, of op een vaste diepte
@@ -53,6 +54,7 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `build.py` | maakt `dist/kneed.html` (alles in één) en `dist/web.html` (three.js via cdnjs) |
 | `tools/plaatjes.py` | bakt de plaatjes van penselen en voorbeelden (vraagt Playwright en Pillow) |
 | `test/net.js` | kijkt of elk penseel een gesloten net geeft |
+| `test/instellingen.js` | zet alle creatieve schuiven op uiterste standen en kijkt of het net gesloten blijft |
 | `test/werker.js` | tekent op alle kanten en kijkt of terug en opnieuw exact kloppen |
 
-Bouwen: `python3 build.py`. Testen: `node test/net.js` en `node test/werker.js`. Gebruikt [three.js](https://threejs.org) r128 (MIT, zie `vendor/`).
+Bouwen: `python3 build.py`. Testen: `node test/net.js`, `node test/werker.js` en `node test/instellingen.js`. Gebruikt [three.js](https://threejs.org) r128 (MIT, zie `vendor/`).
