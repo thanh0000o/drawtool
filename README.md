@@ -1,7 +1,7 @@
 <div align="center">
 
 <p>
-<img src="docs/logo.png" width="220" alt="Kneed logo">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-donker.svg"><img src="docs/logo.svg" width="260" alt="Kneed"></picture>
 </p>
 
 <p>
