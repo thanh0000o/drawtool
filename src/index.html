@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Kneed</title>
+<meta name="claude:search" content="Kneed is a relief drawing tool in the browser, with Dutch labels. You draw in 2D with 35 material brushes such as chrome, clay, glass, pearl, foil, thorns, stickers and paint drips, and every stroke becomes real 3D volume that you can mirror, combine and tilt. Exports OBJ, GLB, STL, PNG and printable postcards. Clean white interface with floating panels. Similar to a relief brush tool, 3D doodle app or simple sculpting program.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--inkt:#131316;--zacht:#5f5f66;--lijn:#e4e4e2;--vul:#f1f1ef;--wit:#fff;--accent:#e5431d;--schim:0 1px 2px #0000000f,0 8px 28px #00000017;--r:12px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#fff;color:var(--inkt);font:14px/1.4 "Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer;transition:background .12s,box-shadow .12s}
+button:hover{background:var(--vul)}
+button[aria-pressed=true]{background:var(--inkt);color:#fff}
+button:disabled{opacity:.32;cursor:default;background:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg.i{width:20px;height:20px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+[hidden]{display:none!important}
+.kaartje{background:#fffffffa;border-radius:var(--r);box-shadow:var(--schim)}
+.seg{display:flex;gap:2px;background:var(--vul);padding:3px;border-radius:11px}
+.seg button{flex:1 1 0;min-height:32px;padding:0 10px;white-space:nowrap}
+.seg button:hover:not([aria-pressed=true]):not(:disabled){background:#fff8}
+.seg button[aria-pressed=true]{background:#fff;color:var(--inkt);box-shadow:0 1px 3px #0000002b;font-weight:600}
+.vol{background:var(--inkt);color:#fff;font-weight:600;padding:0 16px}.vol:hover{background:#33333a}
+.rand{border:1px solid var(--lijn)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{position:fixed;inset:0;overflow:hidden;background:#fff}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#as{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ring{position:absolute;border:1.5px solid #131316;box-shadow:0 0 0 1px #fffc;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);display:none}
+</style>
+<main id="doek"><canvas id="gl" aria-label="Tekenvlak"></canvas><svg id="as" aria-hidden="true"></svg><div id="ring"></div></main>
+
+<style>
+header{position:fixed;top:12px;left:12px;right:12px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;pointer-events:none}
+header>div{display:flex;gap:6px;align-items:center;pointer-events:auto;width:fit-content}
+header>div:last-child{justify-self:end}
+header .kaartje{padding:4px;display:flex;align-items:center;gap:2px}
+h1{font:700 19px/1 "Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;margin:0;padding:0 12px 1px 6px}
+.ik{width:36px;padding:0}
+#modus{padding:4px}#modus button{padding:0 18px;min-height:36px}
+#uit{min-height:44px;border-radius:var(--r);box-shadow:var(--schim)}
+.pop{position:fixed;padding:14px;z-index:5}
+#menu{top:66px;left:12px;width:236px;padding:6px;display:grid}
+#menu button{text-align:left;min-height:40px}
+</style>
+<header>
+  <div class="kaartje"><button class="ik" id="menuk" aria-label="Menu" aria-expanded="false"><svg class="i" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button><h1>Kneed</h1></div>
+  <div><div class="kaartje seg" id="modus" style="background:#fff" role="group" aria-label="Wat wil je doen"><button data-m="teken" aria-pressed="true">Teken</button><button data-m="boetseer" aria-pressed="false" hidden>Boetseer</button><button data-m="schik" aria-pressed="false">Schik</button></div></div>
+  <div><div class="kaartje"><button class="ik" id="undo" aria-label="Ongedaan maken" title="Ongedaan maken, Ctrl+Z"><svg class="i" viewBox="0 0 20 20"><path d="M7 4 3 8l4 4M3.500 8H12a4.500 4.500 0 0 1 0 9H8"/></svg></button><button class="ik" id="redo" aria-label="Opnieuw doen" title="Opnieuw doen, Ctrl+Y"><svg class="i" viewBox="0 0 20 20"><path d="m13 4 4 4-4 4M16.500 8H8a4.500 4.500 0 0 0 0 9h4"/></svg></button></div>
+  <button id="uit" class="vol">Exporteren</button></div>
+</header>
+<div id="menu" class="kaartje pop" hidden><button id="nieuw">Nieuw vel</button><button id="open">Tekening openen</button><button id="bewaar">Tekening bewaren</button><button id="schets">Schets of foto eronder leggen</button><button id="schetsweg" hidden>Schets weghalen</button></div>
+<input id="bestand" type="file" hidden><input id="schetsf" type="file" accept="image/*" hidden>
+
+<style>
+#paneel{position:fixed;left:12px;top:68px;width:268px;max-height:calc(100% - 80px);overflow-y:auto;overflow-x:hidden;padding:12px;display:grid;gap:14px;scrollbar-width:thin}
+#paneel h2{font-size:13px;font-weight:600;line-height:1.2;margin:0 0 7px;color:var(--zacht)}
+#pens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+#fam button{padding:0 2px;font-size:13px}
+#gok svg{width:24px;height:44px;color:var(--zacht)}
+#pens button{padding:2px 0 5px;display:grid;justify-items:center;font-size:13px;line-height:1.1;letter-spacing:-.01em;min-height:0}
+#pens button[aria-pressed=true]{background:var(--vul);color:var(--inkt);box-shadow:inset 0 0 0 2px var(--inkt);font-weight:600}
+#pens canvas,#bib canvas{width:100%;max-width:72px;aspect-ratio:4/3;display:block;pointer-events:none}
+.kl{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;align-items:center}
+.kl button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 1px #00000024}
+.kl button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #00000024,0 0 0 2px #fff,0 0 0 4px var(--inkt)}
+.wiel{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;background:conic-gradient(#f33,#fd3,#3d5,#3cf,#44f,#f3c,#f33);cursor:pointer;display:block}
+.wiel input{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);opacity:0;cursor:pointer}
+.wiel:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.rijk{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}
+input[type=color].st{width:44px;height:28px;padding:2px;border:1px solid var(--lijn);border-radius:8px;background:#fff;cursor:pointer}
+#vormen{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:7px}
+#vormen button{padding:0;min-height:34px}
+#stapel button{display:grid;justify-items:center;gap:2px;padding:6px 0 5px;font-size:13px;line-height:1.1}
+label.s{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;row-gap:0}
+label.s output{color:var(--zacht);font-variant-numeric:tabular-nums}
+label.s input{grid-column:1/3}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#d9d9d6}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#d9d9d6}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:#fff;border:1px solid #0003;box-shadow:0 1px 4px #0003}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid #0003;box-shadow:0 1px 4px #0003}
+#maten,#extra{display:grid;gap:6px}
+details>summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;min-height:30px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);margin-right:5px}
+details[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+.sch{appearance:none;width:40px;height:24px;border-radius:12px;background:#cfcfcc;position:relative;margin:0;cursor:pointer;flex:none;transition:background .12s}
+.sch::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .12s}
+.sch:checked{background:var(--inkt)}.sch:checked::after{left:19px}
+.uitleg{margin:7px 0 0;color:var(--zacht);font-size:13px;line-height:1.35}
+#eigen{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}#eigen button{display:flex;align-items:center;gap:7px;border:1px solid var(--lijn);min-height:32px;padding:0 10px}#eigen i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}
+#deel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#deel button{border:1px solid var(--lijn)}
+</style>
+<aside id="paneel" class="kaartje" aria-label="Gereedschap">
+  <div data-als="boetseer"><div class="seg" id="sculpt"><button data-s="trek" aria-pressed="true">Trek</button><button data-s="bol" aria-pressed="false">Bol</button><button data-s="duw" aria-pressed="false">Duw</button><button data-s="glad" aria-pressed="false">Glad</button><button data-s="verf" aria-pressed="false">Verf</button></div><p class="uitleg" id="sculptuitleg"></p></div>
+  <div data-als="boetseer"><label class="s">Grootte<output></output><input type="range" id="sr" min="4" max="80" value="26"></label><label class="s" id="krachtl">Kracht<output></output><input type="range" id="sk" min="5" max="100" value="45"></label></div>
+  <p class="uitleg" data-als="geen" style="margin:0">Klik een deel aan om het te verplaatsen, te draaien of een andere kleur te geven.</p>
+  <div data-als="gekozen"><h2>Gekozen deel</h2><div id="deel"><button data-d="kleiner">Kleiner</button><button data-d="groter">Groter</button><button data-d="links">Draai links</button><button data-d="rechts">Draai rechts</button><button data-d="voor">Naar voor</button><button data-d="achter">Naar achter</button><button data-d="kopie">Kopie</button><button data-d="smelt">Smelt vast</button><button data-d="weg" style="grid-column:1/3">Verwijder</button></div></div>
+  <div data-als="teken verf gekozen" id="penvak"><h2 id="penkop">Penseel</h2><div class="seg" id="fam"></div><div id="pens"><button id="gok"><svg class="i" viewBox="0 0 20 20"><path d="M3 6.500 10 3l7 3.500v7L10 17l-7-3.500zM3 6.500l7 3.500 7-3.500M10 10v7"/></svg>Dobbel</button></div></div>
+  <div data-als="teken verf gekozen" id="kleurvak"><h2>Kleur</h2><div class="kl" id="kleuren"></div><label class="rijk" id="randl" style="margin-top:4px">Kleur van de rand <input type="color" class="st" id="kleur2"></label></div>
+  <div data-als="teken"><h2>Vorm</h2><div class="seg" id="vormen"></div><div class="seg" id="vul"><button data-f="lijn" aria-pressed="true">Lijn</button><button data-f="kussen" aria-pressed="false">Kussen</button><button data-f="blok" aria-pressed="false">Blok</button></div><p class="uitleg" id="vuluitleg"></p></div>
+  <div data-als="teken"><div id="stempels" class="seg" style="margin-bottom:8px" hidden><button data-k="ster" aria-pressed="true">Ster</button><button data-k="hart" aria-pressed="false">Hart</button><button data-k="bloem" aria-pressed="false">Bloem</button><button data-k="kruis" aria-pressed="false">Kruis</button></div><div id="maten"></div></div>
+  <div data-als="teken"><h2>Wat doet je streek</h2><div class="seg" id="stapel"><button data-st="samen" aria-pressed="true"><svg class="i" viewBox="0 0 20 20"><path d="M7.500 5a5 5 0 1 0 2.500 9.300A5 5 0 1 0 10 5.700 5 5 0 0 0 7.500 5Z"/></svg>Smelt</button><button data-st="los" aria-pressed="false"><svg class="i" viewBox="0 0 20 20"><path d="M3 9h9v8H3zM8 9V3h9v9h-5"/></svg>Erop</button><button data-st="druk" aria-pressed="false"><svg class="i" viewBox="0 0 20 20"><path d="M2 7h4a4 4 0 0 0 8 0h4v9H2Z"/></svg>Groef</button><button data-st="snij" aria-pressed="false"><svg class="i" viewBox="0 0 20 20"><path d="M3 4h14v12H3z"/><circle cx="10" cy="10" r="3" stroke-dasharray="2 2"/></svg>Gat</button></div><p class="uitleg" id="stapeluitleg"></p></div>
+  <div data-als="teken boetseer"><h2>Spiegel</h2><div class="seg" id="spiegel"><button data-sp="" aria-pressed="true">Uit</button><button data-sp="x" aria-pressed="false" aria-label="Links en rechts" title="Links en rechts"><svg class="i" viewBox="0 0 20 20"><path d="M10 3v14M7 6 3 10l4 4M13 6l4 4-4 4"/></svg></button><button data-sp="y" aria-pressed="false" aria-label="Boven en onder" title="Boven en onder"><svg class="i" viewBox="0 0 20 20"><path d="M3 10h14M6 7l4-4 4 4M6 13l4 4 4-4"/></svg></button><button data-sp="xy" aria-pressed="false" aria-label="Vier kanten" title="Vier kanten"><svg class="i" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14"/></svg></button><button data-sp="r" aria-pressed="false" aria-label="Rondom" title="Rondom"><svg class="i" viewBox="0 0 20 20"><path d="M10 3v14M3.900 6.500l12.200 7M3.900 13.500l12.200-7"/></svg></button></div><label class="s" id="rondl" style="margin-top:8px" hidden>Aantal rondom<output></output><input type="range" id="rondom" min="3" max="24" value="6"></label></div>
+  <details data-als="teken" id="meer"><summary>Fijnregelen</summary><div id="extra" style="margin-top:6px"></div>
+    <div id="einden"><div class="rijk">Begin<span class="seg" data-eind="begin"></span></div><div class="rijk" style="margin-top:4px">Einde<span class="seg" data-eind="einde"></span></div></div>
+    <label class="rijk" id="platl">Platte rug, om te printen<input type="checkbox" class="sch" id="plat"></label>
+    <div style="display:flex;gap:5px;margin-top:6px"><button class="rand" id="penbewaar" style="flex:1">Bewaar dit penseel</button></div><div id="eigen"></div>
+  </details>
+</aside>
+
+<style>
+#onder{position:fixed;left:292px;right:12px;bottom:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none}
+#onder>*{pointer-events:auto}
+#onder .kaartje{padding:4px;display:flex;gap:2px;align-items:center}
+#bibk{font-weight:600;padding:0 14px}
+#weergave{background:#fff}#weergave button{min-width:44px;min-height:36px}#weergave button[aria-pressed=true]{background:var(--inkt);color:#fff;box-shadow:none}
+#biblade{left:292px;right:12px;bottom:68px;padding:12px;max-width:980px}
+#biblade>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+#bibtip{margin:0;font-weight:600}
+#bib{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+#bib button{flex:none;width:88px;display:grid;justify-items:center;gap:2px;padding:6px 2px 8px;font-size:13px}
+#tekst{display:flex;gap:6px;margin:0}#tekst input,#tekst select,.veld{border:1px solid var(--lijn);border-radius:8px;background:#fff;min-height:36px;padding:0 10px;user-select:text;-webkit-user-select:text}#tekst input{width:170px}
+#decors{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:7px!important}
+#lichtp{right:12px;bottom:68px;width:256px;display:grid;gap:8px}
+#tip{position:fixed;left:50%;top:70px;transform:translateX(-50%);color:var(--zacht);background:#fffd;padding:5px 12px;border-radius:9px;pointer-events:none;text-align:center;max-width:calc(100% - 600px)}
+#melding{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--inkt);color:#fff;border-radius:10px;padding:10px 16px;max-width:88%;display:none;z-index:9}
+#pklap{display:none}
+@media(max-width:900px){#tip{display:none}}
+@media(max-width:760px){
+  header{grid-template-columns:auto minmax(0,1fr) auto;gap:6px;top:8px;left:8px;right:8px}h1{display:none}header>div:nth-child(2){justify-self:center}#modus button{padding:0 9px}#uit{padding:0 11px}
+  #paneel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:40%;border-radius:16px 16px 0 0;box-shadow:0 -4px 24px #0002}
+  body.dicht #paneel{display:none}#onder,#biblade,#lichtp{left:8px;right:8px}#onder{bottom:calc(40% + 8px)}#biblade,#lichtp{bottom:calc(40% + 62px)}body.dicht #onder{bottom:8px}body.dicht :is(#biblade,#lichtp){bottom:62px}
+  #pens{grid-template-columns:repeat(6,minmax(0,1fr))}#gok svg{height:34px}#pens button{font-size:13px;overflow:hidden}#pklap{display:block}
+}
+@media(max-width:420px){header .kaartje .ik{width:32px}#modus button{padding:0 7px}#uit{padding:0 9px}}
+@media(pointer:coarse){button{min-height:44px}.seg button{min-height:40px}.ik{width:44px}#vormen button{min-height:40px}input[type=range]{height:38px}input,select{font-size:16px!important}#pens button,.kl button{min-height:0}}
+</style>
+<div id="tip"></div><div id="melding" role="status"></div>
+<div id="biblade" class="kaartje pop" hidden><div><p id="bibtip"></p><form id="tekst"><input id="woord" maxlength="18" placeholder="Of typ een woord" aria-label="Woord" autocomplete="off"><select id="letter" aria-label="Lettertype"><option value="900 Arial Black,Arial">Zwaar</option><option value="700 Comic Sans MS,cursive">Strip</option><option value="700 Georgia,serif">Boek</option><option value="700 Courier New,monospace">Typmachine</option><option value="400 Impact,Haettenschweiler,sans-serif">Smal</option></select><button class="vol">Plaats</button></form></div><div id="bib"></div></div>
+<div id="lichtp" class="kaartje pop" hidden><label class="s">Richting van het licht<output></output><input type="range" id="laz" min="0" max="360" value="125"></label><label class="s">Hoogte van het licht<output></output><input type="range" id="lel" min="10" max="85" value="48"></label><div><p style="margin:2px 0 8px">Decor</p><div id="decors" class="kl"></div><input type="color" id="bg" aria-label="Eigen achtergrond" value="#ffffff"></div><label class="rijk">Schaduw<input type="checkbox" class="sch" id="schaduw" checked></label></div>
+<div id="onder">
+  <div class="kaartje"><button id="pklap" aria-label="Paneel tonen of verbergen"><svg class="i" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="1.800" fill="#fff"/><circle cx="13" cy="10" r="1.800" fill="#fff"/><circle cx="8" cy="15" r="1.800" fill="#fff"/></svg></button><button id="bibk" aria-expanded="false">Bibliotheek</button></div>
+  <div style="display:flex;gap:8px"><div class="kaartje"><button class="ik" id="lichtk" aria-label="Licht en decor" title="Licht en decor" aria-expanded="false"><svg class="i" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.500"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.300 4.300l1.500 1.500M14.200 14.200l1.500 1.500M4.300 15.700l1.500-1.500M14.200 5.800l1.500-1.500"/></svg></button><button class="ik" id="pas" aria-label="Alles tonen" title="Alles tonen"><svg class="i" viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button></div>
+  <div class="kaartje seg" id="weergave" role="group" aria-label="Weergave"><button id="v2" aria-pressed="true">2D</button><button id="v3" aria-pressed="false">3D</button></div></div>
+</div>
+
+<style>
+dialog{border:0;border-radius:18px;background:#fff;color:var(--inkt);padding:0;width:min(780px,calc(100vw - 20px));max-height:calc(100% - 20px);overflow:auto;box-shadow:0 24px 80px #0005}
+dialog::backdrop{background:#13131666}
+.titel{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 14px 0 22px}.titel h2{font-size:21px;line-height:1.2;letter-spacing:-.02em;margin:0}
+#tabs{margin:14px 22px 0}
+.blad{padding:18px 22px 24px;font-size:15px;line-height:1.5}.blad p{margin:0 0 12px;max-width:62ch}.blad ol{margin:6px 0 0;padding-left:22px;max-width:62ch}.blad li{margin-bottom:6px}.blad h3{font-size:16px;line-height:1.3;margin:20px 0 4px}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}.dl button{min-height:44px;border-radius:10px}
+.smal{max-width:380px}
+.pk{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:center}.pk>div:first-child{background:var(--vul);border-radius:12px;padding:20px;display:grid;place-items:center;min-height:300px}.pk canvas{max-width:100%;max-height:44vh;display:block;box-shadow:0 2px 14px #0003}
+@media(max-width:640px){.pk{grid-template-columns:minmax(0,1fr)}.blad{padding-inline:16px}#tabs{margin-inline:16px;flex-wrap:wrap}}
+.pk .veld{width:100%;margin-top:3px}
+#druk{display:none}
+</style>
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="titel"><h2 id="dt">Wat maak je ervan?</h2><button class="ik" id="dicht" aria-label="Sluiten"><svg class="i" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>
+  <div id="tabs" class="seg" role="group"><button data-t="blender" aria-pressed="true">Blender</button><button data-t="print" aria-pressed="false">3D-print</button><button data-t="beeld" aria-pressed="false">Afbeelding</button><button data-t="kaart" aria-pressed="false">Postkaart</button></div>
+  <div class="blad" data-b="blender">
+    <p id="telling"></p>
+    <div class="dl"><button id="xobj" class="vol">Download voor Blender (OBJ)</button><button id="xglb" class="rand">GLB, één bestand</button></div>
+    <h3>Verder werken in Blender</h3>
+    <ol><li>Pak de zip uit. Kies in Blender <b>File, Import, Wavefront (.obj)</b>. Laat het .mtl-bestand ernaast staan, daar zitten de kleuren in.</li><li>Ga naar <b>Sculpt Mode</b> en probeer <b>Grab</b> en <b>Smooth</b>. Alles bestaat uit vierhoeken, dus dat werkt meteen.</li><li>Te veel punten? Zet er een <b>Decimate</b>-modifier op, of kies <b>Remesh</b> in Sculpt Mode.</li><li>Kies bovenaan <b>Material Preview</b> om chroom en kleuren te zien.</li><li>Zet een licht en een camera en druk op <b>F12</b> voor je eerste render.</li></ol>
+  </div>
+  <div class="blad" data-b="print" hidden>
+    <p>Een STL-bestand voor je printprogramma, zoals Cura, PrusaSlicer of Bambu Studio.</p>
+    <label class="s smal">Langste kant in millimeter<output></output><input type="range" id="mm" min="20" max="250" value="80" step="5"></label>
+    <label class="rijk smal">Plat op de rug leggen<input type="checkbox" class="sch" id="lig" checked></label>
+    <div class="dl"><button id="xstl" class="vol">Download STL</button></div>
+    <p class="uitleg" id="printtip"></p>
+  </div>
+  <div class="blad" data-b="beeld" hidden>
+    <p>Een PNG van wat je nu ziet, netjes bijgesneden.</p>
+    <label class="s smal">Breedte in pixels<output></output><input type="range" id="px" min="1000" max="4000" value="2400" step="200"></label>
+    <label class="rijk smal">Doorzichtige achtergrond<input type="checkbox" class="sch" id="trans" checked></label>
+    <div class="dl"><button id="xpng" class="vol">Download PNG</button></div>
+  </div>
+  <div class="blad" data-b="kaart" hidden>
+    <div class="pk"><div><canvas id="kaartv"></canvas></div><div>
+      <div class="seg" id="kr"><button data-k="lig" aria-pressed="true">Liggend</button><button data-k="sta" aria-pressed="false">Staand</button></div>
+      <label class="rijk" style="margin-top:6px">Achtergrond<input type="color" class="st" id="kbg" value="#ffd84d"></label>
+      <label class="rijk">Witte rand<input type="checkbox" class="sch" id="krand" checked></label>
+      <label class="s">Grootte<output></output><input type="range" id="kgr" min="40" max="98" value="82"></label>
+      <label>Tekst<input class="veld" id="ktekst" maxlength="60" autocomplete="off"></label>
+      <label class="rijk">Adreszijde erbij<input type="checkbox" class="sch" id="kachter"></label>
+      <label>Papier<select class="veld" id="kpapier"><option value="a6">A6, één kaart</option><option value="a4">A4, vier kaarten om uit te snijden</option></select></label>
+      <div class="dl"><button id="kprint" class="vol">Afdrukken</button><button id="kpdf" class="rand">PDF</button><button id="kpng" class="rand">PNG</button></div>
+    </div></div>
+  </div>
+</dialog>
+<div id="druk"></div>
+
+<!--THREE-->
+<!--CODE-->
+</body>
+</html>

@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Kneed</title>
+<meta name="claude:search" content="Kneed is a relief drawing tool in the browser, with Dutch labels. You draw in 2D with 35 material brushes such as chrome, clay, glass, pearl, foil, thorns, stickers and paint drips, and every stroke becomes real 3D volume that you can mirror, combine and tilt. Exports OBJ, GLB, STL, PNG and printable postcards. Clean white interface with floating panels. Similar to a relief brush tool, 3D doodle app or simple sculpting program.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--inkt:#131316;--zacht:#5f5f66;--lijn:#e4e4e2;--vul:#f1f1ef;--wit:#fff;--accent:#e5431d;--schim:0 1px 2px #0000000f,0 8px 28px #00000017;--r:12px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#fff;color:var(--inkt);font:14px/1.4 "Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer;transition:background .12s,box-shadow .12s}
+button:hover{background:var(--vul)}
+button[aria-pressed=true]{background:var(--inkt);color:#fff}
+button:disabled{opacity:.32;cursor:default;background:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg.i{width:20px;height:20px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+[hidden]{display:none!important}
+.kaartje{background:#fffffffa;border-radius:var(--r);box-shadow:var(--schim)}
+.seg{display:flex;gap:2px;background:var(--vul);padding:3px;border-radius:11px}
+.seg button{flex:1 1 0;min-height:32px;padding:0 10px;white-space:nowrap}
+.seg button:hover:not([aria-pressed=true]):not(:disabled){background:#fff8}
+.seg button[aria-pressed=true]{background:#fff;color:var(--inkt);box-shadow:0 1px 3px #0000002b;font-weight:600}
+.vol{background:var(--inkt);color:#fff;font-weight:600;padding:0 16px}.vol:hover{background:#33333a}
+.rand{border:1px solid var(--lijn)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{position:fixed;inset:0;overflow:hidden;background:#fff}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#as{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ring{position:absolute;border:1.5px solid #131316;box-shadow:0 0 0 1px #fffc;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);display:none}
+</style>
+<main id="doek"><canvas id="gl" aria-label="Tekenvlak"></canvas><svg id="as" aria-hidden="true"></svg><div id="ring"></div></main>
+
+<style>
+header{position:fixed;top:12px;left:12px;right:12px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;pointer-events:none}
+header>div{display:flex;gap:6px;align-items:center;pointer-events:auto;width:fit-content}
+header>div:last-child{justify-self:end}
+header .kaartje{padding:4px;display:flex;align-items:center;gap:2px}
+h1{font:700 19px/1 "Avenir Next","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;margin:0;padding:0 12px 1px 6px}
+.ik{width:36px;padding:0}
+#modus{padding:4px}#modus button{padding:0 18px;min-height:36px}
+#uit{min-height:44px;border-radius:var(--r);box-shadow:var(--schim)}
+.pop{position:fixed;padding:14px;z-index:5}
+#menu{top:66px;left:12px;width:236px;padding:6px;display:grid}
+#menu button{text-align:left;min-height:40px}
+</style>
+<header>
+  <div class="kaartje"><button class="ik" id="menuk" aria-label="Menu" aria-expanded="false"><svg class="i" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14"/></svg></button><h1>Kneed</h1></div>
+  <div><div class="kaartje seg" id="modus" style="background:#fff" role="group" aria-label="Wat wil je doen"><button data-m="teken" aria-pressed="true">Teken</button><button data-m="boetseer" aria-pressed="false" hidden>Boetseer</button><button data-m="schik" aria-pressed="false">Schik</button></div></div>
+  <div><div class="kaartje"><button class="ik" id="undo" aria-label="Ongedaan maken" title="Ongedaan maken, Ctrl+Z"><svg class="i" viewBox="0 0 20 20"><path d="M7 4 3 8l4 4M3.500 8H12a4.500 4.500 0 0 1 0 9H8"/></svg></button><button class="ik" id="redo" aria-label="Opnieuw doen" title="Opnieuw doen, Ctrl+Y"><svg class="i" viewBox="0 0 20 20"><path d="m13 4 4 4-4 4M16.500 8H8a4.500 4.500 0 0 0 0 9h4"/></svg></button></div>
+  <button id="uit" class="vol">Exporteren</button></div>
+</header>
+<div id="menu" class="kaartje pop" hidden><button id="nieuw">Nieuw vel</button><button id="open">Tekening openen</button><button id="bewaar">Tekening bewaren</button><button id="schets">Schets of foto eronder leggen</button><button id="schetsweg" hidden>Schets weghalen</button></div>
+<input id="bestand" type="file" hidden><input id="schetsf" type="file" accept="image/*" hidden>
+
+<style>
+#paneel{position:fixed;left:12px;top:68px;width:268px;max-height:calc(100% - 80px);overflow-y:auto;overflow-x:hidden;padding:12px;display:grid;gap:14px;scrollbar-width:thin}
+#paneel h2{font-size:13px;font-weight:600;line-height:1.2;margin:0 0 7px;color:var(--zacht)}
+#pens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+#fam button{padding:0 2px;font-size:13px}
+#gok svg{width:24px;height:44px;color:var(--zacht)}
+#pens button{padding:2px 0 5px;display:grid;justify-items:center;font-size:13px;line-height:1.1;letter-spacing:-.01em;min-height:0}
+#pens button[aria-pressed=true]{background:var(--vul);color:var(--inkt);box-shadow:inset 0 0 0 2px var(--inkt);font-weight:600}
+#pens canvas,#bib canvas{width:100%;max-width:72px;aspect-ratio:4/3;display:block;pointer-events:none}
+.kl{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;align-items:center}
+.kl button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 1px #00000024}
+.kl button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #00000024,0 0 0 2px #fff,0 0 0 4px var(--inkt)}
+.wiel{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;background:conic-gradient(#f33,#fd3,#3d5,#3cf,#44f,#f3c,#f33);cursor:pointer;display:block}
+.wiel input{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);opacity:0;cursor:pointer}
+.wiel:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.rijk{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px}
+input[type=color].st{width:44px;height:28px;padding:2px;border:1px solid var(--lijn);border-radius:8px;background:#fff;cursor:pointer}
+#vormen{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:7px}
+#vormen button{padding:0;min-height:34px}
+#stapel button{display:grid;justify-items:center;gap:2px;padding:6px 0 5px;font-size:13px;line-height:1.1}
+label.s{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;row-gap:0}
+label.s output{color:var(--zacht);font-variant-numeric:tabular-nums}
+label.s input{grid-column:1/3}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#d9d9d6}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#d9d9d6}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:#fff;border:1px solid #0003;box-shadow:0 1px 4px #0003}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid #0003;box-shadow:0 1px 4px #0003}
+#maten,#extra{display:grid;gap:6px}
+details>summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;min-height:30px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);margin-right:5px}
+details[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+.sch{appearance:none;width:40px;height:24px;border-radius:12px;background:#cfcfcc;position:relative;margin:0;cursor:pointer;flex:none;transition:background .12s}
+.sch::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .12s}
+.sch:checked{background:var(--inkt)}.sch:checked::after{left:19px}
+.uitleg{margin:7px 0 0;color:var(--zacht);font-size:13px;line-height:1.35}
+#eigen{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}#eigen button{display:flex;align-items:center;gap:7px;border:1px solid var(--lijn);min-height:32px;padding:0 10px}#eigen i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}
+#deel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#deel button{border:1px solid var(--lijn)}
+</style>
+<aside id="paneel" class="kaartje" aria-label="Gereedschap">
+  <div data-als="boetseer"><div class="seg" id="sculpt"><button data-s="trek" aria-pressed="true">Trek</button><button data-s="bol" aria-pressed="false">Bol</button><button data-s="duw" aria-pressed="false">Duw</button><button data-s="glad" aria-pressed="false">Glad</button><button data-s="verf" aria-pressed="false">Verf</button></div><p class="uitleg" id="sculptuitleg"></p></div>
+  <div data-als="boetseer"><label class="s">Grootte<output></output><input type="range" id="sr" min="4" max="80" value="26"></label><label class="s" id="krachtl">Kracht<output></output><input type="range" id="sk" min="5" max="100" value="45"></label></div>
+  <p class="uitleg" data-als="geen" style="margin:0">Klik een deel aan om het te verplaatsen, te draaien of een andere kleur te geven.</p>
+  <div data-als="gekozen"><h2>Gekozen deel</h2><div id="deel"><button data-d="kleiner">Kleiner</button><button data-d="groter">Groter</button><button data-d="links">Draai links</button><button data-d="rechts">Draai rechts</button><button data-d="voor">Naar voor</button><button data-d="achter">Naar achter</button><button data-d="kopie">Kopie</button><button data-d="smelt">Smelt vast</button><button data-d="weg" style="grid-column:1/3">Verwijder</button></div></div>
+  <div data-als="teken verf gekozen" id="penvak"><h2 id="penkop">Penseel</h2><div class="seg" id="fam"></div><div id="pens"><button id="gok"><svg class="i" viewBox="0 0 20 20"><path d="M3 6.500 10 3l7 3.500v7L10 17l-7-3.500zM3 6.500l7 3.500 7-3.500M10 10v7"/></svg>Dobbel</button></div></div>
+  <div data-als="teken verf gekozen" id="kleurvak"><h2>Kleur</h2><div class="kl" id="kleuren"></div><label class="rijk" id="randl" style="margin-top:4px">Kleur van de rand <input type="color" class="st" id="kleur2"></label></div>
+  <div data-als="teken"><h2>Vorm</h2><div class="seg" id="vormen"></div><div class="seg" id="vul"><button data-f="lijn" aria-pressed="true">Lijn</button><button data-f="kussen" aria-pressed="false">Kussen</button><button data-f="blok" aria-pressed="false">Blok</button></div><p class="uitleg" id="vuluitleg"></p></div>
+  <div data-als="teken"><div id="stempels" class="seg" style="margin-bottom:8px" hidden><button data-k="ster" aria-pressed="true">Ster</button><button data-k="hart" aria-pressed="false">Hart</button><button data-k="bloem" aria-pressed="false">Bloem</button><button data-k="kruis" aria-pressed="false">Kruis</button></div><div id="maten"></div></div>
+  <div data-als="teken"><h2>Wat doet je streek</h2><div class="seg" id="stapel"><button data-st="samen" aria-pressed="true"><svg class="i" viewBox="0 0 20 20"><path d="M7.500 5a5 5 0 1 0 2.500 9.300A5 5 0 1 0 10 5.700 5 5 0 0 0 7.500 5Z"/></svg>Smelt</button><button data-st="los" aria-pressed="false"><svg class="i" viewBox="0 0 20 20"><path d="M3 9h9v8H3zM8 9V3h9v9h-5"/></svg>Erop</button><button data-st="druk" aria-pressed="false"><svg class="i" viewBox="0 0 20 20"><path d="M2 7h4a4 4 0 0 0 8 0h4v9H2Z"/></svg>Groef</button><button data-st="snij" aria-pressed="false"><svg class="i" viewBox="0 0 20 20"><path d="M3 4h14v12H3z"/><circle cx="10" cy="10" r="3" stroke-dasharray="2 2"/></svg>Gat</button></div><p class="uitleg" id="stapeluitleg"></p></div>
+  <div data-als="teken boetseer"><h2>Spiegel</h2><div class="seg" id="spiegel"><button data-sp="" aria-pressed="true">Uit</button><button data-sp="x" aria-pressed="false" aria-label="Links en rechts" title="Links en rechts"><svg class="i" viewBox="0 0 20 20"><path d="M10 3v14M7 6 3 10l4 4M13 6l4 4-4 4"/></svg></button><button data-sp="y" aria-pressed="false" aria-label="Boven en onder" title="Boven en onder"><svg class="i" viewBox="0 0 20 20"><path d="M3 10h14M6 7l4-4 4 4M6 13l4 4 4-4"/></svg></button><button data-sp="xy" aria-pressed="false" aria-label="Vier kanten" title="Vier kanten"><svg class="i" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14"/></svg></button><button data-sp="r" aria-pressed="false" aria-label="Rondom" title="Rondom"><svg class="i" viewBox="0 0 20 20"><path d="M10 3v14M3.900 6.500l12.200 7M3.900 13.500l12.200-7"/></svg></button></div><label class="s" id="rondl" style="margin-top:8px" hidden>Aantal rondom<output></output><input type="range" id="rondom" min="3" max="24" value="6"></label></div>
+  <details data-als="teken" id="meer"><summary>Fijnregelen</summary><div id="extra" style="margin-top:6px"></div>
+    <div id="einden"><div class="rijk">Begin<span class="seg" data-eind="begin"></span></div><div class="rijk" style="margin-top:4px">Einde<span class="seg" data-eind="einde"></span></div></div>
+    <label class="rijk" id="platl">Platte rug, om te printen<input type="checkbox" class="sch" id="plat"></label>
+    <div style="display:flex;gap:5px;margin-top:6px"><button class="rand" id="penbewaar" style="flex:1">Bewaar dit penseel</button></div><div id="eigen"></div>
+  </details>
+</aside>
+
+<style>
+#onder{position:fixed;left:292px;right:12px;bottom:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;pointer-events:none}
+#onder>*{pointer-events:auto}
+#onder .kaartje{padding:4px;display:flex;gap:2px;align-items:center}
+#bibk{font-weight:600;padding:0 14px}
+#weergave{background:#fff}#weergave button{min-width:44px;min-height:36px}#weergave button[aria-pressed=true]{background:var(--inkt);color:#fff;box-shadow:none}
+#biblade{left:292px;right:12px;bottom:68px;padding:12px;max-width:980px}
+#biblade>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+#bibtip{margin:0;font-weight:600}
+#bib{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+#bib button{flex:none;width:88px;display:grid;justify-items:center;gap:2px;padding:6px 2px 8px;font-size:13px}
+#tekst{display:flex;gap:6px;margin:0}#tekst input,#tekst select,.veld{border:1px solid var(--lijn);border-radius:8px;background:#fff;min-height:36px;padding:0 10px;user-select:text;-webkit-user-select:text}#tekst input{width:170px}
+#decors{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:7px!important}
+#lichtp{right:12px;bottom:68px;width:256px;display:grid;gap:8px}
+#tip{position:fixed;left:50%;top:70px;transform:translateX(-50%);color:var(--zacht);background:#fffd;padding:5px 12px;border-radius:9px;pointer-events:none;text-align:center;max-width:calc(100% - 600px)}
+#melding{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--inkt);color:#fff;border-radius:10px;padding:10px 16px;max-width:88%;display:none;z-index:9}
+#pklap{display:none}
+@media(max-width:900px){#tip{display:none}}
+@media(max-width:760px){
+  header{grid-template-columns:auto minmax(0,1fr) auto;gap:6px;top:8px;left:8px;right:8px}h1{display:none}header>div:nth-child(2){justify-self:center}#modus button{padding:0 9px}#uit{padding:0 11px}
+  #paneel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:40%;border-radius:16px 16px 0 0;box-shadow:0 -4px 24px #0002}
+  body.dicht #paneel{display:none}#onder,#biblade,#lichtp{left:8px;right:8px}#onder{bottom:calc(40% + 8px)}#biblade,#lichtp{bottom:calc(40% + 62px)}body.dicht #onder{bottom:8px}body.dicht :is(#biblade,#lichtp){bottom:62px}
+  #pens{grid-template-columns:repeat(6,minmax(0,1fr))}#gok svg{height:34px}#pens button{font-size:13px;overflow:hidden}#pklap{display:block}
+}
+@media(max-width:420px){header .kaartje .ik{width:32px}#modus button{padding:0 7px}#uit{padding:0 9px}}
+@media(pointer:coarse){button{min-height:44px}.seg button{min-height:40px}.ik{width:44px}#vormen button{min-height:40px}input[type=range]{height:38px}input,select{font-size:16px!important}#pens button,.kl button{min-height:0}}
+</style>
+<div id="tip"></div><div id="melding" role="status"></div>
+<div id="biblade" class="kaartje pop" hidden><div><p id="bibtip"></p><form id="tekst"><input id="woord" maxlength="18" placeholder="Of typ een woord" aria-label="Woord" autocomplete="off"><select id="letter" aria-label="Lettertype"><option value="900 Arial Black,Arial">Zwaar</option><option value="700 Comic Sans MS,cursive">Strip</option><option value="700 Georgia,serif">Boek</option><option value="700 Courier New,monospace">Typmachine</option><option value="400 Impact,Haettenschweiler,sans-serif">Smal</option></select><button class="vol">Plaats</button></form></div><div id="bib"></div></div>
+<div id="lichtp" class="kaartje pop" hidden><label class="s">Richting van het licht<output></output><input type="range" id="laz" min="0" max="360" value="125"></label><label class="s">Hoogte van het licht<output></output><input type="range" id="lel" min="10" max="85" value="48"></label><div><p style="margin:2px 0 8px">Decor</p><div id="decors" class="kl"></div><input type="color" id="bg" aria-label="Eigen achtergrond" value="#ffffff"></div><label class="rijk">Schaduw<input type="checkbox" class="sch" id="schaduw" checked></label></div>
+<div id="onder">
+  <div class="kaartje"><button id="pklap" aria-label="Paneel tonen of verbergen"><svg class="i" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/><circle cx="7" cy="5" r="1.800" fill="#fff"/><circle cx="13" cy="10" r="1.800" fill="#fff"/><circle cx="8" cy="15" r="1.800" fill="#fff"/></svg></button><button id="bibk" aria-expanded="false">Bibliotheek</button></div>
+  <div style="display:flex;gap:8px"><div class="kaartje"><button class="ik" id="lichtk" aria-label="Licht en decor" title="Licht en decor" aria-expanded="false"><svg class="i" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.500"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.300 4.300l1.500 1.500M14.200 14.200l1.500 1.500M4.300 15.700l1.500-1.500M14.200 5.800l1.500-1.500"/></svg></button><button class="ik" id="pas" aria-label="Alles tonen" title="Alles tonen"><svg class="i" viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button></div>
+  <div class="kaartje seg" id="weergave" role="group" aria-label="Weergave"><button id="v2" aria-pressed="true">2D</button><button id="v3" aria-pressed="false">3D</button></div></div>
+</div>
+
+<style>
+dialog{border:0;border-radius:18px;background:#fff;color:var(--inkt);padding:0;width:min(780px,calc(100vw - 20px));max-height:calc(100% - 20px);overflow:auto;box-shadow:0 24px 80px #0005}
+dialog::backdrop{background:#13131666}
+.titel{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 14px 0 22px}.titel h2{font-size:21px;line-height:1.2;letter-spacing:-.02em;margin:0}
+#tabs{margin:14px 22px 0}
+.blad{padding:18px 22px 24px;font-size:15px;line-height:1.5}.blad p{margin:0 0 12px;max-width:62ch}.blad ol{margin:6px 0 0;padding-left:22px;max-width:62ch}.blad li{margin-bottom:6px}.blad h3{font-size:16px;line-height:1.3;margin:20px 0 4px}
+.dl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}.dl button{min-height:44px;border-radius:10px}
+.smal{max-width:380px}
+.pk{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:center}.pk>div:first-child{background:var(--vul);border-radius:12px;padding:20px;display:grid;place-items:center;min-height:300px}.pk canvas{max-width:100%;max-height:44vh;display:block;box-shadow:0 2px 14px #0003}
+@media(max-width:640px){.pk{grid-template-columns:minmax(0,1fr)}.blad{padding-inline:16px}#tabs{margin-inline:16px;flex-wrap:wrap}}
+.pk .veld{width:100%;margin-top:3px}
+#druk{display:none}
+</style>
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="titel"><h2 id="dt">Wat maak je ervan?</h2><button class="ik" id="dicht" aria-label="Sluiten"><svg class="i" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>
+  <div id="tabs" class="seg" role="group"><button data-t="blender" aria-pressed="true">Blender</button><button data-t="print" aria-pressed="false">3D-print</button><button data-t="beeld" aria-pressed="false">Afbeelding</button><button data-t="kaart" aria-pressed="false">Postkaart</button></div>
+  <div class="blad" data-b="blender">
+    <p id="telling"></p>
+    <div class="dl"><button id="xobj" class="vol">Download voor Blender (OBJ)</button><button id="xglb" class="rand">GLB, één bestand</button></div>
+    <h3>Verder werken in Blender</h3>
+    <ol><li>Pak de zip uit. Kies in Blender <b>File, Import, Wavefront (.obj)</b>. Laat het .mtl-bestand ernaast staan, daar zitten de kleuren in.</li><li>Ga naar <b>Sculpt Mode</b> en probeer <b>Grab</b> en <b>Smooth</b>. Alles bestaat uit vierhoeken, dus dat werkt meteen.</li><li>Te veel punten? Zet er een <b>Decimate</b>-modifier op, of kies <b>Remesh</b> in Sculpt Mode.</li><li>Kies bovenaan <b>Material Preview</b> om chroom en kleuren te zien.</li><li>Zet een licht en een camera en druk op <b>F12</b> voor je eerste render.</li></ol>
+  </div>
+  <div class="blad" data-b="print" hidden>
+    <p>Een STL-bestand voor je printprogramma, zoals Cura, PrusaSlicer of Bambu Studio.</p>
+    <label class="s smal">Langste kant in millimeter<output></output><input type="range" id="mm" min="20" max="250" value="80" step="5"></label>
+    <label class="rijk smal">Plat op de rug leggen<input type="checkbox" class="sch" id="lig" checked></label>
+    <div class="dl"><button id="xstl" class="vol">Download STL</button></div>
+    <p class="uitleg" id="printtip"></p>
+  </div>
+  <div class="blad" data-b="beeld" hidden>
+    <p>Een PNG van wat je nu ziet, netjes bijgesneden.</p>
+    <label class="s smal">Breedte in pixels<output></output><input type="range" id="px" min="1000" max="4000" value="2400" step="200"></label>
+    <label class="rijk smal">Doorzichtige achtergrond<input type="checkbox" class="sch" id="trans" checked></label>
+    <div class="dl"><button id="xpng" class="vol">Download PNG</button></div>
+  </div>
+  <div class="blad" data-b="kaart" hidden>
+    <div class="pk"><div><canvas id="kaartv"></canvas></div><div>
+      <div class="seg" id="kr"><button data-k="lig" aria-pressed="true">Liggend</button><button data-k="sta" aria-pressed="false">Staand</button></div>
+      <label class="rijk" style="margin-top:6px">Achtergrond<input type="color" class="st" id="kbg" value="#ffd84d"></label>
+      <label class="rijk">Witte rand<input type="checkbox" class="sch" id="krand" checked></label>
+      <label class="s">Grootte<output></output><input type="range" id="kgr" min="40" max="98" value="82"></label>
+      <label>Tekst<input class="veld" id="ktekst" maxlength="60" autocomplete="off"></label>
+      <label class="rijk">Adreszijde erbij<input type="checkbox" class="sch" id="kachter"></label>
+      <label>Papier<select class="veld" id="kpapier"><option value="a6">A6, één kaart</option><option value="a4">A4, vier kaarten om uit te snijden</option></select></label>
+      <div class="dl"><button id="kprint" class="vol">Afdrukken</button><button id="kpdf" class="rand">PDF</button><button id="kpng" class="rand">PNG</button></div>
+    </div></div>
+  </div>
+</dialog>
+<div id="druk"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// Kneed, de motor: strepen worden volume in een raster van afstanden, en dat raster wordt een net van vierhoeken.
+// Alle delen liggen op hetzelfde wereldraster (cel = K.cell), zodat ze altijd samen kunnen smelten.
+const K = { cell: .015, mats: [], sw: [], matKey: {}, swKey: {} };
+const BIG = 1e3;
+let LAY = 0, LAY2 = 0, LM = BIG; // kleurlaag, de laag die het dichtst volgt, en hoe ver de grens ertussen ligt
+
+// ---------- ruis ----------
+function h3(x, y, z) { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295 }
+function n3(x, y, z) {
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z); let a = x - i, b = y - j, c = z - k;
+  a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); c = c * c * (3 - 2 * c);
+  const l = (p, q, t) => p + (q - p) * t;
+  return 2 * l(l(l(h3(i, j, k), h3(i + 1, j, k), a), l(h3(i, j + 1, k), h3(i + 1, j + 1, k), a), b), l(l(h3(i, j, k + 1), h3(i + 1, j, k + 1), a), l(h3(i, j + 1, k + 1), h3(i + 1, j + 1, k + 1), a), b), c) - 1;
+}
+
+// ---------- penselen ----------
+// vorm: dwarsdoorsnede; mat: metaal, ruwheid, korrel, stijl (1 = stippels, -1 = raster)
+const BR = {
+  klei: { naam: 'Klei', vorm: 'rond', mat: [0, .62, .35, 2], kleur: '#e2795b', set: { size: .13, bol: 1, chaos: .1, rand: 0, deuk: .25, k: .05 } },
+  chroom: { naam: 'Chroom', vorm: 'rond', mat: [1, .1, 0, 0], kleur: '#dfe4ea', set: { size: .12, bol: 1, chaos: .05, rand: 0, deuk: 0, k: .07 } },
+  druppels: { naam: 'Druppels', vorm: 'rond', druppel: 1, mat: [1, .2, 0, 0], kleur: '#8b96a5', set: { size: .13, bol: 1, chaos: .55, rand: 0, deuk: .15, k: .12 } },
+  folie: { naam: 'Folie', vorm: 'rond', kreuk: .55, mat: [1, .24, .9, 3], kleur: '#c9ced6', set: { size: .17, bol: 1, chaos: .3, rand: .35, deuk: .2, k: .02 } },
+  beitel: { naam: 'Beitel', vorm: 'beitel', mat: [1, .26, .55, 4], kleur: '#3d4654', set: { size: .13, bol: 1, chaos: .1, rand: .08, deuk: .1, k: .02 } },
+  ribbel: { naam: 'Ribbels', vorm: 'ribbel', mat: [1, .28, .25, 4], kleur: '#a5803c', set: { size: .19, bol: .8, chaos: .1, rand: .1, deuk: .05, k: .02 } },
+  confetti: { naam: 'Confetti', vorm: 'rond', chips: 1, mat: [0, .35, .06, 0], kleur: '#f3efe6', set: { size: .16, bol: 1, chaos: .25, rand: 0, deuk: .15, k: .06 } },
+  steen: { naam: 'Steen', vorm: 'rond', kreuk: .4, mat: [0, .95, 1, 5], kleur: '#8d8a84', set: { size: .16, bol: 1, chaos: .3, rand: .3, deuk: .35, k: .03 } },
+  inkt: { naam: 'Inkt', vorm: 'rond', mat: [0, 1, 0, 1], kleur: '#15151a', set: { size: .13, bol: 1, chaos: .05, rand: 0, deuk: .05, k: .03 } },
+  sticker: { naam: 'Sticker', vorm: 'sticker', twee: 1, mat: [0, .25, 0, -1], kleur: '#1f8fd6', kleur2: '#d9e021', set: { size: .19, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .01 } },
+  graffiti: { naam: 'Graffiti', vorm: 'graffiti', twee: 1, mat: [.15, .22, 0, 0], kleur: '#c4d92e', kleur2: '#2c3a12', set: { size: .2, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .01 } },
+  room: { naam: 'Slagroom', vorm: 'rond', pat: 'room', mat: [0, .5, 0, 0], kleur: '#fbeedd', set: { size: .17, bol: 1, chaos: .15, rand: 0, deuk: 0, k: .02 } },
+  touw: { naam: 'Touw', vorm: 'rond', pat: 'touw', mat: [0, .85, .6, 0], kleur: '#c99a5b', set: { size: .13, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .01 } },
+  schub: { naam: 'Schubben', vorm: 'rond', pat: 'schub', mat: [.75, .25, 0, 0], kleur: '#1f9d8b', set: { size: .18, bol: .8, chaos: .1, rand: 0, deuk: 0, k: .02 } },
+  snoep: { naam: 'Snoep', vorm: 'rond', pat: 'snoep', twee: 1, mat: [0, .16, 0, 0], kleur: '#e2352b', kleur2: '#ffffff', set: { size: .14, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .02 } },
+  regenboog: { naam: 'Boog', vorm: 'rond', pat: 'boog', mat: [0, .3, 0, 0], kleur: '#e2352b', set: { size: .22, bol: .55, chaos: 0, rand: 0, deuk: 0, k: 0 } },
+  blokjes: { naam: 'Blokjes', vorm: 'rond', pat: 'pixel', twee: 1, mat: [0, .35, 0, 0], kleur: '#2338c4', kleur2: '#1fb3c4', set: { size: .16, bol: 1, chaos: 0, rand: 0, deuk: 0, k: 0 } },
+  stekel: { naam: 'Stekels', vorm: 'rond', stekel: 1, mat: [1, .22, 0, 0], kleur: '#23262d', set: { size: .16, bol: 1, chaos: .1, rand: 0, deuk: 0, k: .03 } },
+  bubbel: { naam: 'Bubbels', vorm: 'rond', bubbel: 1, mat: [0, .06, 0, 0], kleur: '#ec3fc0', set: { size: .19, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .02 } },
+  las: { naam: 'Lasnaad', vorm: 'rond', pat: 'las', twee: 1, mat: [1, .24, 0, 0], kleur: '#aeb4bd', kleur2: '#5a6bb0', set: { size: .15, bol: .75, chaos: .12, rand: .05, deuk: 0, k: .02 } },
+  ketting: { naam: 'Ketting', vorm: 'rond', ketting: 1, mat: [1, .14, 0, 0], kleur: '#e0b23c', set: { size: .13, bol: 1, chaos: 0, rand: 0, deuk: 0, k: 0 } },
+  verf: { naam: 'Olieverf', vorm: 'rond', pat: 'verf', twee: 1, mat: [0, .42, 0, 0], kleur: '#2338c4', kleur2: '#f3a6c0', set: { size: .24, bol: .42, chaos: .2, rand: .35, deuk: 0, k: 0 } },
+  brei: { naam: 'Breisel', vorm: 'rond', pat: 'brei', mat: [0, .95, .55, 0], kleur: '#c9483f', set: { size: .18, bol: .7, chaos: 0, rand: 0, deuk: 0, k: .01 } },
+  stempel: { naam: 'Stempels', vorm: 'rond', stempel: 1, mat: [0, .14, 0, 0], kleur: '#f2c230', set: { size: .15, bol: 1.1, chaos: 0, rand: 0, deuk: 0, k: 0 } },
+  lint: { naam: 'Lint', vorm: 'rond', pat: 'lint', twee: 1, mat: [.1, .28, 0, 0], kleur: '#ec3fc0', kleur2: '#8a1f6d', set: { size: .2, bol: 1, chaos: 0, rand: 0, deuk: 0, k: 0 } },
+  tentakel: { naam: 'Tentakel', vorm: 'rond', pat: 'tent', twee: 1, mat: [0, .2, 0, 0], kleur: '#7a3fc4', kleur2: '#f6b6d2', set: { size: .19, bol: 1, chaos: .08, rand: 0, deuk: 0, k: .04 } },
+  koraal: { naam: 'Koraal', vorm: 'rond', koraal: 1, mat: [0, .5, .25, 0], kleur: '#f0694a', set: { size: .14, bol: 1, chaos: .2, rand: 0, deuk: .15, k: .03 } },
+  lak: { naam: 'Lak', vorm: 'rond', mat: [0, .5, 0, 10], kleur: '#101013', set: { size: .13, bol: 1, chaos: .3, rand: 0, deuk: .15, k: .15 } },
+  parel: { naam: 'Parel', vorm: 'rond', mat: [0, .3, 0, 6], kleur: '#f2dfe2', set: { size: .17, bol: 1, chaos: .25, rand: 0, deuk: .1, k: .15 } },
+  glas: { naam: 'Glas', vorm: 'rond', mat: [0, .04, 0, 9], kleur: '#dff0ea', set: { size: .13, bol: .9, chaos: .4, rand: 0, deuk: .3, k: .12 } },
+  ijzer: { naam: 'Gietijzer', vorm: 'rond', druppel: 1, mat: [.85, .4, .25, 7], kleur: '#3a3a3c', set: { size: .16, bol: 1, chaos: .35, rand: 0, deuk: .1, k: .18 } },
+  zand: { naam: 'Alu', vorm: 'rond', mat: [1, .4, .3, 8], kleur: '#d5d3e0', set: { size: .1, bol: 1, chaos: .3, rand: 0, deuk: .1, k: .1 } },
+  doorn: { naam: 'Doorns', vorm: 'rond', web: 'doorn', mat: [0, .45, .12, 10], kleur: '#12361f', set: { size: .1, bol: 1, chaos: .15, rand: 0, deuk: .05, k: .16 } },
+  druip: { naam: 'Druipers', vorm: 'rond', web: 'druip', mat: [0, .3, 0, 10], kleur: '#f2dc1a', set: { size: .11, bol: 1, chaos: .15, rand: 0, deuk: 0, k: .1 } },
+  noppen: { naam: 'Noppen', vorm: 'rond', noppen: 1, mat: [1, .22, 0, 0], kleur: '#8f9196', set: { size: .08, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .005 } },
+};
+const BOOG = ['#e2352b', '#f07c2b', '#f2c230', '#2e9e58', '#1f8fd6', '#8a48c9'];
+const CHIPS = ['#e23b2e', '#2f62c9', '#f0b429', '#23955a', '#1c1c1f', '#f28ab2', '#ffffff', '#e87a2a'];
+const lin = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+
+// staal = kleur + materiaal; mats = wat er uiteindelijk naar Blender gaat
+function swatch(hex, br, plat) {
+  const m = plat ? [0, .55, 0, 0] : BR[br].mat, key = hex + m.join() + (BR[br].chips && !plat ? 'c' : '');
+  if (K.swKey[key] == null) { if (K.sw.length > 250) return 0; K.swKey[key] = K.sw.push({ hex, br, m, chips: !!(BR[br].chips && !plat), plat: !!plat }) - 1 }
+  return K.swKey[key];
+}
+function matId(hex, m) { const key = hex + m.join('_'); if (K.matKey[key] == null) K.matKey[key] = K.mats.push({ hex, metal: m[0], rough: m[1], stijl: m[3], lin: rgb(hex).map(lin) }) - 1; return K.matKey[key] }
+
+// ---------- paden ----------
+function resample(P, step, closed) {
+  const Q = closed ? [...P, P[0]] : P; if (Q.length < 2) return P.slice();
+  let L = 0; const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], (a[2] - b[2]) * .5);
+  for (let i = 1; i < Q.length; i++) L += d(Q[i - 1], Q[i]);
+  const n = Math.max(1, Math.min(900, Math.round(L / step))), s = L / n, out = [Q[0].slice()]; let acc = 0, next = s;
+  for (let i = 1; i < Q.length; i++) { const l = d(Q[i - 1], Q[i]); while (l > 0 && acc + l >= next - 1e-9 && out.length <= n) { const t = (next - acc) / l; out.push(Q[i - 1].map((v, k) => v + (Q[i][k] - v) * t)); next += s } acc += l }
+  if (closed) out.pop(); return out;
+}
+function smooth(P, it, closed) {
+  let A = P; const n = P.length; if (n < 4) return P;
+  while (it--) A = A.map((p, i) => { if (!closed && (i == 0 || i == n - 1)) return p; const a = A[(i + n - 1) % n], b = A[(i + 1) % n]; return p.map((v, k) => v * .5 + (a[k] + b[k]) * .25) });
+  return A;
+}
+
+// ---------- kaarten: per punt op het tekenvlak de afstand tot de rand (E), dikte (R), diepte (Z) ----------
+const STEMPEL = {
+  ster: Array.from({ length: 10 }, (_, i) => { const r = i % 2 ? .46 : 1, a = 1.5708 + i * .62832; return [Math.cos(a) * r, Math.sin(a) * r] }),
+  hart: Array.from({ length: 36 }, (_, i) => { const t = i / 36 * 6.2832; return [Math.sin(t) ** 3 * .95, (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16.5] }),
+  bloem: Array.from({ length: 50 }, (_, i) => { const t = i / 50 * 6.2832, r = .66 + .32 * Math.cos(5 * t); return [Math.sin(t) * r, Math.cos(t) * r] }),
+  kruis: [[.32, .95], [-.32, .95], [-.32, .32], [-.95, .32], [-.95, -.32], [-.32, -.32], [-.32, -.95], [.32, -.95], [.32, -.32], [.95, -.32], [.95, .32], [.32, .32]],
+};
+function buildMaps(st, cell, quick) {
+  const s = st.set, b = BR[st.brush], line = st.fill == 'lijn', M = (quick ? 6 : 13) * cell; let P = st.pts;
+  if (P.length == 1) P = line ? [P[0], P[0].map((v, i) => i ? v : v + 1e-4)] : P;
+  const step = line ? Math.max(cell * 1.3, s.size * .2) : Math.max(cell * 2, .03);
+  P = st.vast ? resample(P, line ? step : cell * 3, st.closed) : smooth(resample(smooth(P, 2), step, !line || st.closed), line ? 3 : 2, !line || st.closed);
+  let len = 0; const S = P.map((p, i) => i ? len += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), sz = s.size, sd = st.seed || 1;
+  const T = Math.min(len * .45, sz * 7), lintH = [];
+  let Rr = P.map((p, i) => {
+    let r = sz * (p[3] ?? 1), a = S[i] / sz; r *= 1 + s.chaos * .75 * n3(a * .55, sd, 7) + s.chaos * .3 * n3(a * 1.6, sd, 3);
+    if (b.pat == 'tent' && line) r *= 1.05 - .85 * S[i] / (len || 1);
+    if (b.pat == 'lint' && line) { const n = P.length, q = P[Math.min(n - 1, i + 2)], o = P[Math.max(0, i - 2)], h = Math.sin(Math.atan2(q[1] - o[1], q[0] - o[0]) - .78); lintH[i] = h; r *= Math.max(.16, Math.abs(h)) }
+    if (b.druppel) r *= .72 + .3 * Math.abs(Math.sin(a * .95 + 2 * n3(a * .3, sd, 1)));
+    for (const [e, q] of [[s.begin, S[i]], [s.einde, len - S[i]]]) { if (st.closed || !line) break; if (e == 'spits') r *= Math.sqrt(Math.min(1, q / T + .004)) * Math.min(1, .35 + q / T); if (e == 'bol') r *= 1 + .75 * Math.exp(-((q / (sz * 1.3)) ** 2)) }
+    return Math.max(r, cell * 1.4);
+  });
+  const LP = st.loops && !line ? st.loops.map(l => resample(l, cell * 2, true)) : [P]; if (st.loops && !line) P = LP.flat();
+  const binnen = (x, y) => { let wn = 0; for (const L of LP) for (let q = 0, p = L.length - 1; q < L.length; p = q++) { const A = L[p], B = L[q], c = (B[0] - A[0]) * (y - A[1]) - (B[1] - A[1]) * (x - A[0]); if (A[1] <= y) { if (B[1] > y && c > 0) wn++ } else if (B[1] <= y && c < 0) wn-- } return wn != 0 };
+  let segs = null, circ = false, h_ = 0; const rnd = () => h3(h_++, sd, 77), op = t => { const x = Math.max(0, Math.min(P.length - 1.0001, t * (P.length - 1))), j = x | 0, f = x - j; return [P[j].map((v, k) => v + ((P[j + 1] || P[j])[k] - v) * f), Rr[j]] };
+  if ((b.stempel || b.ketting) && !line) { const o = Math.max(len, 1e-6); P = [...P, P[0]]; Rr = [...Rr, Rr[0]]; len = o + Math.hypot(P[P.length - 1][0] - P[P.length - 2][0], P[P.length - 1][1] - P[P.length - 2][1]) }
+  if (b.stempel || b.ketting) { segs = []; circ = true; const dicht = st.closed || !line, stap = sz * (b.stempel ? 2.05 : 1.62), n = Math.max(dicht ? 3 : 1, Math.round(len / stap));
+    for (let i = 0; i <= n && !(dicht && i == n); i++) { const t = i / n, [p, r] = op(t), [q] = op(Math.min(1, t + .4 / n)), [o] = op(Math.max(0, t - .4 / n)), a = Math.atan2(q[1] - o[1], q[0] - o[0]), c = Math.cos(a), s = Math.sin(a), pt = (x, y, z) => [p[0] + (x * c - y * s) * r, p[1] + (x * s + y * c) * r, p[2] + (z || 0) * r];
+      if (b.stempel) segs.push({ poly: STEMPEL[st.stempel || 'ster'].map(v => pt(v[0], v[1])), z: p[2] });
+      else if (i & 1) segs.push([pt(-1.05, 0, .16), pt(1.05, 0, .16), r * .3, r * .3, 0, 0]);
+      else { const K_ = []; for (let j = 0; j < 14; j++) { const h = j / 14 * 6.2832; K_.push(pt(Math.cos(h) * .62 + Math.sign(Math.cos(h)) * .5, Math.sin(h) * .72)) } K_.forEach((A, j) => segs.push([A, K_[(j + 1) % 14], r * .28, r * .28, 0, 0])) } }
+  } else if (b.noppen || b.bubbel) { segs = []; circ = true; const bal = (x, y, z, r, s) => { const p = [x, y, z]; segs.push([p, p, r, r, s, s]) };
+    if (line) { if (b.noppen) { const n = Math.max(1, Math.round(len / (sz * 2.35))); for (let i = 0; i <= n && !(st.closed && i == n); i++) { const [p, r] = op(i / n); bal(p[0], p[1], p[2], r, i) } }
+      else { const n = Math.min(500, Math.max(3, Math.round(len / (sz * .3)))); for (let i = 0; i <= n; i++) { const [p, r] = op(i / n), a = rnd() * 6.283, d = Math.sqrt(rnd()) * r * .75, q = (.22 + .5 * rnd() ** 1.6) * r; bal(p[0] + Math.cos(a) * d, p[1] + Math.sin(a) * d, p[2] + (rnd() - .3) * r * .5, q, i) } } }
+    else { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]) } const g = sz * (b.noppen ? 2.3 : .62); let j = 0; for (let y = y0; y <= y1 && segs.length < 3000; y += g * .87, j++) for (let x = x0 + (j & 1) * g / 2; x <= x1; x += g) { const u = x + (b.noppen ? 0 : (rnd() - .5) * g), v = y + (b.noppen ? 0 : (rnd() - .5) * g); if (binnen(u, v)) bal(u, v, P[0][2] + (b.noppen ? 0 : (rnd() - .3) * sz * .5), b.noppen ? sz : (.22 + .5 * rnd() ** 1.6) * sz, j) } if (!segs.length) bal((x0 + x1) / 2, (y0 + y1) / 2, P[0][2], sz, 0) }
+  } else if (line) { segs = []; const n = st.closed ? P.length : P.length - 1, m = b.stekel ? .5 : 1; for (let q = 0; q < n; q++) { const k = (q + 1) % P.length; segs.push([P[q], P[k], Rr[q] * m, Rr[k] * m, b.pat == 'lint' ? lintH[q] : S[q], b.pat == 'lint' ? lintH[k] : k ? S[k] : len + 1e-3]) } }
+  if (b.koraal) { segs ??= []; const tak = (x, y, z, a, r, d) => { const L = r * (2.6 + 2.2 * rnd()), X = x + Math.cos(a) * L, Y = y + Math.sin(a) * L; if (segs.length > 900) return; segs.push([[x, y, z], [X, Y, z], r, r * .8, 0, 0]); if (d) for (const k of [-1, 1]) if (rnd() < .82) tak(X, Y, z, a + k * (.35 + .5 * rnd()), r * .78, d - 1); else 0; else segs.push([[X, Y, z], [X, Y, z], r * 1.15, r * 1.15, 0, 0]) }; const n = Math.min(60, Math.max(1, Math.round(len / (sz * 2.1)))); for (let i = 0; i <= n; i++) { const t = (i + .2 + .5 * rnd()) / (n + 1), [p, r] = op(t), [q] = op(Math.min(1, t + .02)), a = Math.atan2(q[1] - p[1], q[0] - p[0]), k = line ? (i & 1 ? 1 : -1) : binnen(p[0] - Math.sin(a) * cell * 3, p[1] + Math.cos(a) * cell * 3) ? -1 : 1; tak(p[0], p[1], p[2], a + k * (1 + .5 * rnd()), r * .55, 2) } }
+  if (b.stekel) { segs ??= []; const n = Math.min(400, Math.max(2, Math.round(len / (sz * .42)))); for (let i = 0; i <= n; i++) { const t = i / n, [p, r] = op(t), [q] = op(Math.min(1, t + .5 / n)), [o] = op(Math.max(0, t - .5 / n)); let dx = q[0] - o[0], dy = q[1] - o[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; const kant = line ? (i & 1 ? 1 : -1) : 0; for (const k of kant ? [kant] : [1, -1]) { const L = r * (1.15 + .7 * rnd()), h = (rnd() - .35) * .9, nx = -dy * k + dx * h, ny = dx * k + dy * h; if (!kant && binnen(p[0] + nx * cell * 3, p[1] + ny * cell * 3)) continue; segs.push([p, [p[0] + nx * L, p[1] + ny * L, p[2]], r * .38, cell * 1.1, 0, 0]) } } }
+  let takken = null; if (b.web) { // zijtakken die met een vlies aan de streek vastgroeien
+    takken = []; const n = Math.min(70, Math.max(1, Math.round(len / (sz * (b.web == 'doorn' ? 3 : 1.5))))), buig = (p, a, da, L, f) => { const k = 9, T = []; let [x, y] = p, o = [x, y, p[2]], r0 = f(0); for (let j = 1; j <= k; j++) { a += da / k; x += Math.cos(a) * L / k; y += Math.sin(a) * L / k; const q = [x, y, p[2]], r1 = f(j / k); T.push([o, q, r0, r1, 0, 0]); o = q; r0 = r1 } takken.push(T); return [x, y, a] };
+    for (let i = 0; i <= n; i++) { const t = Math.min(1, (i + .5 * rnd()) / n), [p, r] = op(t), [q] = op(Math.min(1, t + .02)), [o] = op(Math.max(0, t - .02)), a = Math.atan2(q[1] - o[1], q[0] - o[0]);
+      if (b.web == 'doorn') { const k = line ? (i & 1 ? 1 : -1) : binnen(p[0] - Math.sin(a) * cell * 3, p[1] + Math.cos(a) * cell * 3) ? -1 : 1, L = sz * (3.2 + 4.5 * rnd()), h = a + k * (1.25 - .5 * rnd()); buig(p, h, -k * (.3 + .9 * rnd()), L, u => cell * 1.1 + (r * .95 - cell * 1.1) * (1 - u) ** 1.15); if (rnd() < .4) { const T = takken[takken.length - 1][4], e = T[1]; buig(e, h + k * .7, -k * .6, L * .5, u => cell * 1.1 + Math.max(0, T[3] - cell * 1.1) * (1 - u)) } }
+      else { if (!line && binnen(p[0], p[1] - cell * 4)) continue; const L = sz * (1.2 + 13 * rnd() ** 2.4), d = r * (.26 + .16 * rnd()), g = Math.min(.9, L / (sz * 1.4)); buig(p, -1.5708 + (rnd() - .5) * .25, (rnd() - .5) * .25, L, u => (u > .84 ? d * (1 + .85 * g * Math.sin((u - .84) / .16 * 2.2)) : d * (1.25 - .35 * u))) } }
+    if (!line) { segs = takken.flat(); takken = null } }
+  const rm = segs ? segs.reduce((m, g) => Math.max(m, g.poly ? sz : Math.max(g[2], g[3])), 0) : 0, pad = rm + M + 2 * cell;
+  let a = 1e9, c = 1e9, d = -1e9, e = -1e9, z0 = 1e9, z1 = -1e9; for (const p of segs ? P.concat(...segs.map(g => g.poly || [g[0], g[1]]), ...(takken || []).map(T => T.map(g => g[1]))) : P) { a = Math.min(a, p[0]); d = Math.max(d, p[0]); c = Math.min(c, p[1]); e = Math.max(e, p[1]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]) }
+  const u0 = a - pad, v0 = c - pad, w = Math.ceil((d - a + 2 * pad) / cell) + 2, h = Math.ceil((e - c + 2 * pad) / cell) + 2, N = w * h;
+  if (N > 4e6) throw Error('groot');
+  const E = new Float32Array(N).fill(-BIG), R = new Float32Array(N).fill(sz), Z = new Float32Array(N), pat = b.pat && line, W = pat ? new Float32Array(N) : null, L = pat ? new Float32Array(N) : null; let U = null, G = null, um = 0;
+  const stempel = g => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of g.poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]) }
+    x0 = Math.max(0, ((x0 - M - u0) / cell) | 0); y0 = Math.max(0, ((y0 - M - v0) / cell) | 0); x1 = Math.min(w - 1, Math.ceil((x1 + M - u0) / cell)); y1 = Math.min(h - 1, Math.ceil((y1 + M - v0) / cell)); const O = [], P = g.poly; let mx = cell;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const px = u0 + x * cell, py = v0 + y * cell; let m = 1e9, wn = 0; for (let q = 0, p = P.length - 1; q < P.length; p = q++) { const A = P[p], B = P[q], dx = B[0] - A[0], dy = B[1] - A[1], ax = px - A[0], ay = py - A[1]; let t = (ax * dx + ay * dy) / (dx * dx + dy * dy); t = t < 0 ? 0 : t > 1 ? 1 : t; m = Math.min(m, (ax - dx * t) ** 2 + (ay - dy * t) ** 2); if (A[1] <= py) { if (B[1] > py && dx * ay - dy * ax > 0) wn++ } else if (B[1] <= py && dx * ay - dy * ax < 0) wn-- } const D = (wn ? 1 : -1) * Math.sqrt(m); if (D > mx) mx = D; O.push(y * w + x, D) }
+    for (let i = 0; i < O.length; i += 2) if (O[i + 1] > E[O[i]]) { E[O[i]] = O[i + 1]; R[O[i]] = mx; Z[O[i]] = g.z } };
+  const streep = () => { for (const g of segs) { if (g.poly) { stempel(g); continue } const [A, B, ra, rb, sa, sb] = g;
+    const m = Math.max(ra, rb) + M, dx = B[0] - A[0], dy = B[1] - A[1], l2 = dx * dx + dy * dy || 1e-12, l1 = Math.sqrt(l2);
+    const x0 = Math.max(0, ((Math.min(A[0], B[0]) - m - u0) / cell) | 0), x1 = Math.min(w - 1, Math.ceil((Math.max(A[0], B[0]) + m - u0) / cell)), y0 = Math.max(0, ((Math.min(A[1], B[1]) - m - v0) / cell) | 0), y1 = Math.min(h - 1, Math.ceil((Math.max(A[1], B[1]) + m - v0) / cell));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const px = u0 + x * cell - A[0], py = v0 + y * cell - A[1]; let t = (px * dx + py * dy) / l2; const t0 = t; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const r = ra + (rb - ra) * t, D = r - Math.hypot(px - dx * t, py - dy * t), i = y * w + x; if (D > E[i]) { E[i] = D; if (line || circ) { R[i] = r; Z[i] = A[2] + (B[2] - A[2]) * t } if (pat) { W[i] = b.pat == 'lint' ? sa + (sb - sa) * t : sa + (sb - sa) * t + (sa == 0 && t0 < 0 || sb >= len - 1e-3 && t0 > 1 ? (t0 - t) * l1 : 0); L[i] = (dx * py - dy * px) / l1 / r } }
+    } } };
+  if (!line && !circ) {
+    let n = P.length, za = 0; for (const p of P) za += p[2] / n; Z.fill(za); z0 = z1 = za;
+    for (let y = 0; y < h; y++) { const py = v0 + y * cell; for (let x = 0; x < w; x++) { const px = u0 + x * cell; let m = 1e9, wn = 0;
+      for (const P of LP) for (let n = P.length, q = 0, p = n - 1; q < n; p = q++) { const A = P[p], B = P[q], dx = B[0] - A[0], dy = B[1] - A[1], ax = px - A[0], ay = py - A[1]; let t = (ax * dx + ay * dy) / (dx * dx + dy * dy || 1e-12); t = t < 0 ? 0 : t > 1 ? 1 : t; const X = ax - dx * t, Y = ay - dy * t, D = X * X + Y * Y; if (D < m) m = D;
+        if (A[1] <= py) { if (B[1] > py && dx * ay - dy * ax > 0) wn++ } else if (B[1] <= py && dx * ay - dy * ax < 0) wn-- }
+      E[y * w + x] = (wn ? 1 : -1) * Math.sqrt(m) } }
+  }
+  if (segs) streep();
+  if (takken) { // zacht maximum van de doorsneden, zo ontstaan vliezen in de oksels
+    U = new Float32Array(N); const q2 = i => { const e = E[i], r = R[i]; return e < -BIG / 2 ? -BIG : r * r - (r - e) ** 2 }, k2 = sz * sz * 1.5, E0 = E.slice(), R0 = R.slice(), Z0 = Z.slice(); for (let i = 0; i < N; i++) U[i] = q2(i); const hoofdS = segs;
+    for (const T of takken) { E.fill(-BIG); segs = T; streep(); for (let i = 0; i < N; i++) { if (E[i] < -BIG / 2) continue; const a = U[i], c = q2(i), h = Math.max(k2 - Math.abs(a - c), 0) / k2; U[i] = Math.max(a, c) + h * h * k2 * .3; if (E[i] > E0[i]) { E0[i] = E[i]; R0[i] = R[i]; Z0[i] = Z[i] } } }
+    segs = hoofdS; E.set(E0); R.set(R0); Z.set(Z0); for (let i = 0; i < N; i++) { if (U[i] > um) um = U[i]; if (U[i] > 0 && E[i] < cell) E[i] = cell } G = new Float32Array(N); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; G[i] = Math.hypot(U[i + 1] - U[i - 1], U[i + w] - U[i - w]) / (2 * cell) }
+  }
+  if (s.rand > 0) { const f = 1 / (sz * .3); for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (E[i] > -M) { const X = (u0 + x * cell) * f, Y = (v0 + y * cell) * f; E[i] += s.rand * R[i] * (.32 * n3(X, Y, sd) + .16 * n3(X * 2.3, Y * 2.3, sd + 4)) } }
+  let z2 = sz; if (!line && !circ && (b.vorm == 'sticker' || b.vorm == 'graffiti')) { let me = 0; for (let i = 0; i < N; i++) if (E[i] > me) me = E[i]; z2 = Math.min(sz, me * .85) }
+  const lw = Math.max(.09 * z2, 1.9 * cell), inset = st.brush == 'sticker' ? 2 * lw + .3 * z2 : 0;
+  if (!circ && st.fill == 'kussen' && (b.vorm == 'rond' || b.vorm == 'ribbel' || b.vorm == 'sticker')) {
+    // opblazen: los een vliesvergelijking op binnen de omtrek; de wortel ervan is een mooi bol kussen
+    U = new Float32Array(N); const idx = [], q = 4 * cell * cell, big = Math.max(w, h), om = 2 / (1 + Math.sin(Math.PI / big)), th = (i, j) => { const a = E[i] - inset, b = inset - E[j]; return 1 / Math.max(.08, a / (a + b)) };
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (E[i] > inset) idx.push(i) }
+    const dg = new Float32Array(idx.length), nb = [1, -1, w, -w]; idx.forEach((i, k) => { let D = 0; for (const o of nb) D += E[i + o] > inset ? 1 : th(i, i + o); dg[k] = D });
+    for (let it = Math.round(big * (quick ? .5 : 1.3)); it--;) for (let k = 0; k < idx.length; k++) { const i = idx[k]; U[i] += om * ((U[i + 1] + U[i - 1] + U[i + w] + U[i - w] + q) / dg[k] - U[i]) }
+    for (const i of idx) if (U[i] > um) um = U[i];
+    const V = U.slice(), smp = (x, y) => { x = Math.max(0, Math.min(w - 1.01, x)); y = Math.max(0, Math.min(h - 1.01, y)); const i = x | 0, j = y | 0, a = x - i, b = y - j, k = j * w + i; return (V[k] * (1 - a) + V[k + 1] * a) * (1 - b) + (V[k + w] * (1 - a) + V[k + w + 1] * a) * b };
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, e = E[i] - inset; if (e <= 0 && e > -M - inset) { let gx = E[i + 1] - E[i - 1], gy = E[i + w] - E[i - w]; const g = Math.hypot(gx, gy) || 1, o = -2 * e / cell; U[i] = Math.min(-1e-6, -smp(x + gx / g * o, y + gy / g * o)) } else if (e <= -M - inset) U[i] = -1 }
+    G = new Float32Array(N); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; G[i] = Math.hypot(U[i + 1] - U[i - 1], U[i + w] - U[i - w]) / (2 * cell) }
+  }
+  const bol = s.bol; let H = takken ? Math.sqrt(um) * Math.max(1, bol) : line || circ ? rm * Math.max(1, bol) : st.fill == 'blok' ? sz : b.vorm == 'beitel' ? 0 : Math.sqrt(um) * bol;
+  if (!line && !circ && b.vorm == 'beitel' && st.fill == 'kussen') { let m = 0; for (let i = 0; i < N; i++) if (E[i] > m) m = E[i]; H = m * 1.1 * bol }
+  H += sz * .5 + (b.pat == 'pixel' ? sz * 1.5 : 0) + (b.kreuk || 0) * sz + s.deuk * sz * .4;
+  return { w, h, u0, v0, u1: u0 + (w - 1) * cell, v1: v0 + (h - 1) * cell, cell, E, R, Z, U, G, W, L, um, M, circ, sz: z2, len, web: !!takken, lw, inset, zlo: z0 - H - M, zhi: z1 + H + M };
+}
+
+// ---------- van kaart naar 3D-afstand ----------
+function makeField(st, m) {
+  const { w, h, u0, v0, cell, E, R, Z, U, G, W, L, lw, inset } = m, s = st.set, b = BR[st.brush], c = s.bol, line = st.fill == 'lijn' || m.circ, pat = b.pat, gp = Math.max(s.size * .5, 4.2 * cell), sz = m.sz, vorm = b.vorm, q = 1 / cell, sd = (st.seed || 1) * 3.7;
+  const box = (a, b) => a > 0 || b > 0 ? Math.hypot(a > 0 ? a : 0, b > 0 ? b : 0) : a > b ? a : b;
+  const fr = x => x - Math.floor(x), Es = (u, v) => { const i = Math.round((u - u0) * q), j = Math.round((v - v0) * q); return i < 0 || j < 0 || i >= w || j >= h ? -BIG : E[j * w + i] };
+  return (u, v, z) => {
+    const X = (u - u0) * q, Y = (v - v0) * q, i = Math.floor(X), j = Math.floor(Y); if (i < 0 || j < 0 || i > w - 2 || j > h - 2) return BIG;
+    const k = j * w + i; if (E[k] < -m.M - 4 * cell) return BIG; const a = X - i, d = Y - j, A = (1 - a) * (1 - d), B = a * (1 - d), C = (1 - a) * d, D = a * d, e = E[k] * A + E[k + 1] * B + E[k + w] * C + E[k + w + 1] * D;
+    if (e < -m.M) return BIG; LAY = LAY2 = 0; LM = BIG;
+    if (st.door) return -e;
+    const r = line ? R[k] * A + R[k + 1] * B + R[k + w] * C + R[k + w + 1] * D : sz; z -= Z[k] * A + Z[k + 1] * B + Z[k + w] * C + Z[k + w + 1] * D;
+    const az = z < 0 ? -z : z; let f, rr = r;
+    if (pat == 'pixel') { // op een rooster van bakstenen
+      const i = Math.floor(u / gp), j = Math.floor(v / gp), x = (i + .5) * gp, y = (j + .5) * gp, g = Es(x, y), T = gp * .5 * c; LAY = h3(i, j, sd | 0) > .62 ? 1 : 0; if (g < 0) return Math.max(cell * .8, Math.min(gp * .5 + cell - Math.max(Math.abs(u - x), Math.abs(v - y)), 1) * .5 + cell * .3);
+      const n = st.fill == 'lijn' ? (g > r * .55 ? 2 : 1) : Math.min(st.fill == 'blok' ? 2 : 5, 1 + Math.floor(g / (gp * 1.6))), H = T * n + h3(j, i, 3) * T * .25, bv = Math.min(gp * .16, 1.6 * cell); return Math.max(box(Math.max(Math.abs(u - x), Math.abs(v - y)) - gp * .5 + cell * .55 + bv, Math.abs(z) - H + bv) - bv, st.plat ? -z - gp * .3 : -BIG);
+    }
+    if (vorm == 'sticker' || vorm == 'graffiti') {
+      const st1 = vorm == 'sticker'; f = box(-e, az - lw * .8); let g, f2 = BIG; const leg = n => { if (g < f) { f2 = f; LAY2 = LAY; f = g; LAY = n } else if (g < f2) { f2 = g; LAY2 = n } };
+      if (st1) {
+        g = box(lw - e, Math.abs(z - lw * .5) - lw * .8); leg(1);
+        const er = e - 2 * lw, bv = r * .16; g = box(bv - er, Math.abs(z) - r * .36 + bv) - bv; leg(2);
+        const zc = z - r * .3;
+        if (line) { const rc = Math.max(r - inset * r / sz, cell); g = (Math.hypot(r - e, zc / c) - rc) * Math.min(1, c) }
+        else if (st.fill == 'kussen') { const u_ = U[k] * A + U[k + 1] * B + U[k + w] * C + U[k + w + 1] * D, gu = G[k] * A + G[k + 1] * B + G[k + w] * C + G[k + w + 1] * D; g = -(u_ * c * c - zc * zc) / Math.max(cell, Math.hypot(c * c * gu, Math.abs(zc) + (u_ > 0 ? Math.sqrt(u_) * c : 0))); if (e < inset) g = Math.max(g, (inset - e) * .9); if (!m.um) g = BIG }
+        else g = box(inset + bv - e, Math.abs(zc) - r * .7 * c + bv) - bv;
+        leg(3);
+      } else {
+        g = box(Math.abs(e - 1.6 * lw) - .6 * lw, Math.abs(z) - lw * 1.25); leg(1);
+        const eb = e - 3 * lw, top = lw * .6 + Math.min(eb * 1.35, (st.fill == 'blok' ? 1 : .5) * r * c); g = Math.max((az - top) * .6, -eb); if (LAY == 1 && g >= f) { if (g < f2 && LAY2 == 1) f2 = g } else if (LAY == 1) f = g; else leg(1);
+      }
+      LM = f2 - f; f = Math.max(f, -z - lw * .8);
+    } else {
+      if (st.fill == 'blok' && !m.circ) { const bv = Math.min(sz * .3, .05); f = box(bv - e, az - sz + bv) - bv; if (vorm == 'ribbel') f += sz * .14 * (.5 + .5 * Math.cos(6.283 * e / (sz * .55))) }
+      else if (vorm == 'beitel') { const H = 1.1 * c; f = (az - H * e) / Math.sqrt(1 + H * H) }
+      else if (line && !m.web) { f = (pat == 'boog' || pat == 'lint') && !m.circ ? box(.018 - e, az - Math.min(sz * (pat == 'lint' ? .2 : .45), .12) * c + .018) - .018 : (Math.hypot(r - e, az / c) - r) * Math.min(1, c); if (vorm == 'ribbel') f += r * .13 * (.5 - .5 * Math.cos(Math.PI * 4 * (r - e) / r)) }
+      else { const u_ = U[k] * A + U[k + 1] * B + U[k + w] * C + U[k + w + 1] * D, gu = G[k] * A + G[k + 1] * B + G[k + w] * C + G[k + w + 1] * D; if (!line) rr = Math.min(sz, u_ > 0 ? Math.sqrt(u_) * c * 1.1 : 0); f = -(u_ * c * c - z * z) / Math.max(cell, Math.hypot(c * c * gu, az + (u_ > 0 ? Math.sqrt(u_) * c : 0))); if (vorm == 'ribbel') f += rr * .14 * (.5 - .5 * Math.cos(6.283 * e / (sz * .55))) }
+      if ((!line || m.web) && e < 0) f = Math.max(f, -e * .9);
+      if (pat && f < r && f > -r) { // patroon langs de streek, of over het hele vlak bij een vulling
+        const fa = Math.min(1, 1.8 - 1.8 * Math.abs(f) / r), l = line ? L[k] * A + L[k + 1] * B + L[k + w] * C + L[k + w + 1] * D : 0, wA = line ? W[k] : 0, t = line ? (Math.abs(W[k + w + 1] - wA) > 4 * cell ? wA : wA * A + W[k + 1] * B + W[k + w] * C + W[k + w + 1] * D) : 0, th = Math.asin(l < -1 ? -1 : l > 1 ? 1 : l) * (z < 0 ? -1 : 1);
+        if (pat == 'touw') { const g = Math.abs(Math.sin(Math.PI * (line ? t / (r * 1.25) + th * .55 : (u + v) / (sz * 1.1)))); f += fa * rr * .26 * (1 - g) ** 1.6 }
+        else if (pat == 'room') { const g = line ? .5 - .5 * Math.cos(5 * th + t / r * 2.1) : .5 - .5 * Math.cos((u * 1.2 + v) / sz * 5); f += fa * rr * .3 * g - (line ? r * .1 * Math.sin(t / r * 2.1) * (1 - Math.abs(l)) : 0) }
+        else if (pat == 'schub') { let g; if (line) g = fr(t / (r * .62) + .75 * l * l); else { const y = v / (sz * .62), n = Math.floor(y), x = fr(u / (sz * 1.15) + (n & 1) * .5) - .5; g = fr(y + 1.9 * x * x) } f += fa * rr * .3 * g }
+        else if (pat == 'las') { const g = line ? fr(t / (r * .42) - .7 * l * l) : fr((u + v) / (sz * .5)); f += fa * rr * .17 * g * g; if (line) { const q = Math.abs(l) - .74; LAY = q > 0 ? 1 : 0; LAY2 = 1 - LAY; LM = Math.abs(q) * r } }
+        else if (pat == 'verf') { const a = line ? l * 4.6 : v / sz * 4.6, k = line ? t / sz * .32 : u / sz * .32, h1 = n3(a, k, sd), h2 = n3(a * 2.7, k * 1.6, sd + 7); f -= fa * rr * (.2 * h1 + .14 * h2) * (z > 0 ? 1 : .3); const q = n3(a * .75 + 9, k * .8, sd + 3) + .35 * h2 - .22; LAY = q > 0 ? 1 : 0; LAY2 = 1 - LAY; LM = Math.abs(q) * sz * .22 }
+        else if (pat == 'brei') { const q = line ? Math.abs(l) : Math.abs(fr(u / (sz * 1.5)) * 2 - 1), a = line ? t / (r * .72) : v / (sz * .72), g = Math.abs(Math.sin(Math.PI * (a - q * .85))); f += fa * rr * (.3 * (1 - g) ** 1.8 + .26 * Math.exp(-((q / .13) ** 2)) + (line ? 0 : .2 * Math.exp(-(((1 - q) / .13) ** 2)))) }
+        else if (pat == 'lint') { if (line) LAY = t < 0 ? 1 : 0; else { const g = fr((u + v) / (sz * 2)); LAY = g < .5 ? 0 : 1; LAY2 = 1 - LAY; LM = (.25 - Math.abs(g % .5 - .25)) * sz * 1.4 } }
+        else if (pat == 'tent') { const q = line ? r : sz, a = line ? Math.log(Math.max(.02, 1.05 - .85 * Math.min(1, t / (m.len || 1)))) * -(m.len || 1) / (.85 * sz * .95) : v / (sz * .95), y = fr(a) - .5, x = line ? Math.abs(l) - .4 : (fr(u / (sz * .95) + .5 * (Math.floor(a) & 1)) - .5), d = Math.hypot(line ? x * 1.25 : x, y), k = .27; if (z > 0 && d < k + .12) { f -= fa * rr * .2 * Math.max(0, 1 - (d / k) ** 4); f += fa * rr * .26 * Math.max(0, 1 - (d / (k * .55)) ** 2) } LAY = z > 0 && d < k ? 1 : 0; LAY2 = 1 - LAY; if (z > 0) LM = Math.abs(d - k) * q * .8 }
+        else if (pat == 'snoep') { const p = fr(line ? t / (r * 2.6) + th * .28 : (u + v) / (sz * 2.4)); LAY = p < .5 ? 0 : 1; LAY2 = 1 - LAY; LM = (.25 - Math.abs(p % .5 - .25)) * 2.4 * (line ? r : sz) }
+        else if (pat == 'boog') { const g = line ? (l + 1) * 3 : Math.max(0, e) / (sz * .32), n = Math.max(0, Math.floor(g)); LAY = line ? Math.min(5, n) : n % 6; { const q = g - n, o = q < .5 ? n - 1 : n + 1; if (o >= 0 && (!line || o < 6)) { LAY2 = o % 6; LM = Math.min(q, 1 - q) * (line ? r / 3 : sz * .32) } } f += fa * rr * .05 * (Math.abs(fr(g) - .5) * 2) ** 6 }
+      }
+      if (st.plat) f = Math.max(f, -z - r * .12);
+      const fade = Math.min(1, 1.6 - 1.6 * Math.abs(f) / sz); if (fade > 0) {
+        if (s.deuk > 0) { const g = .8 / sz; f += fade * s.deuk * rr * .42 * (n3(u * g + sd, v * g, z * g) + .4 * n3(u * g * 2.3, v * g * 2.3 + sd, z * g * 2.3)) }
+        if (b.kreuk) { const g = 1.15 / sz, p = 1 - 2 * Math.abs(n3(u * g + sd, v * g, z * g + 5)), o = 1 - 2 * Math.abs(n3(u * g * 2.6, v * g * 2.6 + sd, z * g * 2.6)); f -= fade * b.kreuk * rr * (.3 * p + .2 * o - .1) }
+      }
+    }
+    return f;
+  };
+}
+
+// ---------- delen ----------
+// deel = { o: hoek in cellen, n: aantal cellen, f: afstanden, c: staal per cel }
+const band = () => 16 * K.cell;
+function raster(st, m, F, clip) {
+  const cell = K.cell, z0 = st.door ? -40 : m.zlo, z1 = st.door ? 40 : m.zhi, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  for (const u of [m.u0, m.u1]) for (const v of [m.v0, m.v1]) for (const z of [z0, z1]) for (let a = 0; a < 3; a++) { const p = F.O[a] + F.R[a] * u + F.U[a] * v + F.N[a] * z; lo[a] = Math.min(lo[a], p); hi[a] = Math.max(hi[a], p) }
+  let o = lo.map(v => Math.floor(v / cell) - 2), t = hi.map(v => Math.ceil(v / cell) + 2);
+  if (clip) { o = o.map((v, a) => Math.max(v, clip.o[a])); t = t.map((v, a) => Math.min(v, clip.o[a] + clip.n[a] - 1)) }
+  const n = t.map((v, a) => v - o[a] + 1); if (n.some(v => v < 2)) return null;
+  const N = n[0] * n[1] * n[2]; if (N > 3e7) throw Error('groot');
+  const B = band(), f = new Float32Array(N).fill(B), c = new Uint8Array(N), c2 = new Uint8Array(N), cm = new Uint8Array(N).fill(255), ms = 32 / cell, fld = makeField(st, m), sw = st.sw, dx = F.R[0] * cell, dy = F.U[0] * cell, dz = F.N[0] * cell;
+  let any = false, i = 0;
+  for (let z = 0; z < n[2]; z++) for (let y = 0; y < n[1]; y++) {
+    const X = o[0] * cell - F.O[0], Y = (o[1] + y) * cell - F.O[1], Z = (o[2] + z) * cell - F.O[2]; let u = X * F.R[0] + Y * F.R[1] + Z * F.R[2], v = X * F.U[0] + Y * F.U[1] + Z * F.U[2], q = X * F.N[0] + Y * F.N[1] + Z * F.N[2];
+    for (let x = 0; x < n[0]; x++, i++, u += dx, v += dy, q += dz) { if (q < z0 || q > z1 || u < m.u0 || v < m.v0 || u > m.u1 || v > m.v1) continue; const g = fld(u, v, q); if (g < B) { f[i] = g < -B ? -B : g; c[i] = sw[LAY]; if (LM < B) { c2[i] = sw[LAY2]; const q = LM * ms; cm[i] = q > 255 ? 255 : q } else c2[i] = c[i]; if (g < 0) any = true } }
+  }
+  if (!any) return null;
+  if (!clip) for (let z = 0; z < n[2]; z++) for (let y = 0; y < n[1]; y++) { const e = z == 0 || y == 0 || z == n[2] - 1 || y == n[1] - 1, r = (z * n[1] + y) * n[0]; if (e) for (let x = 0; x < n[0]; x++) { if (f[r + x] < cell) f[r + x] = cell } else { if (f[r] < cell) f[r] = cell; if (f[r + n[0] - 1] < cell) f[r + n[0] - 1] = cell } }
+  return { o, n, f, c, c2, cm };
+}
+function grow(p, o, t) { // kopie van deel p die minstens van o tot t loopt
+  const O = p.o.map((v, a) => Math.min(v, o[a])), T = p.o.map((v, a) => Math.max(v + p.n[a], t[a])), n = T.map((v, a) => v - O[a]), N = n[0] * n[1] * n[2]; if (N > 6e7) throw Error('groot');
+  if (n.every((v, a) => v == p.n[a])) return { ...p, f: p.f.slice(), c: p.c.slice(), c2: p.c2.slice(), cm: p.cm.slice(), geo: null, hs: null };
+  const f = new Float32Array(N).fill(band()), c = new Uint8Array(N), c2 = new Uint8Array(N), cm = new Uint8Array(N).fill(255), [a, b, d] = p.o.map((v, i) => v - O[i]);
+  for (let z = 0; z < p.n[2]; z++) for (let y = 0; y < p.n[1]; y++) { const s = (z * p.n[1] + y) * p.n[0], e = ((z + d) * n[1] + y + b) * n[0] + a; f.set(p.f.subarray(s, s + p.n[0]), e); c.set(p.c.subarray(s, s + p.n[0]), e); c2.set(p.c2.subarray(s, s + p.n[0]), e); cm.set(p.cm.subarray(s, s + p.n[0]), e) }
+  return { ...p, o: O, n, f, c, c2, cm, geo: null, hs: null };
+}
+function overlap(p, q, fn) { // loop over de gedeelde cellen
+  const o = p.o.map((v, a) => Math.max(v, q.o[a])), t = p.o.map((v, a) => Math.min(v + p.n[a], q.o[a] + q.n[a])); if (o.some((v, a) => v >= t[a])) return false;
+  for (let z = o[2]; z < t[2]; z++) for (let y = o[1]; y < t[1]; y++) { let i = ((z - p.o[2]) * p.n[1] + y - p.o[1]) * p.n[0] + o[0] - p.o[0], j = ((z - q.o[2]) * q.n[1] + y - q.o[1]) * q.n[0] + o[0] - q.o[0]; for (let x = o[0]; x < t[0]; x++, i++, j++) if (fn(i, j)) return true }
+  return false;
+}
+const touches = (p, q) => overlap(p, q, (i, j) => p.f[i] < 0 && q.f[j] < K.cell * .5);
+function merge(p, q, k, op = 0) { // op = voorsprong van de nieuwe kleur
+  const r = grow(p, q.o, q.o.map((v, a) => v + q.n[a])), F = r.f, C = r.c, C2 = r.c2, CM = r.cm, g = q.f, c = q.c, B = band(), ms = 32 / K.cell; k = Math.min(k, B * .95);
+  overlap(r, q, (i, j) => { const b = g[j]; if (b >= B) return; const a = F[i], w = C[i]; if (a >= B) { C[i] = c[j]; C2[i] = q.c2[j]; CM[i] = q.cm[j] } else { const D = Math.min(255, Math.abs(a - b + op) * ms); if (b - op < a) { C[i] = c[j]; if (w != c[j] && D <= q.cm[j]) { C2[i] = w; CM[i] = D } else { C2[i] = q.c2[j]; CM[i] = q.cm[j] } } else if (w != c[j] && D < CM[i]) { C2[i] = c[j]; CM[i] = D } } let m = a < b ? a : b; if (k > 0 && a < k && b < k) { m = Math.max(k, m) - Math.hypot(k - a, k - b); if (m > a) m = a; if (m > b) m = b } F[i] = m < -B ? -B : m });
+  return r;
+}
+function cut(p, q) { const r = { ...p, f: p.f.slice(), geo: null, hs: null }; let hit = false; overlap(r, q, (i, j) => { const b = -q.f[j]; if (b > r.f[i]) { r.f[i] = b; hit = true } }); return hit ? r : p }
+const leeg = p => { for (let i = 0; i < p.f.length; i++) if (p.f[i] < 0) return false; return true };
+
+// ---------- net van vierhoeken (surface nets) ----------
+let CHD = 0;
+function chip(x, y, z) {
+  const s = 9, X = x * s, Y = y * s, Z = z * s, i = Math.floor(X), j = Math.floor(Y), k = Math.floor(Z); let best = 9, id = -1;
+  for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (let c = k - 1; c <= k + 1; c++) { const r = h3(a, b, c); if (r > .5) continue; const p = a + h3(b, c, a + 9) - X, q = b + h3(c, a, b + 5) - Y, t = c + h3(a, c, b + 3) - Z, d = (Math.abs(p) + Math.abs(q) + Math.abs(t)) * .5 + .25 * Math.hypot(p, q, t) - .12 - r * .75; if (d < best) { best = d; id = (h3(c, b, a) * CHIPS.length) | 0 } }
+  CHD = best * 32 / (9 * K.cell); return id;
+}
+const LL = new Uint8Array(3), LS_ = new Float32Array(3); // de drie sterkste kleuren op een punt in het raster
+function labels(p, X, Y, Z) {
+  const [a, b, d] = p.n, i = Math.min(a - 2, Math.max(0, X | 0)), j = Math.min(b - 2, Math.max(0, Y | 0)), k = Math.min(d - 2, Math.max(0, Z | 0)), u = X - i, v = Y - j, w = Z - k, n = (k * b + j) * a + i, C = p.c, D = p.c2, M = p.cm, o = [n, n + 1, n + a, n + a + 1, n + a * b, n + a * b + 1, n + a * b + a, n + a * b + a + 1];
+  let same = true; for (let q = 1; q < 8; q++) if (C[o[q]] != C[n]) { same = false; break } LL[0] = C[n]; LS_[0] = 255; LS_[1] = LS_[2] = -255;
+  if (same) { let m = 0; for (let q = 0; q < 8; q++) { const W = (q & 1 ? u : 1 - u) * (q & 2 ? v : 1 - v) * (q & 4 ? w : 1 - w); m += M[o[q]] * W } if (m > 90) return; LS_[0] = m; LL[1] = D[n]; if (D[n] == C[n]) return; LS_[1] = -m; return }
+  const S = []; for (const q of o) for (const l of [C[q], D[q]]) if (!S.includes(l)) S.push(l);
+  LS_[0] = -1e9; for (const l of S) { let s = 0; for (let q = 0; q < 8; q++) { const W = (q & 1 ? u : 1 - u) * (q & 2 ? v : 1 - v) * (q & 4 ? w : 1 - w), t = o[q]; s += W * (C[t] == l ? M[t] : D[t] == l ? -M[t] : -M[t] - 24) }
+    if (s > LS_[0]) { LS_[2] = LS_[1]; LL[2] = LL[1]; LS_[1] = LS_[0]; LL[1] = LL[0]; LS_[0] = s; LL[0] = l } else if (s > LS_[1]) { LS_[2] = LS_[1]; LL[2] = LL[1]; LS_[1] = s; LL[1] = l } else if (s > LS_[2]) { LS_[2] = s; LL[2] = l } }
+}
+function mesh(p, cell = K.cell, sw = K.sw) {
+  const [nx, ny, nz] = p.n, f = p.f, c = p.c, sl = nx * ny, buf = new Int32Array(sl * 2), th = 7.9 * cell; let V = new Float32Array(30000), S = new Uint8Array(30000), SS = new Float32Array(30000), Q = new Uint32Array(40000), nv = 0, nq = 0;
+  const off = [0, 1, nx, nx + 1, sl, sl + 1, sl + nx, sl + nx + 1], g = new Float64Array(8), ed = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  for (let z = 0; z < nz - 1; z++) { const cur = (z & 1) * sl, prv = sl - cur; for (let y = 0; y < ny - 1; y++) { let i = (z * ny + y) * nx; for (let x = 0; x < nx - 1; x++, i++) {
+    const f0 = f[i]; if (f0 > th ? f[i + 1] >= 0 && f[i + nx] >= 0 && f[i + sl] >= 0 && f[i + sl + nx + 1] >= 0 && f[i + nx + 1] >= 0 && f[i + sl + 1] >= 0 && f[i + sl + nx] >= 0 : f0 < -th && f[i + 1] < 0 && f[i + nx] < 0 && f[i + sl] < 0 && f[i + sl + nx + 1] < 0 && f[i + nx + 1] < 0 && f[i + sl + 1] < 0 && f[i + sl + nx] < 0) continue; let m = 0; for (let k = 0; k < 8; k++) { g[k] = f[i + off[k]]; if (g[k] < 0) m |= 1 << k } if (m == 0 || m == 255) continue;
+    let X = 0, Y = 0, Z = 0, n = 0; for (let e = 0; e < 12; e++) { const a = ed[e][0], b = ed[e][1]; if ((g[a] < 0) == (g[b] < 0)) continue; const t = g[a] / (g[a] - g[b]); X += (a & 1) + ((b & 1) - (a & 1)) * t; Y += (a >> 1 & 1) + ((b >> 1 & 1) - (a >> 1 & 1)) * t; Z += (a >> 2) + ((b >> 2) - (a >> 2)) * t; n++ }
+    if (nv * 3 + 3 > V.length) { const W = new Float32Array(V.length * 2); W.set(V); V = W; const T = new Uint8Array(S.length * 2); T.set(S); S = T; const O = new Float32Array(SS.length * 2); O.set(SS); SS = O }
+    labels(p, x + X / n, y + Y / n, z + Z / n); for (let k = 0; k < 3; k++) { S[nv * 3 + k] = LL[k]; SS[nv * 3 + k] = LS_[k] }
+    V[nv * 3] = (p.o[0] + x + X / n) * cell; V[nv * 3 + 1] = (p.o[1] + y + Y / n) * cell; V[nv * 3 + 2] = (p.o[2] + z + Z / n) * cell; const b = y * nx + x; buf[cur + b] = nv++;
+    if (nq * 4 + 12 > Q.length) { const W = new Uint32Array(Q.length * 2); W.set(Q); Q = W }
+    const q = (a, b, c, d, s) => { const o = nq++ * 4; Q[o] = a; Q[o + 1] = s ? d : b; Q[o + 2] = c; Q[o + 3] = s ? b : d }, s0 = g[0] < 0, me = nv - 1;
+    if (y && z && s0 != g[1] < 0) q(me, buf[cur + b - nx], buf[prv + b - nx], buf[prv + b], !s0);
+    if (x && z && s0 != g[2] < 0) q(me, buf[prv + b], buf[prv + b - 1], buf[cur + b - 1], !s0);
+    if (x && y && s0 != g[4] < 0) q(me, buf[cur + b - 1], buf[cur + b - nx - 1], buf[cur + b - nx], !s0);
+  } } }
+  V = V.slice(0, nv * 3); Q = Q.slice(0, nq * 4);
+  const N = new Float32Array(nv * 3), col = new Float32Array(nv * 3), aM = new Float32Array(nv * 4), mid = new Uint16Array(nv), I = new Uint32Array(nq * 6);
+  for (let i = 0; i < nq; i++) { const o = i * 4, a = Q[o] * 3, b = Q[o + 1] * 3, c = Q[o + 2] * 3, d = Q[o + 3] * 3, x1 = V[c] - V[a], y1 = V[c + 1] - V[a + 1], z1 = V[c + 2] - V[a + 2], x2 = V[d] - V[b], y2 = V[d + 1] - V[b + 1], z2 = V[d + 2] - V[b + 2], X = y1 * z2 - z1 * y2, Y = z1 * x2 - x1 * z2, Z = x1 * y2 - y1 * x2; for (const v of [a, b, c, d]) { N[v] += X; N[v + 1] += Y; N[v + 2] += Z }
+    const t = i * 6; I[t] = Q[o]; I[t + 1] = Q[o + 1]; I[t + 2] = Q[o + 2]; I[t + 3] = Q[o]; I[t + 4] = Q[o + 2]; I[t + 5] = Q[o + 3] }
+  // per punt de drie sterkste materialen; driehoeken op een kleurgrens krijgen eigen punten zodat de grens strak valt
+  const cache = {}, M3 = new Int32Array(nv * 3).fill(-1), mg = (w, q) => cache[w * 16 + q] ??= matId(q ? CHIPS[q - 1] : sw[w].hex, sw[w].m);
+  for (let i = 0; i < nv; i++) { const a = i * 3, l = Math.hypot(N[a], N[a + 1], N[a + 2]) || 1; N[a] /= l; N[a + 1] /= l; N[a + 2] /= l; const s = sw[S[a]] ? S[a] : 0; for (let k = 0; k < 3; k++) M3[a + k] = SS[a + k] > -255 || !k ? mg(sw[S[a + k]] ? S[a + k] : 0, 0) : -1;
+    if (sw[s].chips && SS[a] > 40) { const q = chip(V[a], V[a + 1], V[a + 2]); if (q >= 0 && CHD < 90) { const o = mg(s, q + 1), t = mg(s, 0); M3[a] = CHD < 0 ? o : t; M3[a + 1] = CHD < 0 ? t : o; SS[a] = Math.abs(CHD); SS[a + 1] = -SS[a]; M3[a + 2] = -1 } }
+    const L = K.mats[M3[a]].lin; mid[i] = M3[a]; col[a] = L[0]; col[a + 1] = L[1]; col[a + 2] = L[2]; aM.set(sw[s].m, i * 4) }
+  const ran = []; for (let t = 0; t < nq * 2; t++) { const a = I[t * 3], b = I[t * 3 + 1], c = I[t * 3 + 2]; if (mid[a] != mid[b] || mid[a] != mid[c]) ran.push(t) }
+  const ne = ran.length * 3, nt = nv + ne, big = (A, w) => { const B = new Float32Array(nt * w); B.set(A); return B }, rP = big(V, 3), rN = big(N, 3), rC = big(col, 3), rM = big(aM, 4), k1 = new Float32Array(ne ? nt * 3 : 0), k2 = new Float32Array(ne ? nt * 3 : 0), sc = new Float32Array(ne ? nt * 3 : 0), rI = I.slice(); let e_ = nv;
+  if (ne) { for (const t of ran) { const v = [I[t * 3], I[t * 3 + 1], I[t * 3 + 2]], L = [...new Set(v.map(i => mid[i]))]; for (let j = 0; j < 3; j++) { const i = v[j], o = e_ * 3; for (let k = 0; k < 3; k++) { rP[o + k] = V[i * 3 + k]; rN[o + k] = N[i * 3 + k]; rC[o + k] = K.mats[L[0]].lin[k]; k1[o + k] = K.mats[L[1]].lin[k]; k2[o + k] = K.mats[L[2] ?? L[1]].lin[k]; let q = -300; if (k < L.length) for (let z = 0; z < 3; z++) if (M3[i * 3 + z] == L[k]) { q = SS[i * 3 + z]; break } sc[o + k] = q } for (let k = 0; k < 4; k++) rM[e_ * 4 + k] = aM[v[0] * 4 + k]; rI[t * 3 + j] = e_++ } } }
+  let za = 1e9, zb = -1e9; for (let i = 2; i < V.length; i += 3) { if (V[i] < za) za = V[i]; if (V[i] > zb) zb = V[i] }
+  return { V, N, Q, I, mid, nv, nq, za, zb, r: { P: rP, N: rN, C: rC, M: rM, k1, k2, sc, I: rI, grens: ne > 0 } };
+}
+
+// ---------- kijken waar je het model raakt ----------
+function sample(p, x, y, z) { // wereldpunt, trilineair
+  const q = 1 / K.cell, X = x * q - p.o[0], Y = y * q - p.o[1], Z = z * q - p.o[2], i = Math.floor(X), j = Math.floor(Y), k = Math.floor(Z), [a, b, c] = p.n; if (i < 0 || j < 0 || k < 0 || i > a - 2 || j > b - 2 || k > c - 2) return band();
+  const u = X - i, v = Y - j, w = Z - k, s = a * b, n = (k * b + j) * a + i, f = p.f, l = (p, q, t) => p + (q - p) * t;
+  return l(l(l(f[n], f[n + 1], u), l(f[n + a], f[n + a + 1], u), v), l(l(f[n + s], f[n + s + 1], u), l(f[n + s + a], f[n + s + a + 1], u), v), w);
+}
+function pick(parts, O, D) {
+  let best = null, T = 1e9; const cell = K.cell;
+  parts.forEach((p, id) => {
+    let a = 0, b = 1e9; for (let i = 0; i < 3; i++) { const l = (p.o[i] * cell - O[i]) / D[i], h = ((p.o[i] + p.n[i] - 1) * cell - O[i]) / D[i]; a = Math.max(a, Math.min(l, h)); b = Math.min(b, Math.max(l, h)) } if (a > b) return;
+    let t = a, prev = 1; while (t < b && t < T) { const f = sample(p, O[0] + D[0] * t, O[1] + D[1] * t, O[2] + D[2] * t); if (f < 0) { let lo = t - prev, hi = t; for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; sample(p, O[0] + D[0] * m, O[1] + D[1] * m, O[2] + D[2] * m) < 0 ? hi = m : lo = m } T = hi; best = id; break } prev = Math.max(cell * .6, f * .45); t += prev }
+  });
+  return best == null ? null : { id: best, t: T, p: O.map((v, i) => v + D[i] * T) };
+}
+
+// ---------- boetseren ----------
+function region(p, c, r) { const q = 1 / K.cell; return [c.map((v, a) => Math.max(1, Math.floor((v - r) * q) - p.o[a])), c.map((v, a) => Math.min(p.n[a] - 2, Math.ceil((v + r) * q) - p.o[a]))] }
+function room(p, c, r) { const q = 1 / K.cell, o = c.map(v => Math.floor((v - r) * q) - 9), t = c.map(v => Math.ceil((v + r) * q) + 10); if (o.every((v, a) => v >= p.o[a]) && t.every((v, a) => v <= p.o[a] + p.n[a])) return p; return Object.assign(p, grow(p, o, t)) }
+function redist(p, lo, hi) { // maak de afstanden rond het oppervlak weer kloppend
+  const [nx, ny] = p.n, sl = nx * ny, f = p.f, h = K.cell, B = band(); lo = lo.map((v, a) => Math.max(1, v - 2)); hi = hi.map((v, a) => Math.min(p.n[a] - 2, v + 2));
+  const w = hi.map((v, a) => v - lo[a] + 1); if (w.some(v => v < 1)) return; const fz = new Uint8Array(w[0] * w[1] * w[2]), g = new Float32Array(fz.length); let k = 0;
+  for (let z = lo[2]; z <= hi[2]; z++) for (let y = lo[1]; y <= hi[1]; y++) for (let x = lo[0]; x <= hi[0]; x++, k++) { const i = z * sl + y * nx + x, v = f[i], s = v < 0; const e = x == lo[0] || y == lo[1] || z == lo[2] || x == hi[0] || y == hi[1] || z == hi[2];
+    if (e) { fz[k] = 1; g[k] = v; continue }
+    if (f[i - 1] < 0 != s || f[i + 1] < 0 != s || f[i - nx] < 0 != s || f[i + nx] < 0 != s || f[i - sl] < 0 != s || f[i + sl] < 0 != s) { const G = Math.hypot(f[i + 1] - f[i - 1], f[i + nx] - f[i - nx], f[i + sl] - f[i - sl]) / (2 * h); fz[k] = 1; g[k] = G > 1.35 || G < .7 ? Math.max(-h, Math.min(h, v / Math.max(G, .2))) : v } else g[k] = s ? -B : B }
+  const X = w[0], Y = X * w[1];
+  for (let d = 0; d < 8; d++) { const sx = d & 1, sy = d & 2, sz = d & 4; for (let c = 1; c < w[2] - 1; c++) for (let b = 1; b < w[1] - 1; b++) for (let a = 1; a < w[0] - 1; a++) {
+    const i = (sz ? w[2] - 1 - c : c) * Y + (sy ? w[1] - 1 - b : b) * X + (sx ? w[0] - 1 - a : a); if (fz[i]) continue; const s = g[i] < 0 ? -1 : 1;
+    let p = Math.min(Math.abs(g[i - 1]), Math.abs(g[i + 1])), q = Math.min(Math.abs(g[i - X]), Math.abs(g[i + X])), r = Math.min(Math.abs(g[i - Y]), Math.abs(g[i + Y])), t; if (p > q) t = p, p = q, q = t; if (q > r) t = q, q = r, r = t; if (p > q) t = p, p = q, q = t;
+    let u = p + h; if (u > q) { u = (p + q + Math.sqrt(Math.max(0, 2 * h * h - (p - q) ** 2))) / 2; if (u > r) { const S = p + q + r; u = (S + Math.sqrt(Math.max(0, S * S - 3 * (p * p + q * q + r * r - h * h)))) / 3 } }
+    if (u < Math.abs(g[i])) g[i] = s * Math.min(u, B) } }
+  k = 0; for (let z = lo[2]; z <= hi[2]; z++) for (let y = lo[1]; y <= hi[1]; y++) for (let x = lo[0]; x <= hi[0]; x++, k++) f[z * sl + y * nx + x] = g[k];
+}
+function dab(p, tool, c, r, amt, d, sw) { // past deel p ter plaatse aan
+  room(p, c, r + (d ? Math.hypot(...d) : 0) + K.cell * 2); const [lo, hi] = region(p, c, r), [nx, ny] = p.n, sl = nx * ny, cell = K.cell, B = band(), w = hi.map((v, a) => v - lo[a] + 1); if (w.some(v => v < 1)) return;
+  const out = new Float32Array(w[0] * w[1] * w[2]), oc = tool == 'trek' ? new Uint8Array(out.length) : null; let k = 0;
+  for (let z = lo[2]; z <= hi[2]; z++) for (let y = lo[1]; y <= hi[1]; y++) for (let x = lo[0]; x <= hi[0]; x++, k++) {
+    const i = z * sl + y * nx + x, X = (x + p.o[0]) * cell, Y = (y + p.o[1]) * cell, Z = (z + p.o[2]) * cell, D = ((X - c[0]) ** 2 + (Y - c[1]) ** 2 + (Z - c[2]) ** 2) / (r * r); let v = p.f[i]; if (oc) oc[k] = p.c[i];
+    if (D < 1) { const q = (1 - D) ** 2;
+      if (tool == 'bol') v -= amt * q; else if (tool == 'duw') v += amt * q;
+      else if (tool == 'glad') { const a = (p.f[i - 1] + p.f[i + 1] + p.f[i - nx] + p.f[i + nx] + p.f[i - sl] + p.f[i + sl]) / 6; v += (a - v) * Math.min(1, q * 1.6) }
+      else if (tool == 'trek') { const a = X - d[0] * q, b = Y - d[1] * q, e = Z - d[2] * q; v = sample(p, a, b, e); const j = (Math.round(e / cell) - p.o[2]) * sl + (Math.round(b / cell) - p.o[1]) * nx + Math.round(a / cell) - p.o[0]; oc[k] = p.c[j] }
+      else if (tool == 'verf') { p.c[i] = sw; p.cm[i] = 255 } }
+    out[k] = v < -B ? -B : v > B ? B : v;
+  }
+  if (tool == 'verf') return; k = 0; for (let z = lo[2]; z <= hi[2]; z++) for (let y = lo[1]; y <= hi[1]; y++) for (let x = lo[0]; x <= hi[0]; x++, k++) { const i = z * sl + y * nx + x; p.f[i] = out[k]; if (oc && p.c[i] != oc[k]) { p.c[i] = oc[k]; p.cm[i] = 255 } }
+  redist(p, lo, hi);
+}
+
+function xform(p, M, s, c) { // draai (M, kolommen) en schaal rond punt c
+  const cell = K.cell, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], ap = (v) => [0, 1, 2].map(i => (M[0][i] * v[0] + M[1][i] * v[1] + M[2][i] * v[2]) * s + c[i]);
+  for (let k = 0; k < 8; k++) { const q = ap([0, 1, 2].map(a => (p.o[a] + (k >> a & 1) * (p.n[a] - 1)) * cell - c[a])); q.forEach((v, a) => { lo[a] = Math.min(lo[a], v); hi[a] = Math.max(hi[a], v) }) }
+  const o = lo.map(v => Math.floor(v / cell) - 1), n = hi.map((v, a) => Math.ceil(v / cell) + 2 - o[a]), N = n[0] * n[1] * n[2]; if (N > 3e7) throw Error('groot'); const f = new Float32Array(N), C = new Uint8Array(N), C2 = new Uint8Array(N), CM = new Uint8Array(N).fill(255), B = band(); let i = 0;
+  for (let z = 0; z < n[2]; z++) for (let y = 0; y < n[1]; y++) for (let x = 0; x < n[0]; x++, i++) { const d = [(o[0] + x) * cell - c[0], (o[1] + y) * cell - c[1], (o[2] + z) * cell - c[2]], q = M.map((m, a) => (m[0] * d[0] + m[1] * d[1] + m[2] * d[2]) / s + c[a]), v = sample(p, ...q); f[i] = Math.max(-B, Math.min(B, v * s)); if (v < B) { labels(p, q[0] / cell - p.o[0], q[1] / cell - p.o[1], q[2] / cell - p.o[2]); C[i] = LL[0]; C2[i] = LS_[1] > -255 ? LL[1] : LL[0]; CM[i] = Math.max(0, Math.min(255, (LS_[0] - Math.max(LS_[1], -LS_[0])) / 2 * s)) } }
+  return { o, n, f, c: C, c2: C2, cm: CM };
+}
+
+// ---------- exporteren ----------
+const enc = new TextEncoder();
+function groepen(ms) { const g = {}; ms.forEach((m, mi) => { for (let i = 0; i < m.nq; i++) { const o = i * 4, a = m.mid[m.Q[o]], b = m.mid[m.Q[o + 1]], c = m.mid[m.Q[o + 2]], d = m.mid[m.Q[o + 3]]; const id = a == b || a == c || a == d ? a : b == c || b == d ? b : c; ((g[mi] ??= {})[id] ??= []).push(i) } }); return g }
+const mnaam = id => { const m = K.mats[id]; return 'kneed_' + (m.stijl == 9 ? 'glas_' : m.stijl == 10 ? 'lak_' : m.metal > .5 ? 'metaal_' : '') + m.hex.slice(1) + '_' + Math.round(m.rough * 100) };
+function toOBJ(ms, naam) {
+  const g = groepen(ms), L = ['# Kneed', 'mtllib ' + naam + '.mtl'], used = new Set; let off = 1;
+  ms.forEach((m, mi) => { L.push('o deel_' + (mi + 1)); for (let i = 0; i < m.nv; i++) L.push('v ' + m.V[i * 3].toFixed(5) + ' ' + m.V[i * 3 + 1].toFixed(5) + ' ' + m.V[i * 3 + 2].toFixed(5)); L.push('s 1'); for (const id in g[mi]) { used.add(+id); L.push('usemtl ' + mnaam(id)); for (const q of g[mi][id]) { const o = q * 4; L.push('f ' + (m.Q[o] + off) + ' ' + (m.Q[o + 1] + off) + ' ' + (m.Q[o + 2] + off) + ' ' + (m.Q[o + 3] + off)) } } off += m.nv });
+  const mtl = [...used].map(id => { const m = K.mats[id], c = m.lin.map(v => v.toFixed(4)).join(' '); return `newmtl ${mnaam(id)}\nKd ${c}\nKs 0.5 0.5 0.5\nNs ${Math.round((1 - m.rough) ** 2 * 1000)}\nPr ${m.rough}\nPm ${m.metal}\nd 1\nillum ${m.metal > .5 ? 3 : 2}\n` }).join('\n');
+  return { obj: L.join('\n') + '\n', mtl };
+}
+function toGLB(ms) {
+  const g = groepen(ms), bv = [], ac = [], bin = []; let len = 0; const used = [], mi2 = {};
+  const put = (arr, target) => { const b = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength); bv.push({ buffer: 0, byteOffset: len, byteLength: b.length, target }); bin.push(b); len += b.length; return bv.length - 1 };
+  const meshes = ms.map((m, i) => { const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; for (let k = 0; k < m.nv * 3; k++) { const a = k % 3; if (m.V[k] < mn[a]) mn[a] = m.V[k]; if (m.V[k] > mx[a]) mx[a] = m.V[k] }
+    const P = ac.push({ bufferView: put(m.V, 34962), componentType: 5126, count: m.nv, type: 'VEC3', min: mn, max: mx }) - 1, N = ac.push({ bufferView: put(m.N, 34962), componentType: 5126, count: m.nv, type: 'VEC3' }) - 1;
+    return { name: 'deel_' + (i + 1), primitives: Object.entries(g[i] || {}).map(([id, qs]) => { const I = new Uint32Array(qs.length * 6); qs.forEach((q, k) => I.set(m.I.subarray(q * 6, q * 6 + 6), k * 6)); if (mi2[id] == null) mi2[id] = used.push(+id) - 1; return { attributes: { POSITION: P, NORMAL: N }, indices: ac.push({ bufferView: put(I, 34963), componentType: 5125, count: I.length, type: 'SCALAR' }) - 1, material: mi2[id] } }) } });
+  const J = { asset: { version: '2.0', generator: 'Kneed' }, scene: 0, scenes: [{ nodes: meshes.map((_, i) => i) }], nodes: meshes.map((m, i) => ({ mesh: i, name: m.name })), meshes, materials: used.map(id => { const m = K.mats[id]; return { name: mnaam(id), pbrMetallicRoughness: { baseColorFactor: [...m.lin, 1], metallicFactor: m.metal, roughnessFactor: m.rough }, ...(m.stijl == 9 ? { extensions: { KHR_materials_transmission: { transmissionFactor: 1 }, KHR_materials_ior: { ior: 1.45 } } } : m.stijl == 10 || m.stijl == 6 ? { extensions: { KHR_materials_clearcoat: { clearcoatFactor: 1, clearcoatRoughnessFactor: .05 } } } : {}) } }), extensionsUsed: ['KHR_materials_transmission', 'KHR_materials_ior', 'KHR_materials_clearcoat'], accessors: ac, bufferViews: bv, buffers: [{ byteLength: len }] };
+  let j = enc.encode(JSON.stringify(J)); const pj = (4 - j.length % 4) % 4, tot = 12 + 8 + j.length + pj + 8 + len, out = new Uint8Array(tot), dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, tot, true); dv.setUint32(12, j.length + pj, true); dv.setUint32(16, 0x4E4F534A, true); out.set(j, 20); out.fill(32, 20 + j.length, 20 + j.length + pj); let o = 20 + j.length + pj; dv.setUint32(o, len, true); dv.setUint32(o + 4, 0x004E4942, true); o += 8; for (const b of bin) { out.set(b, o); o += b.length } return out;
+}
+function toSTL(ms, mm, liggend) { // in millimeter, Z omhoog
+  let n = 0, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const m of ms) { n += m.nq * 2; for (let k = 0; k < m.nv * 3; k++) { const a = k % 3; lo[a] = Math.min(lo[a], m.V[k]); hi[a] = Math.max(hi[a], m.V[k]) } }
+  const s = mm / Math.max(...hi.map((v, a) => v - lo[a])), out = new ArrayBuffer(84 + n * 50), dv = new DataView(out); dv.setUint32(80, n, true); let o = 84;
+  const P = (m, i) => { const x = (m.V[i * 3] - lo[0]) * s, y = (m.V[i * 3 + 1] - lo[1]) * s, z = (m.V[i * 3 + 2] - lo[2]) * s; return liggend ? [x, y, z] : [x, (hi[2] - lo[2]) * s - z, y] };
+  for (const m of ms) for (let t = 0; t < m.nq * 2; t++) { const a = P(m, m.I[t * 3]), b = P(m, m.I[t * 3 + 1]), c = P(m, m.I[t * 3 + 2]), u = b.map((v, i) => v - a[i]), v = c.map((q, i) => q - a[i]); let N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...N) || 1; for (const q of [N.map(v => v / l), a, b, c]) for (const v of q) { dv.setFloat32(o, v, true); o += 4 } o += 2 }
+  return { data: new Uint8Array(out), maat: hi.map((v, a) => (v - lo[a]) * s) };
+}
+function zip(files) {
+  const T = zip.t ??= Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n >>> 0 }), parts = [], cen = []; let off = 0;
+  for (const [name, data] of files) { const d = typeof data == 'string' ? enc.encode(data) : data, nm = enc.encode(name); let c = -1; for (let i = 0; i < d.length; i++) c = T[(c ^ d[i]) & 255] ^ c >>> 8; c = ~c >>> 0;
+    const h = (sig, ex) => { const b = new Uint8Array((ex ? 46 : 30) + nm.length), v = new DataView(b.buffer); v.setUint32(0, sig, true); let o = 4; if (ex) { v.setUint16(o, 20, true); o += 2 } v.setUint16(o, 20, true); v.setUint16(o + 2, 2048, true); v.setUint16(o + 8, 33, true); v.setUint32(o + 10, c, true); v.setUint32(o + 14, d.length, true); v.setUint32(o + 18, d.length, true); v.setUint16(o + 22, nm.length, true); if (ex) v.setUint32(42, off, true); b.set(nm, ex ? 46 : 30); return b };
+    cen.push(h(0x02014b50, 1)); const l = h(0x04034b50); parts.push(l, d); off += l.length + d.length }
+  const cl = cen.reduce((a, b) => a + b.length, 0), e = new Uint8Array(22), v = new DataView(e.buffer); v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, cl, true); v.setUint32(16, off, true); return new Blob([...parts, ...cen, e]);
+}
+async function toPDF(pages) { // pagina's: { w, h (mm), canvas }
+  const out = [], pos = []; let len = 0; const add = x => { const b = typeof x == 'string' ? enc.encode(x) : x; out.push(b); len += b.length }, obj = (n, s) => { pos[n] = len; add(n + ' 0 obj\n'); (Array.isArray(s) ? s : [s]).forEach(add); add('\nendobj\n') };
+  add('%PDF-1.4\n'); const kids = pages.map((_, i) => (3 + i * 3) + ' 0 R').join(' '); obj(1, '<</Type/Catalog/Pages 2 0 R>>'); obj(2, `<</Type/Pages/Count ${pages.length}/Kids[${kids}]>>`);
+  for (let i = 0; i < pages.length; i++) { const p = pages[i], n = 3 + i * 3, W = (p.w * 72 / 25.4).toFixed(3), H = (p.h * 72 / 25.4).toFixed(3), j = new Uint8Array(await (await new Promise(r => p.canvas.toBlob(r, 'image/jpeg', .93))).arrayBuffer()), c = `q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
+    obj(n, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Contents ${n + 1} 0 R/Resources<</XObject<</I ${n + 2} 0 R>>>>>>`); obj(n + 1, `<</Length ${c.length}>>stream\n${c}\nendstream`); obj(n + 2, [`<</Type/XObject/Subtype/Image/Width ${p.canvas.width}/Height ${p.canvas.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`, j, '\nendstream']) }
+  const x = len; add(`xref\n0 ${pos.length}\n0000000000 65535 f \n` + pos.slice(1).map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('') + `trailer<</Size ${pos.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`); return new Blob(out, { type: 'application/pdf' });
+}
+
+// ---------- bewaren ----------
+async function pack(parts, extra) {
+  const H = enc.encode(JSON.stringify({ kneed: 2, cell: K.cell, sw: K.sw, extra, parts: parts.map(p => ({ o: p.o, n: p.n })) })), hl = new Uint32Array([H.length]), B = band(), body = [new Uint8Array(hl.buffer), H];
+  for (const p of parts) { const q = new Int16Array(p.f.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(p.f[i] / B * 32000); body.push(new Uint8Array(q.buffer), p.c, p.c2, p.cm) }
+  return new Response(new Blob(body).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+}
+async function unpack(blob) {
+  const u = new Uint8Array(await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), hl = new Uint32Array(u.slice(0, 4).buffer)[0], H = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + hl))); if (H.kneed != 2) throw Error('onbekend');
+  K.cell = H.cell; const map = H.sw.map(s => swatch(/^#[0-9a-f]{6}$/i.test(s.hex) ? s.hex : '#888888', BR[s.br] ? s.br : 'klei', s.plat)); let o = 4 + hl; const B = band();
+  return { extra: H.extra, parts: H.parts.map(p => { const N = p.n[0] * p.n[1] * p.n[2], q = new Int16Array(u.slice(o, o + N * 2).buffer), f = new Float32Array(N); for (let i = 0; i < N; i++) f[i] = q[i] / 32000 * B; o += N * 2; const [c, c2, cm] = [0, 1, 2].map(() => { const a = u.slice(o, o + N); o += N; return a }); for (let i = 0; i < N; i++) { c[i] = map[c[i]] ?? 0; c2[i] = map[c2[i]] ?? 0 } return { o: p.o, n: p.n, f, c, c2, cm } }) };
+}
+
+// Kneed, de app: invoer, beeld, bibliotheek en export.
+const $ = id => document.getElementById(id), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem('kneed.' + k)) ?? d } catch { return d } }, set(k, v) { try { localStorage.setItem('kneed.' + k, JSON.stringify(v)) } catch { } } };
+const kalm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ---------- toestand ----------
+const T = { modus: 'teken', pen: 'chroom', vul: 'lijn', vorm: 'vrij', stapel: 'samen', spiegel: '', rondom: 6, sculpt: 'trek', plat: false, stempel: 'ster', kleur: {}, kleur2: {}, set: {} };
+for (const b in BR) { T.set[b] = { ...BR[b].set, begin: 'rond', einde: 'rond' }; T.kleur[b] = BR[b].kleur; T.kleur2[b] = BR[b].kleur2 || '#ffffff' }
+let parts = [], undoS = [], redoS = [], sel = -1, stroke = null, sculpt = null, schuif = null, penGezien = false;
+const PAL = ['#16161a', '#ffffff', '#c9ced6', '#e2352b', '#f07c2b', '#f2c230', '#c4d92e', '#2e9e58', '#1f8fd6', '#2338c4', '#8a48c9', '#ec3fc0', '#f3a6c0', '#e2795b', '#8a5a34', '#f3efe6'];
+
+// ---------- beeld ----------
+const cv = $('gl'), rd = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: false });
+rd.outputEncoding = THREE.sRGBEncoding; rd.setPixelRatio(Math.min(2, devicePixelRatio)); rd.shadowMap.enabled = true; rd.shadowMap.type = THREE.PCFSoftShadowMap; rd.setClearColor(0, 0);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 400), wereld = new THREE.Group(), proef = new THREE.Group(); scene.add(wereld, proef);
+const zon = new THREE.DirectionalLight(0xffffff, 1.25); zon.castShadow = true; zon.shadow.mapSize.set(2048, 2048); Object.assign(zon.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.4, near: .5, far: 24 }); zon.shadow.bias = -.0004; zon.shadow.normalBias = .004; zon.shadow.radius = 4; scene.add(zon, zon.target);
+const vloer = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: .2 })); vloer.receiveShadow = true; scene.add(vloer);
+const raster3 = new THREE.GridHelper(8, 32, 0x9a968c, 0xd0ccc3); raster3.material.transparent = true; raster3.material.opacity = .7; scene.add(raster3);
+const envRot = { value: new THREE.Matrix3() };
+// ---------- decor: achtergrond en weerschijn horen bij elkaar ----------
+const DECOR = {
+  wit: { n: 'Wit', bg: [['#ffffff', 0], ['#ffffff', 1]], hor: '#23262c', s: .2 },
+  studio: { n: 'Studio', bg: [['#cdced3', 0], ['#b4b5bb', 1]], hor: '#1c1d21', s: .22 },
+  avond: { n: 'Avond', bg: [['#2f4386', 0], ['#5d7484', .42], ['#a7b95a', 1]], hor: '#16203a', s: .3 },
+  olijf: { n: 'Olijf', bg: [['#564a19', 0], ['#75672a', .58], ['#6a5d24', .6], ['#8e7e3f', 1]], hor: '#1d1806', s: .34 },
+  snoep: { n: 'Zoet', bg: [['#ffc9dd', 0], ['#ffe7bf', 1]], hor: '#7a3558', s: .2 },
+  nacht: { n: 'Nacht', bg: [['#1b1b22', 0], ['#0a0a0d', 1]], hor: '#050507', s: .5 },
+};
+let decor = DECOR.wit; const meng = (a, b, t) => { const p = rgb(a), q = rgb(b); return '#' + p.map((v, i) => Math.round((v + (q[i] - v) * t) * 255).toString(16).padStart(2, '0')).join('') };
+function vulDecor(x, X, Y, W, H) { const g = x.createLinearGradient(0, Y, 0, Y + H); decor.bg.forEach(([c, t]) => g.addColorStop(t, c)); x.fillStyle = g; x.fillRect(X, Y, W, H) }
+function omgeving() { // een kleine fotostudio: een gekleurde koepel met felle lampen
+  const c = document.createElement('canvas'); c.width = 16; c.height = 512; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 512), b = decor.bg, top = b[0][0], ond = b[b.length - 1][0], wit = decor == DECOR.wit;
+  (wit ? [[0, '#e9edf2'], [.3, '#c3cad3'], [.46, '#7d8794'], [.5, '#1b1d22'], [.57, '#34363c'], [.76, '#7d7b76'], [1, '#bdb9b0']] : [[0, meng(top, '#ffffff', .3)], [.3, top], [.46, meng(top, '#000000', .25)], [.5, decor.hor], [.56, meng(ond, '#000000', .55)], [.78, meng(ond, '#000000', .12)], [1, ond]]).forEach(s => g.addColorStop(...s)); x.fillStyle = g; x.fillRect(0, 0, 16, 512);
+  const S = new THREE.Scene(), t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const bol = new THREE.Mesh(new THREE.SphereGeometry(20, 32, 32), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide })); S.add(bol);
+  const lamp = (x, y, z, w, h, k, kleur = 0xffffff) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); m.material.color.set(kleur).multiplyScalar(k); m.position.set(x, y, z); m.lookAt(0, 0, 0); S.add(m) };
+  lamp(-6, 8, 10, 7, 4.5, 8); lamp(2.5, -2.5, 15, 5, 1.1, 1.3); lamp(9, 5, 6, 1.6, 8, 6); lamp(1, 12, -2, 9, 3, 4); lamp(-12, -1, 3, 1.2, 7, 2.5); lamp(5, -9, 6, 7, 1.4, 1.6, wit ? 0xffffff : new THREE.Color(ond)); lamp(3, 1.5, 14, .9, 5, 0, 0);
+  const p = new THREE.PMREMGenerator(rd), e = p.fromScene(S, .012, .1, 60).texture; S.traverse(o => { o.geometry?.dispose(); o.material?.dispose() }); t.dispose(); p.dispose(); return e }
+const stof = new THREE.MeshPhysicalMaterial({ vertexColors: true, envMap: omgeving(), envMapIntensity: .72, metalness: 1, roughness: 1, clearcoat: 1, clearcoatRoughness: .05 });
+stof.onBeforeCompile = s => {
+  const vv = (t, a, b) => { if (!t.includes(a)) console.error('schaduwprogramma mist: ' + a.slice(0, 40)); return t.replace(a, b) }, C = THREE.ShaderChunk;
+  s.uniforms.uEnv = envRot; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aM;attribute vec3 k1,k2,sc;varying vec4 vM;varying vec3 vP,vK1,vK2,vS;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=aM;vP=position;vK1=k1;vK2=k2;vS=sc;');
+  let f = s.fragmentShader; f = vv(f, '#include <common>', `#include <common>
+uniform mat3 uEnv;varying vec4 vM;varying vec3 vP,vK1,vK2,vS;
+float kh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float kn(vec3 p){p+=100.;vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(kh(i),kh(i+vec3(1,0,0)),f.x),mix(kh(i+vec3(0,1,0)),kh(i+vec3(1,1,0)),f.x),f.y),mix(mix(kh(i+vec3(0,0,1)),kh(i+vec3(1,0,1)),f.x),mix(kh(i+vec3(0,1,1)),kh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+mat3 kr=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6);
+float kw(vec3 p){p+=100.;vec3 b=floor(p-.5);float m=9.;for(int i=0;i<2;i++)for(int j=0;j<2;j++)for(int k=0;k<2;k++){vec3 c=b+vec3(i,j,k);vec3 d=c+.2+.6*vec3(kh(c),kh(c+31.),kh(c+57.))-p;m=min(m,dot(d,d));}return sqrt(m);}
+bool is(float s){return abs(vM.w-s)<.5;}
+float kg(vec3 p){ // fijn reliëf per materiaal
+ if(is(2.)){p=kr*p;float a=kn(p*16.),b=kn(p*vec3(60.,38.,50.)),c=kn(p*120.);return a*.9+smoothstep(.52,.86,b)*-.55+c*.16;}
+ if(is(3.)){vec3 q=kr*p;q+=.03*vec3(kn(q*11.),kn(q*11.+7.),kn(q*11.+19.));return kw(q*13.)*1.9+kw(kr*q*31.)*.62+kn(kr*q*95.)*.1;}
+ if(is(4.)){vec3 q=kr*p;return kw(q*17.)*.9+kn(kr*q*70.)*.14;}
+ if(is(5.)){vec3 q=kr*p;return kn(q*24.)*.8+kn(kr*q*62.)*.55-smoothstep(.62,.8,kn(q*80.))*.6;}
+ if(is(8.))return kn(p*150.)*.5+kn(p*90.)*.3;
+ p=kr*p;return kn(p*46.)*.6+kn(kr*p*105.)*.4;}`);
+  f = vv(f, '#include <envmap_physical_pars_fragment>', vv(vv(C.envmap_physical_pars_fragment, 'vec3 worldNormal = inverseTransformDirection( geometry.normal, viewMatrix );', 'vec3 worldNormal = uEnv*inverseTransformDirection( geometry.normal, viewMatrix );'), 'reflectVec = inverseTransformDirection( reflectVec, viewMatrix );', 'reflectVec = uEnv*inverseTransformDirection( reflectVec, viewMatrix );'));
+  f = vv(f, '#include <color_fragment>', '#include <color_fragment>\nif(abs(vS.x)+abs(vS.y)+abs(vS.z)>.001){vec3 q=vec3(vS.x-max(vS.y,vS.z),vS.y-max(vS.x,vS.z),vS.z-max(vS.x,vS.y)),f=max(fwidth(vS.x)+fwidth(vS.y),1e-4)*vec3(.6);vec3 g=smoothstep(-f,f,q);g/=max(g.x+g.y+g.z,1e-4);diffuseColor.rgb=diffuseColor.rgb*g.x+vK1*g.y+vK2*g.z;}\nvec3 inktK=diffuseColor.rgb;if(is(1.))diffuseColor.rgb=vec3(.92);float kC=0.,kCR=.05;');
+  f = vv(f, '#include <roughnessmap_fragment>', 'float roughnessFactor=vM.y;'); f = vv(f, '#include <metalnessmap_fragment>', 'float metalnessFactor=vM.x;');
+  f = vv(f, '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+if(vM.z>.02){float e=.0035,a=kg(vP);vec3 g=vec3(kg(vP+vec3(e,0,0))-a,kg(vP+vec3(0,e,0))-a,kg(vP+vec3(0,0,e))-a)/e;normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*vM.z*.022);}
+float ndv=abs(dot(normal,normalize(vViewPosition)));
+if(is(6.)){float n=kn(vP*2.1)*.55+kn(vP*5.)*.15;vec3 ir=.5+.5*cos(6.2832*(vec3(0.,.36,.7)+ndv*1.05+n));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(.55+.75*ir),.55+.35*(1.-ndv));kC=1.;}
+else if(is(7.)){float n=kn(vP*4.)*.5+kn(vP*11.)*.3+kn(vP*31.)*.2,w=smoothstep(.5,.66,n),q=smoothstep(.62,.72,kn(vP*44.))*smoothstep(.35,.6,n);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.5+vec3(.13,.135,.11),w*.6+q*.4);metalnessFactor=mix(.95,.3,w);roughnessFactor=mix(.3,.6,w)+.12*q;}
+else if(is(8.)){roughnessFactor=.3+.25*kn(vP*170.);}
+else if(is(10.)){kC=1.;kCR=.03;}
+else if(is(9.)){kC=.0;}`);
+  f = vv(f, '#include <lights_physical_fragment>', vv(vv(C.lights_physical_fragment, 'material.clearcoat = clearcoat;', 'material.clearcoat = clearcoat*kC;'), 'material.clearcoatRoughness = clearcoatRoughness;', 'material.clearcoatRoughness = kCR;'));
+  f = vv(f, '#include <tonemapping_fragment>', `#include <tonemapping_fragment>
+gl_FragColor.rgb=mix(gl_FragColor.rgb,1.-exp(-(gl_FragColor.rgb-.75)/.35)*.25-vec3(0.),step(.75,gl_FragColor.rgb));
+if(is(1.)){float L=.5+.5*dot(normal,directionalLights[0].direction);L=pow(L,1.25)*(.25+.75*smoothstep(.0,.7,ndv));L=clamp(L*1.08,0.,1.);
+ vec3 q=vP*74.;vec3 b=floor(q);float m=9.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)for(int k=-1;k<=1;k++){vec3 c=b+vec3(i,j,k);vec3 o=c+.5+.42*(vec3(kh(c+100.),kh(c+117.),kh(c+141.))*2.-1.);m=min(m,distance(q,o));}
+ float rr=(1.-L)*1.05;float d=smoothstep(rr+.09,rr-.09,m);if(L<.12)d=1.;gl_FragColor.rgb=mix(vec3(.96),inktK,d*step(.03,rr));}
+else if(is(8.)){float g=kh(floor(vP*190.)+500.);gl_FragColor.rgb+=vec3(.9,.92,1.)*step(.975,g)*smoothstep(.35,.9,dot(gl_FragColor.rgb,vec3(.33)))*.8;}
+else if(is(9.)){vec3 V=normalize(vViewPosition);vec3 c;for(int i=0;i<3;i++){vec3 r=refract(-V,normal,i==0?.76:i==1?.74:.72);r=uEnv*inverseTransformDirection(r,viewMatrix);vec3 t=envMapTexelToLinear(textureCubeUV(envMap,r,.06)).rgb;if(i==0)c.r=t.r;else if(i==1)c.g=t.g;else c.b=t.b;}float fr=1.-ndv;gl_FragColor.rgb=min(c,vec3(1.1))*pow(inktK,vec3(1.+2.2*ndv))*(1.-.82*smoothstep(.3,.95,fr))+reflectedLight.directSpecular+reflectedLight.indirectSpecular*1.2;}
+else if(is(-1.)){vec2 h=mat2(.707,-.707,.707,.707)*gl_FragCoord.xy/4.2;float L=dot(gl_FragColor.rgb,vec3(.3,.6,.1));float d=length(fract(h)-.5);gl_FragColor.rgb*=1.-.2*smoothstep(.02,-.02,d-.42*(1.-clamp(L,0.,1.)));}`);
+  s.fragmentShader = f;
+};
+function zetDecor(k, eigen_) { decor = eigen_ ? { n: 'Eigen', bg: [[eigen_, 0], [eigen_, 1]], hor: meng(eigen_, '#000000', .8), s: .24 } : DECOR[k] || DECOR.wit; if (/^#ffffff$/i.test(eigen_)) decor = DECOR.wit; stof.envMap?.dispose?.(); stof.envMap = omgeving(); stof.needsUpdate = true; $('doek').style.background = `linear-gradient(${decor.bg.map(([c, t]) => c + ' ' + t * 100 + '%').join(',')})`; vloer.material.opacity = decor.s; $$('#decors button').forEach(b => b.setAttribute('aria-pressed', DECOR[b.dataset.d] == decor)); $('bg').value = decor.bg[0][0]; LS.set('decor', eigen_ ? { e: eigen_ } : { k }); vuil = true }
+const rood = new THREE.MeshBasicMaterial({ color: 0xd62020, transparent: true, opacity: .38, depthTest: false });
+
+const V = { t: [0, 0, 0], yaw: 0, pitch: 0, dist: 5.4, d3: 0 }; let doel3 = 0, vuil = true;
+const camDir = () => [Math.sin(V.yaw) * Math.cos(V.pitch), Math.sin(V.pitch), Math.cos(V.yaw) * Math.cos(V.pitch)];
+function zetCam() {
+  const f = Math.exp(Math.log(3) + (Math.log(32) - Math.log(3)) * V.d3), D = V.dist * Math.tan(16 * Math.PI / 180) / Math.tan(f * Math.PI / 360), d = camDir(), w = cv.clientWidth, h = cv.clientHeight;
+  cam.fov = f; cam.aspect = w / h; cam.near = Math.max(.05, D - 12); cam.far = D + 24; cam.position.set(V.t[0] + d[0] * D, V.t[1] + d[1] * D, V.t[2] + d[2] * D); cam.lookAt(...V.t); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+}
+function licht() {
+  const a = $('laz').value * Math.PI / 180, e = $('lel').value * Math.PI / 180; zon.position.set(Math.cos(a) * Math.cos(e) * 10, Math.sin(a) * Math.cos(e) * 10, Math.sin(e) * 10);
+  const r = 125 * Math.PI / 180 - a, c = Math.cos(r), s = Math.sin(r); envRot.value.set(c, -s, 0, s, c, 0, 0, 0, 1); vuil = true;
+}
+function grenzen() { let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const p of parts) for (let i = 0, V_ = p.geo.V; i < V_.length; i += 3) for (let a = 0; a < 3; a++) { const v = V_[i + a]; if (v < lo[a]) lo[a] = v; if (v > hi[a]) hi[a] = v } return parts.length ? { lo, hi } : null }
+let G_ = null;
+function vlakken() {
+  G_ = grenzen(); const drie = V.d3 > .5; raster3.visible = drie; vloer.visible = $('schaduw').checked; const y = Math.min(-1, G_ ? G_.lo[1] : 0);
+  if (drie) { vloer.rotation.set(-Math.PI / 2, 0, 0); vloer.position.set(0, y - .002, 0); raster3.position.y = y - .006 } else { vloer.rotation.set(0, 0, 0); vloer.position.set(0, 0, -.004) }
+  if (schetsM) schetsM.position.z = -1.2; vuil = true;
+}
+function geom(g) { const b = new THREE.BufferGeometry(), r = g.r, z = (n, a, w) => b.setAttribute(n, new THREE.BufferAttribute(a, w)); z('position', r.P, 3); z('normal', r.N, 3); z('color', r.C, 3); z('aM', r.M, 4); if (r.grens) { z('k1', r.k1, 3); z('k2', r.k2, 3); z('sc', r.sc, 3) } b.setIndex(new THREE.BufferAttribute(r.I, 1)); b.boundingSphere = new THREE.Sphere(new THREE.Vector3, 1e3); return b }
+function maakMesh(p) { p.geo = mesh(p); const m = new THREE.Mesh(geom(p.geo), stof); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; p.m = m }
+function toon() { for (const c of [...wereld.children]) if (!parts.some(p => p.m == c)) { wereld.remove(c); c.geometry.dispose() } for (const p of parts) { if (!p.geo) maakMesh(p); if (p.m.parent != wereld) wereld.add(p.m) } vlakken(); hernieuw(); bewaarStil() }
+function teken() { if (!vuil || window.kneedStil) return; vuil = false; zetCam(); rd.render(scene, cam); assen() }
+function lus(nu) { tempo(nu || 0); if (V.d3 != doel3) beweeg(); if (sculpt?.vuil) { sculpt.vuil = false; const p = parts[sculpt.i]; p.m.geometry.dispose(); wereld.remove(p.m); maakMesh(p); wereld.add(p.m); vuil = true } if (stroke?.vuil) proefstreek(); teken(); requestAnimationFrame(lus) }
+let zuin = 1, vorige = 0, traag = 0; const PR = Math.min(2, devicePixelRatio);
+function tempo(nu) { const d = nu - vorige; vorige = nu; const bezig_ = stroke || sculpt || geb || schuif || anim; if (!bezig_) { if (zuin < 1) { zuin = 1; rd.setPixelRatio(PR); maat() } traag = 0; return } if (d > 42 && d < 2000) { if (++traag > 4 && zuin > .4) { zuin *= .72; traag = 0; rd.setPixelRatio(PR * zuin); maat() } } else traag = Math.max(0, traag - 1) }
+function maat() { const r = $('doek').getBoundingClientRect(); if (r.width < 2) return; rd.setSize(r.width, r.height, false); vuil = true }
+
+// spiegellijnen
+function assen() {
+  const L = [], pr = (x, y) => { const v = new THREE.Vector3(x, y, 0).project(cam); return [(v.x + 1) / 2 * cv.clientWidth, (1 - v.y) / 2 * cv.clientHeight] }; const ln = (a, b) => { const p = pr(...a), q = pr(...b); L.push(`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#1f55c4" stroke-opacity=".5" stroke-dasharray="3 5"/>`) };
+  if (T.modus != 'schik') { if (T.spiegel.includes('x')) ln([0, -3], [0, 3]); if (T.spiegel.includes('y')) ln([-3, 0], [3, 0]); if (T.spiegel == 'r') for (let i = 0; i < T.rondom; i++) { const a = i / T.rondom * 6.2832 + 1.5708; ln([0, 0], [Math.cos(a) * 3, Math.sin(a) * 3]) } } $('as').innerHTML = L.join('');
+}
+
+// ---------- streken ----------
+const kopie = () => { // elke kopie is een 3x3-matrix (kolommen)
+  const M = [], n = T.spiegel == 'r' ? T.rondom : 1, sp = T.spiegel == 'xy' ? [[1, 1], [-1, 1], [1, -1], [-1, -1]] : T.spiegel == 'x' ? [[1, 1], [-1, 1]] : T.spiegel == 'y' ? [[1, 1], [1, -1]] : [[1, 1]];
+  for (let k = 0; k < n; k++) for (const [a, b] of sp) { const c = Math.cos(k / n * 6.283185), s = Math.sin(k / n * 6.283185); M.push([[c * a, s * a, 0], [-s * b, c * b, 0], [0, 0, 1]]) } return M };
+const mul = (M, v) => [0, 1, 2].map(i => M[0][i] * v[0] + M[1][i] * v[1] + M[2][i] * v[2]);
+const PLAT = { O: [0, 0, 0], R: [1, 0, 0], U: [0, 1, 0], N: [0, 0, 1] };
+const stalen = (b, k, k2) => b == 'regenboog' ? BOOG.map(c => swatch(c, b)) : BR[b].twee && BR[b].pat ? [swatch(k, b), swatch(k2, b)] : b == 'sticker' ? [swatch('#0c0c0e', b, 1), swatch('#ffffff', b, 1), swatch(k2, b), swatch(k, b)] : b == 'graffiti' ? [swatch(k2, b, 1), swatch(k, b)] : [swatch(k, b)];
+function straal(e) { const r = cv.getBoundingClientRect(), v = new THREE.Vector3((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, .5).unproject(cam), o = cam.position; const d = [v.x - o.x, v.y - o.y, v.z - o.z], l = Math.hypot(...d); return { o: [o.x, o.y, o.z], d: d.map(q => q / l) } }
+function opVlak(s, F) { const dn = F.N[0] * s.d[0] + F.N[1] * s.d[1] + F.N[2] * s.d[2], t = F.N.reduce((a, n, i) => a + n * (F.O[i] - s.o[i]), 0) / dn, p = s.o.map((v, i) => v + s.d[i] * t - F.O[i]); return [p[0] * F.R[0] + p[1] * F.R[1] + p[2] * F.R[2], p[0] * F.U[0] + p[1] * F.U[1] + p[2] * F.U[2]] }
+function kader(s, raakt) {
+  if (V.d3 < .5) return { ...PLAT }; const d = camDir(), R = [Math.cos(V.yaw), 0, -Math.sin(V.yaw)], U = [d[1] * R[2] - d[2] * R[1], d[2] * R[0] - d[0] * R[2], d[0] * R[1] - d[1] * R[0]]; const h = raakt && pick(parts, s.o, s.d);
+  return { O: h ? h.p.map((v, i) => v - (T.stapel == 'samen' ? d[i] * T.set[T.pen].size * .4 : 0)) : V.t.slice(), R, U, N: d };
+}
+const VORM = {
+  lijn: (x, y) => [[0, 0], [x, y]],
+  cirkel: (x, y) => { const r = Math.hypot(x, y); return Array.from({ length: 56 }, (_, i) => [Math.cos(i / 56 * 6.2832) * r, Math.sin(i / 56 * 6.2832) * r]) },
+  vierkant: (x, y) => { x = Math.abs(x) || .02; y = Math.abs(y) || .02; return [[-x, -y], [x, -y], [x, y], [-x, y]] },
+  kruis: (x, y) => { const r = Math.hypot(x, y), b = r * .36, P = [], hk = [[1, 0], [0, 1], [-1, 0], [0, -1]]; for (const [c, s] of hk) for (let i = 0; i <= 10; i++) { const a = (i / 10 - .5) * Math.PI, u = r - b + Math.cos(a) * b, v = Math.sin(a) * b; P.push([u * c - v * s, u * s + v * c]) } return P },
+  ster: (x, y) => { const r = Math.hypot(x, y), a0 = Math.atan2(y, x); return Array.from({ length: 10 }, (_, i) => { const q = i % 2 ? r * .44 : r, a = a0 + i / 10 * 6.2832; return [Math.cos(a) * q, Math.sin(a) * q] }) },
+  hart: (x, y) => { const r = Math.hypot(x, y) / 16; return Array.from({ length: 64 }, (_, i) => { const t = i / 64 * 6.2832; return [r * 16 * Math.sin(t) ** 3, r * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))] }) },
+};
+function streekUit(o) { const b = o.pen; return { brush: b, fill: o.vorm == 'lijn' ? 'lijn' : o.vul, pts: o.pts, loops: o.loops, closed: o.dicht, vast: o.vast, set: o.set, seed: o.seed, stempel: o.stempel, plat: o.plat, door: o.stapel == 'snij', sw: stalen(b, o.kleur, o.kleur2) } }
+function plaatsen(o, F, copies, snel) { // geeft het samengevoegde volume van alle kopieën
+  const st = streekUit(o), m = buildMaps(st, K.cell, snel); let P = null; if (o.stapel == 'snij') return { st, m };
+  for (const M of copies) { const q = raster(st, m, { O: mul(M, F.O), R: mul(M, F.R), U: mul(M, F.U), N: mul(M, F.N) }); if (q) P = P ? merge(P, q, 0) : q } return P;
+}
+function voegToe(lijst, o, F, copies) { // pure functie: oude delen in, nieuwe delen uit
+  if (o.stapel == 'snij') { const { st, m } = plaatsen(o, F, copies); return lijst.map(p => { let r = p; for (const M of copies) { const q = raster(st, m, { O: mul(M, F.O), R: mul(M, F.R), U: mul(M, F.U), N: mul(M, F.N) }, r); if (q) r = cut(r, q) } return r }).filter(p => p.geo || !leeg(p)) }
+  const P = plaatsen(o, F, copies); if (!P) return lijst;
+  if (o.stapel == 'druk') return lijst.map(p => cut(p, P)).filter(p => p.geo || !leeg(p));
+  if (o.stapel == 'los') return [...lijst, P];
+  const raak = lijst.filter(p => touches(p, P)); if (!raak.length) return [...lijst, P]; let A = raak[0]; for (const q of raak.slice(1)) A = merge(A, q, 0); A = merge(A, P, o.set.k, o.set.size * .12); return [...lijst.filter(p => !raak.includes(p)), A];
+}
+let grof = 1.7;
+function proefstreek() {
+  const s = stroke; s.vuil = false; const o = streekObj(); if (!o) return; const c0 = K.cell, t = performance.now(); let g;
+  try { K.cell = c0 * grof; const st = { ...streekUit(o), door: false }, m = buildMaps(st, K.cell, true), q = raster(st, m, PLAT); g = q && mesh(q) } catch { g = null } finally { K.cell = c0 }
+  const dt = performance.now() - t; grof = Math.max(1.5, Math.min(4, grof * (dt > 34 ? 1.15 : dt < 14 ? .95 : 1)));
+  wisProef(); if (!g) return; const b = geom(g), F = s.F, mat = o.stapel == 'druk' || o.stapel == 'snij' ? rood : stof;
+  for (const M of s.copies) { const m = new THREE.Mesh(b, mat), R = mul(M, F.R), U = mul(M, F.U), N = mul(M, F.N), O = mul(M, F.O); m.matrixAutoUpdate = false; m.matrix.set(R[0], U[0], N[0], O[0], R[1], U[1], N[1], O[1], R[2], U[2], N[2], O[2], 0, 0, 0, 1); m.castShadow = mat == stof; m.frustumCulled = false; proef.add(m) } vuil = true;
+}
+function wisProef() { for (const c of [...proef.children]) { proef.remove(c); c.geometry.dispose() } vuil = true }
+function streekObj() {
+  const s = stroke; if (!s) return null; let pts = s.pts, dicht = false, vast = false;
+  if (T.vorm != 'vrij') { const a = s.pts[0], b = s.pts[s.pts.length - 1]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < .02) return null; pts = VORM[T.vorm](b[0] - a[0], b[1] - a[1]).map(p => [p[0] + a[0], p[1] + a[1], a[2], 1]); dicht = T.vorm != 'lijn'; vast = true }
+  else if (s.recht) pts = [s.pts[0], s.pts[s.pts.length - 1]];
+  if (vulNu() != 'lijn' && pts.length < 3) return null;
+  return { pen: T.pen, vul: vulNu(), vorm: T.vorm, stapel: T.stapel, pts, dicht, vast, set: { ...T.set[T.pen] }, plat: T.plat, kleur: T.kleur[T.pen], kleur2: T.kleur2[T.pen], seed: s.seed, stempel: T.stempel };
+}
+function doe(fn) { try { const n = fn(); if (!n) return; undoS.push(parts); if (undoS.length > 30) undoS.shift(); redoS = []; parts = n; toon() } catch (e) { meld(/groot|alloc|memory|length/i.test(e.message) ? 'Dit wordt te groot voor het geheugen. Teken wat kleiner of begin een nieuw vel.' : 'Dat lukte niet. Je tekening is niet veranderd.'); if (!/groot/.test(e.message)) console.error(e) } }
+function terug(a, b) { if (!a.length) return; b.push(parts); parts = a.pop(); if (!parts.length && doel3 > .5) kijk(0, 0, 0); toon() }
+
+// ---------- invoer ----------
+const P = new Map(); let geb = null;
+function druk(e) { return e.pointerType == 'pen' && e.pressure > 0 ? .3 + e.pressure * 1.1 : 1 }
+function punt(e) { const s = stroke, r = straal(e), q = opVlak(r, s.F); let z = s.z ?? 0; const h = pick(parts, r.o, r.d); if (h) { const d = Math.min(.3, T.set[T.pen].size) * (T.stapel == 'los' ? .3 : T.stapel == 'druk' ? .35 : -.38), q = h.p.reduce((a, v, i) => a + (v - s.F.O[i]) * s.F.N[i], 0) + d; z = T.stapel == 'samen' ? Math.max(0, q) : q } else z = T.stapel == 'samen' ? 0 : z; if (s.z != null) z = s.z + (z - s.z) * .6; s.z = z; return [q[0], q[1], z, druk(e)] }
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  document.activeElement?.blur?.(); klapDicht(); try { cv.setPointerCapture(e.pointerId) } catch { } P.set(e.pointerId, [e.clientX, e.clientY]); if (e.pointerType == 'pen') penGezien = true;
+  if (P.size == 2 && e.pointerType == 'touch') { stroke = null; wisProef(); if (sculpt) stopSculpt(); geb = { twee: 1 }; return }
+  if (e.button > 0 || spatie || (penGezien && e.pointerType == 'touch')) { geb = { schuif: e.shiftKey || V.d3 < .5 || e.button == 1 }; return }
+  if (doel3 > .5) { geb = {}; return }
+  if (T.modus == 'teken') { if ((T.stapel == 'druk' || T.stapel == 'snij') && !parts.length) return meld('Teken eerst iets, dan kun je er iets uit halen.'); const r = straal(e); stroke = { F: kader(r, true), copies: kopie(), pts: [], seed: 1 + (Math.random() * 90 | 0), id: e.pointerId }; stroke.pts.push(punt(e)); stroke.vuil = true }
+  else if (T.modus == 'boetseer') { const r = straal(e), h = pick(parts, r.o, r.d); if (!h) { geb = { schuif: V.d3 < .5 }; return } const p = parts[h.id], w = { ...p, f: p.f.slice(), c: p.c.slice(), c2: p.c2.slice(), cm: p.cm.slice(), m: null, geo: null, hs: null }, oud = parts; parts = parts.slice(); parts[h.id] = w; wereld.remove(p.m); maakMesh(w); wereld.add(w.m); sculpt = { i: h.id, oud, c: h.p, id: e.pointerId, copies: kopie() }; if (T.sculpt != 'trek') kneed(e, h.p) }
+  else { const r = straal(e), h = pick(parts, r.o, r.d); sel = h ? h.id : -1; hernieuw(); if (!h) geb = { schuif: V.d3 < .5 }; else { const F = kader(r); F.O = h.p; schuif = { F, van: opVlak(r, F), id: e.pointerId, d: [0, 0, 0] } } }
+});
+cv.addEventListener('pointermove', e => {
+  ring(e); const o = P.get(e.pointerId); if (!o) return; const dx = e.clientX - o[0], dy = e.clientY - o[1];
+  if (geb) { if (geb.twee && P.size >= 2) { const [a, b] = [...P.values()], d0 = Math.hypot(a[0] - b[0], a[1] - b[1]), m0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; P.set(e.pointerId, [e.clientX, e.clientY]); const [c, d] = [...P.values()], d1 = Math.hypot(c[0] - d[0], c[1] - d[1]), m1 = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2]; zoom(d0 / Math.max(20, d1)); V.d3 < .5 ? pan(m1[0] - m0[0], m1[1] - m0[1]) : draai(m1[0] - m0[0], m1[1] - m0[1]) } else { P.set(e.pointerId, [e.clientX, e.clientY]); geb.schuif ? pan(dx, dy) : draai(dx, dy) } return }
+  if (stroke?.id == e.pointerId) { for (const q of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const p = punt(q), l = stroke.pts[stroke.pts.length - 1]; if (T.vorm == 'vrij') { const w = .55, n = p.map((v, i) => l[i] + (v - l[i]) * w); if (Math.hypot(n[0] - l[0], n[1] - l[1]) > .004) stroke.pts.push(n) } else stroke.pts[1] = p } stroke.recht = e.shiftKey; stroke.vuil = true }
+  else if (sculpt?.id == e.pointerId) kneed(e);
+  else if (schuif?.id == e.pointerId) { const q = opVlak(straal(e), schuif.F), a = q[0] - schuif.van[0], b = q[1] - schuif.van[1]; schuif.d = [0, 1, 2].map(i => Math.round((schuif.F.R[i] * a + schuif.F.U[i] * b) / K.cell)); parts[sel].m.position.set(...schuif.d.map(v => v * K.cell)); vuil = true }
+});
+function los(e) {
+  P.delete(e.pointerId); if (geb) { if (!P.size) geb = null; return }
+  if (stroke?.id == e.pointerId) { const o = streekObj(), s = stroke; stroke = null; wisProef(); if (o && e.type != 'pointercancel') doe(() => voegToe(parts, o, s.F, s.copies)) }
+  else if (sculpt?.id == e.pointerId) stopSculpt();
+  else if (schuif?.id == e.pointerId) { const d = schuif.d, i = sel; schuif = null; parts[i].m.position.set(0, 0, 0); if (d.some(v => v)) doe(() => parts.map((p, k) => k == i ? { o: p.o.map((v, a) => v + d[a]), n: p.n, f: p.f, c: p.c, c2: p.c2, cm: p.cm } : p)) }
+}
+cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los); cv.addEventListener('pointerleave', () => $('ring').style.display = 'none');
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .0022)) }, { passive: false });
+function stopSculpt() { const s = sculpt; sculpt = null; const n = parts; parts = s.oud; if (!s.gedaan) { toon(); return } doe(() => { n[s.i].geo = null; const r = n.filter((p, i) => i != s.i || !leeg(p)); return r }) }
+const kwast = () => $('sr').value / 100 * V.dist * .16, kracht = () => $('sk').value / 100;
+function kneed(e, c0) {
+  const s = sculpt, w = parts[s.i], r = kwast(), ray = straal(e), sw = swatch(T.kleur[T.pen], T.pen); let c = c0, d = null, n = 1;
+  if (T.sculpt == 'trek') { const F = { ...kader(ray), O: s.c }, q = opVlak(ray, F), D = [0, 1, 2].map(i => F.R[i] * q[0] + F.U[i] * q[1]), l = Math.hypot(...D); if (l < K.cell * .4) return; n = Math.min(10, Math.ceil(l / (r * .3))); d = D.map(v => v / n) }
+  else if (!c) { const h = pick([w], ray.o, ray.d); if (!h) return; c = h.p; if (s.l && Math.hypot(...c.map((v, i) => v - s.l[i])) < r * .18) return } s.l = c || s.l;
+  try { for (let k = 0; k < n; k++) { const q = d ? s.c : c; s.copies.forEach(M => dab(w, T.sculpt, mul(M, q), r, kracht() * r * .3, d && mul(M, d), sw)); if (T.sculpt == 'glad' && kracht() > .4) s.copies.forEach(M => dab(w, 'glad', mul(M, q), r, 0, null, sw)); if (d) s.c = s.c.map((v, i) => v + d[i]) } } catch { meld('Verder kan dit deel niet groeien.') } s.vuil = s.gedaan = true;
+}
+function ring(e) { const el = $('ring'); if (e.pointerType == 'touch' || T.modus == 'schik' || doel3 > .5) { el.style.display = 'none'; return } const r = cv.getBoundingClientRect(), pp = r.height / (V.dist * 2 * Math.tan(16 * Math.PI / 180)), q = (T.modus == 'boetseer' ? kwast() : vulNu() == 'lijn' ? T.set[T.pen].size : .02) * pp * 2; el.style.cssText = `display:block;left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;width:${q}px;height:${q}px` }
+function zoom(f) { V.dist = Math.max(.8, Math.min(22, V.dist * f)); vuil = true }
+function pan(dx, dy) { const u = V.dist * 2 * Math.tan(16 * Math.PI / 180) / cv.clientHeight, F = V.d3 < .5 ? PLAT : { ...kader({ o: [0, 0, 0], d: [0, 0, 1] }) }; V.t = V.t.map((v, i) => v - F.R[i] * dx * u + F.U[i] * dy * u); vuil = true }
+function draai(dx, dy) { V.yaw = Math.max(-3.2, Math.min(3.2, V.yaw - dx * .008)); V.pitch = Math.max(-1.5, Math.min(1.5, V.pitch + dy * .008)); vuil = true }
+let anim = null;
+function kijk(yaw, pitch, d3) { const was = V.t.slice(), wd = V.dist; doel3 = d3; passen(); const naar = V.t.slice(), nd = V.dist; V.t = was; V.dist = wd; anim = { t: performance.now(), a: [V.yaw, V.pitch, V.d3, was, wd], b: [yaw, pitch, d3], naar, nd }; if (kalm) anim.t -= 1e4; const drie = d3 > .5; $('v2').setAttribute('aria-pressed', !drie); $('v3').setAttribute('aria-pressed', drie); if (V.d3 == d3) V.d3 += 1e-6; hint() }
+function beweeg() { if (!anim) { V.d3 = doel3; return } const q = Math.min(1, (performance.now() - anim.t) / 520), s = q * q * (3 - 2 * q), { a, b } = anim; [V.yaw, V.pitch, V.d3] = b.map((v, i) => a[i] + (v - a[i]) * s); V.t = anim.naar.map((v, i) => a[3][i] + (v - a[3][i]) * s); V.dist = a[4] + (anim.nd - a[4]) * s; if (q == 1) { [V.yaw, V.pitch, V.d3] = b; anim = null } if ((V.d3 > .5) != raster3.visible || !anim) vlakken(); vuil = true }
+function passen() { const g = grenzen(); const smal = innerWidth <= 760, vw = cv.clientWidth, vh = cv.clientHeight, br = smal || doel3 > .5 ? 0 : 292, on = smal && doel3 < .5 ? vh * .4 : 0, u = 2 * Math.tan(16 * Math.PI / 180); if (!g) { V.dist = 6; V.t = [-br / 2 * V.dist * u / vh, -on / 2 * V.dist * u / vh, 0]; vuil = true; return } V.t = g.lo.map((v, i) => (v + g.hi[i]) / 2); if (doel3 < .5) V.t[2] = 0; const w = g.hi[0] - g.lo[0], h = g.hi[1] - g.lo[1], d = g.hi[2] - g.lo[2]; V.dist = Math.max(1.6, h / (vh - on - 160) * vh / u, Math.max(w, doel3 > .5 ? d : 0) / (vw - br - 60) * vh / u); const m = V.dist * u / vh; V.t[0] -= br / 2 * m; V.t[1] -= on / 2 * m; vuil = true }
+
+// ---------- knoppen ----------
+const druk1 = (r, el) => $$('button', r).forEach(b => b.setAttribute('aria-pressed', b == el));
+const groep = (id, attr, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; druk1($(id), b); fn(b.dataset[attr]) });
+const zet = (id, attr, v) => druk1($(id), $$('button', $(id)).find(b => b.dataset[attr] == v));
+function meld(t) { const m = $('melding'); m.textContent = t; m.style.display = 'block'; clearTimeout(meld.t); meld.t = setTimeout(() => m.style.display = 'none', 4200) }
+function hint() {
+  const drie = doel3 > .5, m = T.modus; let t = '';
+  if (drie) t = 'Sleep om te draaien. Klik op 2D om verder te tekenen.';
+  else if (m == 'teken') t = parts.length ? '' : 'Teken iets, of kies een vorm uit de bibliotheek.';
+  else if (m == 'boetseer') t = 'Sleep op je tekening om te boetseren.';
+  else t = sel < 0 ? '' : 'Sleep het deel op zijn plek. Kies Teken om verder te tekenen.'; $('tip').textContent = t; $('tip').hidden = !t;
+}
+const FAM = { Metaal: ['chroom', 'ijzer', 'zand', 'druppels', 'folie', 'beitel', 'ketting'], Glans: ['lak', 'parel', 'glas', 'druip', 'bubbel', 'snoep', 'stempel'], Zacht: ['klei', 'verf', 'room', 'brei', 'touw', 'confetti', 'steen'], Pop: ['sticker', 'graffiti', 'lint', 'regenboog', 'blokjes', 'noppen', 'inkt'], Wild: ['doorn', 'tentakel', 'koraal', 'stekel', 'schub', 'ribbel', 'las'] }, famVan = p => Object.keys(FAM).find(k => FAM[k].includes(p));
+const VULT = { lijn: 'Het penseel volgt je lijn.', kussen: 'Teken een omtrek, die blaast op.', blok: 'Teken een omtrek, die wordt een dik blok.' };
+const STT = { samen: 'Raakt je streek iets, dan smelten ze aan elkaar.', los: 'Je streek komt er als los deel bovenop.', druk: 'Je streek laat een groef achter.', snij: 'Je streek snijdt er helemaal doorheen.' };
+const SCT = { trek: 'Pak de klei vast en trek eraan.', bol: 'Laat de klei zwellen.', duw: 'Duw een deuk in de klei.', glad: 'Strijk de klei glad.', verf: 'Geef een plek een ander materiaal en kleur.' };
+const hoofd = p => { // het materiaal dat een deel het meest heeft
+  if (p.hs != null) return p.hs; const n = {}; for (let i = 0; i < p.f.length; i++) if (p.f[i] < K.cell && p.f[i] > -K.cell) n[p.c[i]] = (n[p.c[i]] || 0) + 1; const k = Object.keys(n).sort((a, b) => n[b] - n[a]); return p.hs = +(k.find(i => !K.sw[i].plat) ?? k[0] ?? 0) };
+const gekozenDeel = () => T.modus == 'schik' && parts[sel];
+const huidig = () => { const p = gekozenDeel(); if (!p) return { pen: T.pen, kleur: T.kleur[T.pen] }; const s = K.sw[hoofd(p)]; return { pen: s.br, kleur: s.hex } };
+function herverf(pen, kleur) { const p = gekozenDeel(), van = hoofd(p), naar = swatch(kleur, pen); if (van == naar) return; doe(() => parts.map(q => { if (q != p) return q; const c = p.c.slice(), c2 = p.c2.slice(); for (let i = 0; i < c.length; i++) { if (c[i] == van) c[i] = naar; if (c2[i] == van) c2[i] = naar } return { o: p.o, n: p.n, f: p.f, c, c2, cm: p.cm } })) }
+function hernieuw() { // alles wat op het scherm staat volgt uit de toestand
+  if (!parts.length) { if (T.modus != 'teken') { T.modus = 'teken'; zet('modus', 'm', 'teken') } if (T.stapel == 'druk' || T.stapel == 'snij') { T.stapel = 'samen'; zet('stapel', 'st', 'samen') } }
+  if (T.modus != 'schik') sel = -1; if (sel >= parts.length) sel = -1; const drie = doel3 > .5;
+  const als = [T.modus]; if (T.modus == 'boetseer' && T.sculpt == 'verf') als.push('verf'); if (T.modus == 'schik') als.push(gekozenDeel() ? 'gekozen' : 'geen'); $$('[data-als]').forEach(d => d.hidden = !d.dataset.als.split(' ').some(a => als.includes(a)));
+  const uit = T.stapel == 'druk' || T.stapel == 'snij', h = huidig(); $('paneel').hidden = drie; $('bibk').parentNode.style.visibility = drie ? 'hidden' : ''; $('kleurvak').hidden ||= h.pen == 'regenboog' || T.modus == 'teken' && uit; $('penkop').textContent = T.modus == 'teken' ? 'Penseel' : 'Materiaal';
+  zet('pens', 'p', h.pen); const fam = hernieuw.pen == h.pen && hernieuw.fam || famVan(h.pen); hernieuw.pen = h.pen; toonFam(fam);
+  $$('#modus button').forEach(b => { b.disabled = b.dataset.m != 'teken' && !parts.length; b.setAttribute('aria-pressed', !drie && b.dataset.m == T.modus) }); $$('#stapel button').forEach(b => b.disabled = /druk|snij/.test(b.dataset.st) && !parts.length);
+  const lijn = T.vorm == 'lijn'; $$('#vul button').forEach(b => b.disabled = lijn && b.dataset.f != 'lijn'); zet('vul', 'f', vulNu());
+  $('vuluitleg').textContent = lijn ? 'Sleep van punt naar punt.' : T.vorm == 'vrij' ? VULT[T.vul] : 'Sleep vanuit het midden.'; $('stapeluitleg').textContent = STT[T.stapel]; $('sculptuitleg').textContent = SCT[T.sculpt]; $('krachtl').hidden = T.sculpt == 'trek' || T.sculpt == 'verf'; $('rondl').hidden = T.spiegel != 'r';
+  $('undo').disabled = !undoS.length; $('redo').disabled = !redoS.length; $('uit').disabled = $('bewaar').disabled = $('nieuw').disabled = $('v3').disabled = !parts.length; $('deel').querySelector('[data-d=smelt]').disabled = !gekozenDeel() || !parts.some(q => q != parts[sel] && touches(q, parts[sel]));
+  if (gekozen) { scene.remove(gekozen); gekozen = null } if (gekozenDeel()?.m && !drie) { const b = parts[sel].m.geometry; b.computeBoundingBox(); gekozen = new THREE.Box3Helper(b.boundingBox, 0xe5431d); scene.add(gekozen) }
+  cv.style.cursor = drie ? 'grab' : T.modus == 'schik' ? 'move' : 'crosshair'; if (drie || T.modus == 'schik') $('ring').style.display = 'none'; schuiven(); kleuren(); aanrader(); hint(); vuil = true;
+}
+let gekozen = null;
+const vulNu = () => T.vorm == 'lijn' ? 'lijn' : T.vul;
+function toonFam(f) { hernieuw.fam = f; zet('fam', 'f', f); $$('#pens button[data-p]').forEach(b => b.hidden = !FAM[f].includes(b.dataset.p)); $('gok').hidden = T.modus != 'teken' }
+$('fam').innerHTML = Object.keys(FAM).map(f => `<button data-f="${f}">${f}</button>`).join(''); groep('fam', 'f', toonFam);
+function schuiven() {
+  const s = T.set[T.pen], v = vulNu(), b = BR[T.pen], uit = T.stapel == 'snij', pat = b.pat || b.noppen || b.bubbel || b.stempel || b.ketting || b.koraal || b.stekel || b.web; const M = [], E = [];
+  if (v == 'lijn' || (pat && !uit)) M.push(['size', v == 'lijn' ? 'Dikte' : 'Grootte van het patroon', 3, 50, 100]); if (v == 'blok' && !pat && !uit) M.push(['size', 'Diepte', 3, 50, 100]); if (v == 'kussen' && !uit) { M.push(['bol', 'Bolling', 15, 180, 100]); if (/sticker|graffiti/.test(T.pen)) M.push(['size', 'Breedte van de rand', 5, 50, 100]) }
+  if (!uit && v == 'lijn') E.push(['bol', 'Bolling', 15, 180, 100], ['chaos', 'Grillig', 0, 100, 100]); E.push(['rand', 'Ruwe rand', 0, 100, 100]); if (!uit && !/sticker|graffiti|blokjes/.test(T.pen)) E.push(['deuk', 'Deuken', 0, 100, 100]); if (T.stapel == 'samen') E.push(['k', 'Zachte overgang', 0, 20, 100]);
+  const rij = L => L.map(([k, n, a, z, q]) => `<label class="s">${n}<output>${Math.round(s[k] * q)}</output><input type="range" id="m_${k}" min="${a}" max="${z}" value="${Math.round(s[k] * q)}"></label>`).join('');
+  $('maten').innerHTML = rij(M); $('extra').innerHTML = rij(E); $('maten').hidden ||= !M.length; for (const [k, , , , q] of [...M, ...E]) $('m_' + k).oninput = e => { s[k] = e.target.value / q; e.target.previousElementSibling.value = e.target.value; bewaarInst() };
+  $('stempels').hidden = !b.stempel; $('einden').hidden = v != 'lijn' || !!(b.noppen || b.bubbel || b.stempel || b.ketting || b.pat == 'tent'); $('platl').hidden = /sticker|graffiti/.test(T.pen) || uit || T.stapel == 'druk';
+  $$('[data-eind]').forEach(g => { g.innerHTML = [['rond', 'Rond'], ['spits', 'Spits'], ['bol', 'Bol']].map(([v, n]) => `<button type="button" data-v="${v}" aria-pressed="${s[g.dataset.eind] == v}">${n}</button>`).join(''); g.onclick = e => { const b = e.target.closest('button'); if (!b) return; s[g.dataset.eind] = b.dataset.v; druk1(g, b); bewaarInst() } });
+}
+function kleuren() { const h = huidig(), k = h.kleur; $('kleuren').innerHTML = PAL.map(c => `<button style="background:${c}" data-c="${c}" aria-label="Kleur ${c}" aria-pressed="${c == k}"></button>`).join('') + `<label class="wiel" title="Eigen kleur"><input type="color" id="kleur" aria-label="Eigen kleur" value="${k}"></label>`; $('kleur').onchange = e => kiesKleur(e.target.value); $('kleur').oninput = e => { if (!gekozenDeel()) { T.kleur[T.pen] = e.target.value; bewaarInst() } }; $('kleur2').value = T.kleur2[T.pen]; $('randl').hidden = T.modus != 'teken' || !BR[T.pen].twee; $('randl').firstChild.data = /sticker|graffiti/.test(T.pen) ? 'Kleur van de rand ' : 'Tweede kleur ' }
+function kiesKleur(c) { const h = huidig(); if (gekozenDeel()) herverf(h.pen, c); else { T.kleur[T.pen] = c; bewaarInst() } kleuren() }
+$('kleuren').addEventListener('click', e => { const c = e.target.dataset.c; if (c) kiesKleur(c) });
+$('kleur2').oninput = e => { T.kleur2[T.pen] = e.target.value; bewaarInst() };
+groep('modus', 'm', m => { T.modus = m; if (m == 'schik' && sel < 0 && parts.length == 1) sel = 0; if (doel3 > .5) kijk(0, 0, 0); hernieuw() });
+groep('vul', 'f', f => { T.vul = f; hernieuw() }); groep('stapel', 'st', s => { T.stapel = s; hernieuw() }); groep('sculpt', 's', s => { T.sculpt = s; hernieuw() }); groep('stempels', 'k', s => { T.stempel = s }); groep('spiegel', 'sp', s => { T.spiegel = s; hernieuw() });
+const ICO = { vrij: ['Vrije hand', 'M3 14c3-9 6 2 8-4s4-5 6-4'], lijn: ['Rechte lijn', 'M4 16 16 4'], cirkel: ['Cirkel', 'M10 3a7 7 0 1 0 .01 0Z'], vierkant: ['Rechthoek', 'M4 4h12v12H4Z'], kruis: ['Kruis', 'M7.5 3h5v4.500H17v5h-4.500V17h-5v-4.500H3v-5h4.500Z'], ster: ['Ster', 'm10 2.500 2.300 5 5.400.6-4 3.700 1.100 5.400-4.800-2.700-4.800 2.700 1.100-5.400-4-3.700 5.400-.6Z'], hart: ['Hart', 'M10 17C3 12 2 8.500 3.500 6 5.200 3.500 8.700 4 10 7c1.300-3 4.800-3.500 6.500-1C18 8.500 17 12 10 17Z'] };
+$('vormen').innerHTML = Object.entries(ICO).map(([k, d]) => `<button data-v="${k}" aria-label="${d[0]}" title="${d[0]}" aria-pressed="${k == 'vrij'}"><svg class="i" viewBox="0 0 20 20"><path d="${d[1]}"/></svg></button>`).join(''); groep('vormen', 'v', v => { T.vorm = v; hernieuw() });
+$$('#sr,#sk,#laz,#lel,#rondom,#mm,#px,#kgr').forEach(i => { const f = () => i.previousElementSibling.value = i.value; f(); i.addEventListener('input', f) });
+$('rondom').addEventListener('input', e => { T.rondom = +e.target.value; vuil = true }); $('laz').addEventListener('input', licht); $('lel').addEventListener('input', licht);
+$('decors').innerHTML = Object.entries(DECOR).map(([k, d]) => `<button data-d="${k}" title="${d.n}" aria-label="${d.n}" style="background:linear-gradient(${d.bg.map(([c, t]) => c + ' ' + t * 100 + '%').join(',')})"></button>`).join('') + '<label class="wiel" title="Eigen kleur"></label>'; $('decors').lastChild.append($('bg')); $('decors').onclick = e => { const k = e.target.dataset.d; if (k) { zetDecor(k); kaartEigen = null } }; $('bg').onchange = e => { zetDecor(0, e.target.value); kaartEigen = null }; $('schaduw').onchange = vlakken; $('plat').onchange = e => T.plat = e.target.checked;
+$('v2').onclick = () => { if (doel3 > .5) { kijk(0, 0, 0); hernieuw() } }; $('v3').onclick = () => { if (doel3 < .5) { klapDicht(); kijk(-.62, .3, 1); hernieuw() } }; $('pas').onclick = passen; $('pklap').onclick = () => { document.body.classList.toggle('dicht') };
+// uitklappers: één tegelijk
+const KLAP = [['menuk', 'menu'], ['bibk', 'biblade'], ['lichtk', 'lichtp']]; function klapDicht(b) { for (const [k, p] of KLAP) if (p != b) { $(p).hidden = true; $(k).setAttribute('aria-expanded', false) } } for (const [k, p] of KLAP) $(k).onclick = () => { klapDicht(p); $(p).hidden = !$(p).hidden; $(k).setAttribute('aria-expanded', !$(p).hidden) }; $('menu').addEventListener('click', () => klapDicht());
+$('undo').onclick = () => terug(undoS, redoS); $('redo').onclick = () => terug(redoS, undoS); $('nieuw').onclick = () => { if (doel3 > .5) kijk(0, 0, 0); doe(() => []); passen(); meld('Nieuw vel. Je vorige tekening haal je terug met de pijl naar links.') };
+$('deel').onclick = e => { const d = e.target.dataset.d, i = sel, p = parts[i]; if (!d || !p) return; const c = p.o.map((v, a) => (v + p.n[a] / 2) * K.cell), F = PLAT, I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const rot = a => [0, 1, 2].map(k => { const n = F.N, v = I[k], co = Math.cos(a), s = Math.sin(a), dt = n[k], cr = [n[1] * v[2] - n[2] * v[1], n[2] * v[0] - n[0] * v[2], n[0] * v[1] - n[1] * v[0]]; return v.map((q, j) => q * co + cr[j] * s + n[j] * dt * (1 - co)) });
+  doe(() => { if (d == 'weg') { sel = -1; return parts.filter(q => q != p) } if (d == 'voor' || d == 'achter') { const o = parts.filter(q => q != p && overlapXY(q, p)); if (!o.length) return null; const z = d == 'voor' ? Math.max(...o.map(q => q.geo.zb)) - p.geo.za - .02 : Math.min(...o.map(q => q.geo.za)) - p.geo.zb + .02; return parts.map(k => k == p ? { o: [p.o[0], p.o[1], p.o[2] + Math.round(z / K.cell)], n: p.n, f: p.f, c: p.c, c2: p.c2, cm: p.cm } : k) } if (d == 'kopie') { sel = parts.length; return [...parts, { o: p.o.map((v, a) => v + (a < 2 ? 14 : 4)), n: p.n, f: p.f, c: p.c, c2: p.c2, cm: p.cm }] } if (d == 'smelt') { const raak = parts.filter(q => q != p && touches(q, p)); if (!raak.length) return null; let A = p; for (const q of raak) A = merge(A, q, .05); const r = parts.filter(q => q != p && !raak.includes(q)); sel = r.length; return [...r, A] }
+    const q = xform(p, d == 'links' ? rot(.2618) : d == 'rechts' ? rot(-.2618) : I, d == 'groter' ? 1.2 : d == 'kleiner' ? 1 / 1.2 : 1, c); return parts.map(k => k == p ? q : k) }) };
+let spatie = false;
+addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.type != 'range' && e.target.type != 'checkbox') return; if ($('dlg').open) return; const k = e.key.toLowerCase(); if ((e.ctrlKey || e.metaKey) && k == 'z') { e.preventDefault(); e.shiftKey ? terug(redoS, undoS) : terug(undoS, redoS) } else if ((e.ctrlKey || e.metaKey) && k == 'y') { e.preventDefault(); terug(redoS, undoS) } else if (k == ' ' && e.target.tagName != 'BUTTON') { e.preventDefault(); spatie = true } else if (k == '[' || k == ']') { if (T.modus == 'boetseer') { $('sr').value = +$('sr').value + (k == '[' ? -3 : 3); $('sr').dispatchEvent(new Event('input')) } else { const s = T.set[T.pen]; s.size = Math.max(.03, Math.min(.5, s.size * (k == '[' ? .9 : 1.1))); schuiven() } } else if (k == 'escape') { if (stroke) { stroke = null; wisProef() } else { klapDicht(); if (sel >= 0) { sel = -1; hernieuw() } } } else if ((k == 'delete' || k == 'backspace') && T.modus == 'schik' && sel >= 0) $('deel').querySelector('[data-d=weg]').click() });
+addEventListener('keyup', e => { if (e.key == ' ') spatie = false });
+
+// ---------- plaatjes maken ----------
+function kiekje(w, h, { bg, delen, camera = cam, marge = .08, schaduw, ss = 4 } = {}) { // teken naar een canvas, passend om de tekening
+  const V_ = []; for (const p of delen || parts) { const g = p.geo; for (let i = 0, s = Math.max(3, 3 * Math.floor(g.nv / 1500)); i < g.V.length; i += s) V_.push([g.V[i], g.V[i + 1], g.V[i + 2]]) } const c = camera.clone(); c.aspect = w / h; c.clearViewOffset(); c.updateProjectionMatrix(); c.updateMatrixWorld();
+  let a = 9, b = 9, d = -9, e = -9; const v = new THREE.Vector3; for (const q of V_) { v.set(...q).project(c); a = Math.min(a, v.x); d = Math.max(d, v.x); b = Math.min(b, v.y); e = Math.max(e, v.y) } const k = Math.max((d - a) / 2, (e - b) / 2, .01) / (1 - marge), cx = (a + d) / 2, cy = (b + e) / 2; c.setViewOffset(w, h, w * (cx - k + 1) / 2, h * (1 - cy - k) / 2, w * k, h * k); c.updateProjectionMatrix();
+  const rt = rd.capabilities.isWebGL2 ? new THREE.WebGLMultisampleRenderTarget(w, h) : new THREE.WebGLRenderTarget(w, h); if (rt.samples) rt.samples = ss; rt.texture.encoding = THREE.sRGBEncoding;
+  const zv = vloer.visible, zr = raster3.visible, zg = gekozen?.visible, zs = schetsM?.visible, zw = wereld.visible; vloer.visible = !!schaduw; raster3.visible = false; if (gekozen) gekozen.visible = false; if (schetsM) schetsM.visible = false; let tmp; if (delen) { wereld.visible = false; tmp = new THREE.Group; delen.forEach(p => tmp.add(p.m)); scene.add(tmp) } proef.visible = false;
+  rd.setRenderTarget(rt); rd.clear(); rd.render(scene, c); const px = new Uint8Array(w * h * 4); rd.readRenderTargetPixels(rt, 0, 0, w, h, px); rd.setRenderTarget(null); rt.dispose(); vloer.visible = zv; raster3.visible = zr; if (gekozen) gekozen.visible = zg; if (schetsM) schetsM.visible = zs; wereld.visible = zw; proef.visible = true; if (tmp) scene.remove(tmp);
+  const im = new ImageData(w, h), D = im.data; for (let y = 0; y < h; y++) D.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); for (let i = 0; i < D.length; i += 4) { const q = D[i + 3]; if (q && q < 255) for (let j = 0; j < 3; j++) D[i + j] = Math.min(255, D[i + j] * 255 / q) }
+  const o = document.createElement('canvas'); o.width = w; o.height = h; const x = o.getContext('2d'); x.putImageData(im, 0, 0); if (bg) { x.globalCompositeOperation = 'destination-over'; vulDecor(x, 0, 0, w, h) } vuil = true; return o;
+}
+const voorCam = new THREE.PerspectiveCamera(3, 4 / 3, 1, 300); voorCam.position.set(0, 0, 100); voorCam.updateMatrixWorld();
+const schuinCam = new THREE.PerspectiveCamera(14, 4 / 3, 1, 60); schuinCam.position.set(-4, 5, 20); schuinCam.lookAt(0, 0, 0); schuinCam.updateMatrixWorld();
+
+// ---------- bibliotheek ----------
+const cirk = (x, y, r, n = 40, f = 1, a0 = 0) => Array.from({ length: n }, (_, i) => [x + Math.cos(a0 + i / n * 6.2832 * f) * r, y + Math.sin(a0 + i / n * 6.2832 * f) * r, 0, 1]), lijst = a => a.map(p => [p[0], p[1], p[2] || 0, p[3] ?? 1]), vorm = (n, r, x = 0, y = 0, a = 1.5708) => VORM[n](Math.cos(a) * r, Math.sin(a) * r).map(p => [p[0] + x, p[1] + y, 0, 1]);
+const S_ = (pen, vul, pts, x = {}) => { const { kleur, kleur2, stapel = 'samen', dicht = vul != 'lijn', vast = false, z = 0, ...set } = x; return { pen, vul, pts: z ? pts.map(p => [p[0], p[1], p[2] + z, p[3]]) : pts, stapel, dicht, vast, kleur: kleur || BR[pen].kleur, kleur2: kleur2 || BR[pen].kleur2 || '#ffffff', seed: 5, set: { ...BR[pen].set, begin: 'rond', einde: 'rond', bol: vul == 'kussen' ? .6 : 1, ...set } } };
+const spiraal = (x, y, r0, r1, dr, a0) => Array.from({ length: 70 }, (_, i) => { const t = i / 69, a = a0 + t * dr, r = r0 + (r1 - r0) * t; return [x + Math.cos(a) * r, y + Math.sin(a) * r, 0, 1] });
+const BIB = {
+  ster: ['Ster', 'sticker graffiti beitel', () => [S_('beitel', 'kussen', vorm('ster', .5), { vast: true, bol: .7, kleur: '#c9ced6', chaos: 0, rand: 0, deuk: 0 })]],
+  kruis: ['Kruisje', 'sticker graffiti', () => [S_('sticker', 'kussen', vorm('kruis', .42), { vast: true, kleur: '#ec3fc0', bol: .8 })]],
+  hart: ['Hart', 'chroom druppels klei', () => [S_('chroom', 'kussen', vorm('hart', .46), { vast: true, kleur: '#e2352b', bol: .75 })]],
+  bliksem: ['Bliksem', 'graffiti sticker', () => [S_('graffiti', 'kussen', lijst([[.12, .55], [-.3, -.02], [-.04, -.02], [-.16, -.55], [.32, .12], [.05, .12], [.3, .55]]), { vast: true, kleur: '#f2c230', kleur2: '#5a1d0c', bol: 1 })]],
+  slak: ['Slak', 'klei ribbel', () => [S_('klei', 'lijn', lijst([[-.62, -.36], [-.2, -.4], [.3, -.38], [.52, -.2], [.56, .06]]), { size: .13, begin: 'spits', kleur: '#f2c230', chaos: 0 }), S_('klei', 'lijn', lijst([[.54, .1], [.45, .32]]), { size: .035, kleur: '#f2c230', einde: 'bol' }), S_('klei', 'lijn', lijst([[.58, .1], [.7, .3]]), { size: .035, kleur: '#f2c230', einde: 'bol' }), S_('ribbel', 'lijn', spiraal(-.08, .02, .31, .04, 11, -1.7), { size: .1, kleur: '#e2352b', stapel: 'los', z: .04 })]],
+  bloem: ['Bloem', 'klei confetti chroom', () => [...[0, 1, 2, 3, 4].map(i => { const a = 1.5708 + i * 1.2566; return S_('klei', 'kussen', cirk(Math.cos(a) * .28, Math.sin(a) * .28, .2), { kleur: '#ec3fc0', bol: .6, k: .03 }) }), S_('confetti', 'kussen', cirk(0, 0, .16), { kleur: '#f2c230', stapel: 'los', z: .1, bol: .7 })]],
+  paddo: ['Paddenstoel', 'klei noppen steen', () => [S_('klei', 'lijn', lijst([[0, -.52], [.02, -.2], [0, .05]]), { size: .14, kleur: '#f3efe6', begin: 'bol' }), S_('klei', 'kussen', lijst([[-.5, .02], [-.42, .32], [-.18, .52], [.14, .53], [.42, .32], [.5, .02], [.2, -.05], [-.2, -.05]]), { kleur: '#e2352b', bol: .85, k: .03 }), S_('noppen', 'lijn', lijst([[-.26, .2, .22], [-.02, .36, .2]]), { size: .07, kleur: '#ffffff', stapel: 'los' }), S_('noppen', 'lijn', lijst([[.12, .14, .27], [.3, .24, .2]]), { size: .06, kleur: '#ffffff', stapel: 'los' })]],
+  ketting: ['Ketting', 'chroom druppels', () => [0, 1, 2].map(i => S_('chroom', 'lijn', cirk((i - 1) * .42, 0, .27, 40).map(p => [p[0], p[1] * .78, Math.sin((p[0] - (i - 1) * .42) * 5.8) * (p[1] > 0 ? .1 : -.1), 1]), { dicht: true, size: .065, stapel: 'los', chaos: 0 }))],
+  kristal: ['Brok', 'folie steen druppels', () => [S_('folie', 'kussen', lijst([[-.4, -.2], [-.25, .3], [.1, .44], [.42, .12], [.3, -.34], [-.1, -.42]]), { bol: .85, size: .3, kleur: '#2e9e58' })]],
+  kroon: ['Kroon', 'beitel noppen graffiti', () => [S_('beitel', 'blok', lijst([[-.5, -.3], [.5, -.3], [.6, .3], [.27, .02], [0, .42], [-.27, .02], [-.6, .3]]), { vast: true, size: .09, kleur: '#d7a52a', rand: 0, chaos: 0, deuk: 0 }), S_('noppen', 'lijn', lijst([[-.36, -.17], [.36, -.17]]), { size: .065, kleur: '#e2352b', stapel: 'los', z: .11 }), ...[[-.6, .33], [0, .46], [.6, .33]].map(p => S_('noppen', 'lijn', lijst([p]), { size: .075, kleur: '#f3efe6', stapel: 'los' }))]],
+  lach: ['Lachebek', 'klei chroom inkt', () => [S_('klei', 'kussen', cirk(0, 0, .46), { kleur: '#f2c230', bol: .55, deuk: .1 }), S_('klei', 'lijn', lijst([[-.24, -.08], [-.1, -.22], [.1, -.22], [.24, -.08]]), { stapel: 'druk', size: .055, z: .25, chaos: 0 }), S_('noppen', 'lijn', lijst([[-.15, .13, .22]]), { size: .06, kleur: '#16161a', stapel: 'los' }), S_('noppen', 'lijn', lijst([[.15, .13, .22]]), { size: .06, kleur: '#16161a', stapel: 'los' })]],
+  krul: ['Krullen', 'sticker chroom inkt', () => [S_('sticker', 'lijn', spiraal(-.3, .05, .05, .3, 7, 2).concat(lijst([[.02, -.25], [.4, -.2], [.62, .12]])), { size: .13, kleur: '#1fb3c4', chaos: 0 })]],
+};
+function bouw(ss, dx = 0, dy = 0) { let L = []; for (const s of ss) L = voegToe(L, { ...s, vorm: 'vrij' }, { ...PLAT, O: [dx, dy, 0] }, [[[1, 0, 0], [0, 1, 0], [0, 0, 1]]]); return L }
+function aanrader() { const r = Object.keys(BIB).sort((a, b) => BIB[b][1].includes(T.pen) - BIB[a][1].includes(T.pen)), n = r.filter(k => BIB[k][1].includes(T.pen)).length; $('bibtip').textContent = n ? 'Past goed bij ' + BR[T.pen].naam : 'Zet een vorm op je vel'; for (const k of r) { const b = $('b_' + k); if (b) $('bib').append(b) } }
+$('bib').innerHTML = Object.entries(BIB).map(([k, b]) => `<button id="b_${k}" data-b="${k}"><canvas width="96" height="72"></canvas>${b[0]}</button>`).join('');
+const midden = () => { const br = innerWidth > 760 ? 146 : 0, m = V.dist * 2 * Math.tan(16 * Math.PI / 180) / cv.clientHeight; return [V.t[0] + br * m, V.t[1] + (innerWidth > 760 ? 0 : cv.clientHeight * .2 * m)] };
+const bovenop = A => { let z = 0; for (const p of parts) overlapXY(A, p) && (z = Math.max(z, p.geo.zb)); return { ...A, o: [A.o[0], A.o[1], A.o[2] + Math.round(z / K.cell)], geo: null, m: null } }, overlapXY = (a, b) => [0, 1].every(i => a.o[i] < b.o[i] + b.n[i] && b.o[i] < a.o[i] + a.n[i]);
+const naarSchik = () => { if (!parts.length) return; T.modus = 'schik'; sel = parts.length - 1; klapDicht(); hernieuw() };
+$('bib').onclick = e => { const k = e.target.closest('button')?.dataset.b; if (!k) return; const plek = parts.length ? midden() : [0, 0]; doe(() => { let L = bouw(BIB[k][2](), ...plek); let A = L[0]; for (const q of L.slice(1)) A = merge(A, q, 0); return [...parts, bovenop(A)] }); naarSchik() };
+$('gok').insertAdjacentHTML('beforebegin', Object.entries(BR).map(([k, b]) => `<button data-p="${k}"><canvas width="96" height="72"></canvas>${b.naam}</button>`).join('')); $('pens').addEventListener('click', e => { const p = e.target.closest('button')?.dataset.p; if (!p) return; if (gekozenDeel()) herverf(p, huidig().kleur); else { T.pen = p; bewaarInst() } hernieuw() });
+async function plaatjes() { const wacht = () => new Promise(r => setTimeout(r)), c0 = .015; const zet = (el, L, c) => { L.forEach(p => { if (!p.geo) maakMesh(p) }); const im = kiekje(192, 144, { delen: L, camera: c, marge: .06 }), x = el.getContext('2d'); x.clearRect(0, 0, 96, 72); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, 96, 72); L.forEach(p => p.m.geometry.dispose()) };
+  const streep = Array.from({ length: 30 }, (_, i) => [-.42 + i / 29 * .84, .17 * Math.sin(i / 29 * 6.2832), 0, 1]);
+  for (const k in BR) { await wacht(); while (stroke || sculpt) await new Promise(r => setTimeout(r, 200)); K.cell = .011; try { zet($('pens').querySelector(`[data-p=${k}] canvas`), bouw([S_(k, 'lijn', streep, { size: k == 'noppen' ? .1 : .15 })]), voorCam) } catch (e) { console.error(e) } K.cell = c0 }
+  for (const k in BIB) { await wacht(); while (stroke || sculpt) await new Promise(r => setTimeout(r, 200)); try { zet($('b_' + k).querySelector('canvas'), bouw(BIB[k][2]()), voorCam) } catch (e) { console.error(e) } } vuil = true }
+
+// tekst: letters tekenen, omtrek volgen, en die omtrek het penseel geven
+function letters(woord, font) {
+  const H = 150, c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), i = font.indexOf(' '), f = `${font.slice(0, i)} ${H}px ${font.slice(i + 1)}`; x.font = f; const w = Math.ceil(x.measureText(woord).width) + 80, h = H * 2; c.width = w; c.height = h; x.font = f; x.textBaseline = 'middle'; x.filter = 'blur(1.2px)'; x.fillText(woord, 40, h / 2);
+  const D = x.getImageData(0, 0, w, h).data, a = (i, j) => i < 0 || j < 0 || i >= w || j >= h ? 0 : D[(j * w + i) * 4 + 3], nx = new Map(), T_ = 128, lo = [w, h], hi = [0, 0];
+  for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) { const A = a(i, j), B = a(i + 1, j), C = a(i + 1, j + 1), E = a(i, j + 1), m = (A > T_) | (B > T_) << 1 | (C > T_) << 2 | (E > T_) << 3; if (!m || m == 15) continue; const t = (p, q) => (T_ - p) / (q - p), P_ = { n: [i + t(A, B), j, 'h' + i + ',' + j], o: [i + 1, j + t(B, C), 'v' + (i + 1) + ',' + j], z: [i + t(E, C), j + 1, 'h' + i + ',' + (j + 1)], w: [i, j + t(A, E), 'v' + i + ',' + j] };
+    for (const s of { 1: ['wn'], 2: ['no'], 3: ['wo'], 4: ['oz'], 5: ['wn', 'oz'], 6: ['nz'], 7: ['wz'], 8: ['zw'], 9: ['zn'], 10: ['no', 'zw'], 11: ['zo'], 12: ['ow'], 13: ['on'], 14: ['nw'] }[m]) nx.set(P_[s[0]][2], [P_[s[0]], P_[s[1]]]) }
+  const L = []; while (nx.size) { const [k0] = nx.keys(); let k = k0; const l = []; while (nx.has(k)) { const [p, q] = nx.get(k); nx.delete(k); l.push([p[0], p[1]]); lo[0] = Math.min(lo[0], p[0]); lo[1] = Math.min(lo[1], p[1]); hi[0] = Math.max(hi[0], p[0]); hi[1] = Math.max(hi[1], p[1]); k = q[2] } if (l.length > 8) L.push(l) } if (!L.length) return null;
+  const s = Math.min(2.7 / (hi[0] - lo[0]), .75 / (hi[1] - lo[1])), cx = (lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2; return L.map(l => l.map(p => [(p[0] - cx) * s, (cy - p[1]) * s, 0, 1]));
+}
+$('tekst').onsubmit = e => { e.preventDefault(); const w = $('woord').value.trim(); if (!w) return $('woord').focus(); const L = letters(w, $('letter').value); if (!L) return; const vul = T.vul == 'lijn' ? 'kussen' : T.vul, b = T.pen, plek = parts.length ? midden() : [0, 0]; doe(() => { const P = plaatsen({ pen: b, vul, vorm: 'tekst', stapel: 'los', pts: L.flat(), loops: L, dicht: true, vast: true, set: { ...T.set[b], size: Math.min(T.set[b].size, .13), rand: T.set[b].rand * .4 }, plat: T.plat, kleur: T.kleur[b], kleur2: T.kleur2[b], seed: 4 }, { ...PLAT, O: [...plek, 0] }, [[[1, 0, 0], [0, 1, 0], [0, 0, 1]]]); return P && [...parts, bovenop(P)] }); naarSchik() };
+
+// eigen penselen
+let eigen = LS.get('eigen', []); const kies = p => { T.pen = p; bewaarInst(); hernieuw() };
+function toonEigen() { $('eigen').replaceChildren(...eigen.map((q, i) => { const b = document.createElement('button'); const k = document.createElement('i'); k.style.background = q.kleur; b.append(k, q.naam); b.title = 'Dubbelklik om te verwijderen'; b.onclick = () => { T.set[q.pen] = { ...q.set }; T.kleur[q.pen] = q.kleur; T.kleur2[q.pen] = q.kleur2; kies(q.pen) }; b.ondblclick = () => { eigen.splice(i, 1); LS.set('eigen', eigen); toonEigen() }; return b })) }
+$('penbewaar').onclick = () => { const b = T.pen, n = eigen.filter(q => q.pen == b).length + 1; eigen.push({ naam: BR[b].naam + ' ' + n, pen: b, set: { ...T.set[b] }, kleur: T.kleur[b], kleur2: T.kleur2[b] }); eigen = eigen.slice(-12); LS.set('eigen', eigen); toonEigen() };
+$('gok').onclick = () => { const ks = Object.keys(BR), b = ks[Math.random() * ks.length | 0], r = Math.random, s = T.set[b]; Object.assign(s, { size: .06 + r() * .2, bol: .5 + r() * .9, chaos: r() * .7, rand: r() < .5 ? 0 : r() * .5, deuk: r() * .6, k: r() * .1, begin: ['rond', 'spits', 'bol'][r() * 3 | 0], einde: ['rond', 'spits', 'bol'][r() * 3 | 0] }); T.kleur[b] = PAL[r() * PAL.length | 0]; T.kleur2[b] = PAL[r() * PAL.length | 0]; kies(b) };
+const bewaarInst = () => LS.set('inst', { set: T.set, kleur: T.kleur, kleur2: T.kleur2, pen: T.pen });
+
+// schets eronder
+let schetsM = null; $('schets').onclick = () => $('schetsf').click(); $('schetsf').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const u = URL.createObjectURL(f), im = new Image; im.onload = () => { URL.revokeObjectURL(u); wegSchets(); const t = new THREE.Texture(im); t.needsUpdate = true; t.encoding = THREE.sRGBEncoding; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; const a = im.width / im.height, h = Math.min(2.6, 3.4 / a); schetsM = new THREE.Mesh(new THREE.PlaneGeometry(h * a, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: .5, depthWrite: false })); scene.add(schetsM); $('schetsweg').hidden = false; vlakken() }; im.onerror = () => meld('Die afbeelding kan ik niet openen.'); im.src = u };
+function wegSchets() { if (schetsM) { scene.remove(schetsM); schetsM.material.map.dispose(); schetsM = null } $('schetsweg').hidden = true; vuil = true } $('schetsweg').onclick = wegSchets;
+
+// ---------- opslaan en exporteren ----------
+const inClaude = () => !!window.claude?.use; let dlp; const dl = () => dlp ??= inClaude() ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+async function geef(naam, data, type) {
+  const b = data instanceof Blob ? data : new Blob([data], { type: type || 'application/octet-stream' });
+  if (inClaude()) { const d = await dl(); if (!d) return meld('Downloaden kan hier niet. Open Kneed als bestand in je browser.'); try { await d.save({ filename: naam, data: b }); meld('Bewaard: ' + naam) } catch (e) { if (e.code != 'declined') meld(e.code == 'rejected_extension' ? 'Dit bestandstype mag hier niet. In de losse versie van Kneed wel.' : 'Bewaren lukte niet. Probeer het nog eens.') } return }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = naam; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2e4);
+}
+const bezig = async (b, fn) => { const t = b.textContent; b.disabled = true; b.textContent = 'Even geduld'; await new Promise(r => setTimeout(r, 30)); try { await fn() } catch (e) { console.error(e); meld('Dat lukte niet. Probeer een kleinere maat.') } b.textContent = t; b.disabled = false };
+$('bewaar').onclick = e => bezig(e.currentTarget, async () => { const b = await pack(parts, { decor: LS.get('decor') }); await geef(inClaude() ? 'kneed-tekening.zip' : 'tekening.kneed', inClaude() ? zip([['tekening.kneed', new Uint8Array(await b.arrayBuffer())]]) : b) });
+$('open').onclick = () => $('bestand').click(); $('bestand').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const k4 = new DataView(await f.slice(0, 30).arrayBuffer()), r = await unpack(k4.getUint16(0) == 0x504b ? f.slice(30 + k4.getUint16(26, true), 30 + k4.getUint16(26, true) + k4.getUint32(18, true)) : f); doe(() => r.parts); const d = r.extra?.decor; if (d) /^#[0-9a-f]{6}$/i.test(d.e) ? zetDecor(0, d.e) : zetDecor(d.k); passen() } catch { meld('Dit is geen tekening van Kneed.') } };
+$('uit').onclick = () => { const n = parts.reduce((a, p) => a + p.geo.nq, 0); $('telling').textContent = `Je tekening is al echt 3D: ${parts.length} ${parts.length == 1 ? 'deel' : 'delen'} en ${n.toLocaleString('nl-BE')} vierhoeken, met kleuren en materialen.`; const el = stukken(); $('printtip').textContent = el > 1 ? `Let op: je tekening bestaat uit ${el} stukken die elkaar niet raken. Die komen ook los uit de printer.` : 'Alles hangt aan elkaar, dus je print is één stuk.'; $('dlg').showModal(); kaart() }; const stukken = () => { const P = parts.slice(); let n = 0; while (P.length) { n++; const q = [P.pop()]; while (q.length) { const a = q.pop(); for (let i = P.length; i--;) if (touches(P[i], a)) q.push(...P.splice(i, 1)) } } return n };
+$('dicht').onclick = () => $('dlg').close();
+groep('tabs', 't', t => { $$('.blad').forEach(b => b.hidden = b.dataset.b != t); if (t == 'kaart') kaart() });
+$('xobj').onclick = e => bezig(e.currentTarget, () => { const o = toOBJ(parts.map(p => p.geo), 'kneed'); return geef('kneed-blender.zip', zip([['kneed.obj', o.obj], ['kneed.mtl', o.mtl]])) });
+$('xglb').onclick = e => bezig(e.currentTarget, () => { const g = toGLB(parts.map(p => p.geo)); return inClaude() ? geef('kneed-glb.zip', zip([['kneed.glb', g]])) : geef('kneed.glb', g) });
+$('xstl').onclick = e => bezig(e.currentTarget, async () => { const s = toSTL(parts.map(p => p.geo), +$('mm').value, $('lig').checked); await geef('kneed.stl', s.data); meld('Maat: ' + s.maat.map(v => Math.round(v)).join(' × ') + ' mm') });
+$('xpng').onclick = e => bezig(e.currentTarget, async () => { const g = G_, w = +$('px').value; let asp = 1; if (V.d3 < .5) asp = Math.max(.4, Math.min(2.5, (g.hi[1] - g.lo[1]) / (g.hi[0] - g.lo[0]))); const c = kiekje(w, Math.round(w * asp), { marge: .05, bg: $('trans').checked ? null : 1, schaduw: !$('trans').checked && $('schaduw').checked }); await geef('kneed.png', await new Promise(r => c.toBlob(r))) });
+let kaartEigen = null; $('kbg').addEventListener('input', e => { kaartEigen = e.target.value }); let kst = 'lig'; groep('kr', 'k', k => { kst = k; kaart() }); $$('#kbg,#krand,#kgr,#ktekst,#kachter,#kpapier').forEach(i => i.addEventListener('input', () => { clearTimeout(kaart.t); kaart.t = setTimeout(kaart, 120) }));
+function maakKaart(dpi) {
+  const [mw, mh] = kst == 'lig' ? [148, 105] : [105, 148], q = dpi / 25.4, w = Math.round(mw * q), h = Math.round(mh * q), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), r = $('krand').checked ? 5 * q : 0, t = $('ktekst').value.trim(); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); if (kaartEigen) { x.fillStyle = kaartEigen; x.fillRect(r, r, w - 2 * r, h - 2 * r) } else vulDecor(x, r, r, w - 2 * r, h - 2 * r);
+  const th = t ? 15 * q : 0, iw = Math.round(w - 2 * r), ih = Math.round(h - 2 * r - th); x.drawImage(kiekje(iw, ih, { marge: 1 - $('kgr').value / 100, schaduw: V.d3 < .5 && $('schaduw').checked }), r, r);
+  if (t) { let f = 8 * q; x.font = `700 ${f}px Tahoma,Verdana,sans-serif`; const mw_ = x.measureText(t).width; if (mw_ > iw * .92) f *= iw * .92 / mw_; x.font = `700 ${f}px Tahoma,Verdana,sans-serif`; const b = rgb(kaartEigen || decor.bg[decor.bg.length - 1][0]); x.fillStyle = b[0] * .3 + b[1] * .6 + b[2] * .1 > .5 ? '#111' : '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, w / 2, h - r - th * .55) } return { c, mw, mh };
+}
+function achterkant(w, h, mw, mh) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), q = w / mw; x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.strokeStyle = '#555'; x.lineWidth = .3 * q; x.beginPath(); if (mw > mh) { x.moveTo(w / 2, 10 * q); x.lineTo(w / 2, h - 10 * q) } else { x.moveTo(10 * q, h / 2); x.lineTo(w - 10 * q, h / 2) } const x0 = mw > mh ? w / 2 + 8 * q : 25 * q, y0 = mw > mh ? h * .5 : h * .68; for (let i = 0; i < 4; i++) { x.moveTo(x0, y0 + i * 10 * q); x.lineTo(w - 10 * q, y0 + i * 10 * q) } x.rect(w - 30 * q, mw > mh ? 10 * q : h / 2 + 5 * q, 20 * q, mw > mh ? 24 * q : 20 * q); x.stroke(); return c }
+function kaart() { if (!parts.length || $('dlg').querySelector('[data-b=kaart]').hidden) return; if (!kaartEigen) $('kbg').value = decor.bg[decor.bg.length - 1][0]; const { c } = maakKaart(110), v = $('kaartv'); v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0) }
+function bladen() { const { c, mw, mh } = maakKaart(300), z = [c]; if ($('kachter').checked) z.push(achterkant(c.width, c.height, mw, mh)); if ($('kpapier').value == 'a6') return z.map(k => ({ w: mw, h: mh, canvas: k })); const [W, H] = mw > mh ? [297, 210] : [210, 297], q = c.width / mw; return z.map(k => { const o = document.createElement('canvas'); o.width = Math.round(W * q); o.height = Math.round(H * q); const x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); for (let i = 0; i < 4; i++) x.drawImage(k, Math.round((i % 2) * mw * q), Math.round((i >> 1) * mh * q)); x.strokeStyle = '#bbb'; x.lineWidth = 1; x.beginPath(); x.moveTo(mw * q, 0); x.lineTo(mw * q, o.height); x.moveTo(0, mh * q); x.lineTo(o.width, mh * q); x.stroke(); return { w: W, h: H, canvas: o } }) }
+$('kpdf').onclick = e => bezig(e.currentTarget, async () => geef('kneed-postkaart.pdf', await toPDF(bladen()))); $('kpng').onclick = e => bezig(e.currentTarget, async () => geef('kneed-postkaart.png', await new Promise(r => maakKaart(300).c.toBlob(r))));
+$('kprint').onclick = e => bezig(e.currentTarget, async () => { const B = bladen(), d = $('druk'), u = B.map(b => b.canvas.toDataURL('image/jpeg', .93)); d.innerHTML = `<style>@page{size:${B[0].w}mm ${B[0].h}mm;margin:0}@media print{html,body{display:block!important;height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#druk){display:none!important}#druk{display:block!important}#druk img{display:block;width:${B[0].w}mm;height:${B[0].h - .2}mm;break-after:page}#druk img:last-child{break-after:auto}}</style>` + u.map(s => `<img alt="" src="${s}">`).join(''); await Promise.all($$('img', d).map(i => i.decode().catch(() => { }))); $('dlg').close(); print() });
+if (inClaude() || self != top) $('kprint').hidden = true;
+
+// ---------- vanzelf bewaren ----------
+const db = () => new Promise((r, x) => { const q = indexedDB.open('kneed', 1); q.onupgradeneeded = () => q.result.createObjectStore('t'); q.onsuccess = () => r(q.result); q.onerror = () => x(q.error) });
+const bak = async (m, v) => { const d = await db(); return new Promise((r, x) => { const q = m == 'w' ? d.transaction('t', 'readwrite').objectStore('t').put(v, 'laatst') : d.transaction('t').objectStore('t').get('laatst'); q.onsuccess = () => r(q.result); q.onerror = () => x(q.error) }) };
+let klaar = false; function bewaarStil() { if (!klaar) return; clearTimeout(bewaarStil.t); bewaarStil.t = setTimeout(async () => { try { await bak('w', await pack(parts, {})) } catch { } }, 1500) }
+
+// ---------- begin ----------
+function voorbeeld() { // een kleine tekening om mee te starten
+  const I = [[[1, 0, 0], [0, 1, 0], [0, 0, 1]]], sp = [...I, [[-1, 0, 0], [0, 1, 0], [0, 0, 1]]], z = (L, s, c = I) => voegToe(L, { ...s, vorm: 'vrij' }, PLAT, c); let L = [];
+  L = z(L, S_('doorn', 'lijn', lijst([[-1.35, -.55], [-.8, -.25], [-.2, -.2], [.5, .1], [1.05, .62]]), { size: .095, einde: 'spits', begin: 'spits', seed: 9 }));
+  L = z(L, S_('druip', 'lijn', lijst([[-1.28, .62], [-1, .78], [-.7, .66], [-.42, .8]]), { size: .1, stapel: 'los', z: .16, seed: 4 }));
+  L = z(L, S_('zand', 'lijn', lijst([[.55, -.95], [.95, -.55], [1.35, -.8], [1.2, -.2], [.75, .02], [1.1, .3], [1.5, .1]]), { size: .045, stapel: 'los', z: .2, chaos: .1 }));
+  const blob = []; for (let i = 0; i < 70; i++) { const a = i / 70 * 6.2832, r = .43 + .15 * Math.cos(5 * (a - 1.5708)); blob.push([Math.cos(a) * r + .05, Math.sin(a) * r + .1, 0, 1]) }
+  let k = z([], S_('parel', 'kussen', blob, { bol: .78, chaos: 0, z: .22 })); const op = (x, y, d = 0) => [x, y, (pick(k, [x, y, 6], [1e-9, 1e-9, -1])?.p[2] ?? .4) + d]; k = z(k, S_('klei', 'lijn', lijst([op(-.09, .05, .01), op(-.02, -.02, .01), op(.12, -.02, .01), op(.19, .05, .01)]), { stapel: 'druk', size: .04, chaos: 0 })); k = z(k, S_('noppen', 'lijn', lijst([op(-.06, .2)]), { size: .05, kleur: '#16161a', stapel: 'los' })); k = z(k, S_('noppen', 'lijn', lijst([op(.16, .2)]), { size: .05, kleur: '#16161a', stapel: 'los' })); L = [...L, ...k];
+  L = z(L, S_('ijzer', 'lijn', lijst([[-1.1, -1.02], [-.6, -.86], [-.1, -1.05], [.32, -.86]]), { size: .12, stapel: 'los', z: .1, seed: 3 }));
+  L = z(L, S_('lak', 'kussen', cirk(-.86, -.72, .13), { kleur: '#e2352b', bol: 1, stapel: 'los', z: .24, chaos: 0, deuk: 0 })); L = z(L, S_('sticker', 'kussen', vorm('kruis', .24, 1.25, .92, 1.2), { vast: true, kleur: '#ec3fc0', bol: .9, stapel: 'los', z: .1, size: .13 })); return L;
+}
+(async () => {
+  const i = LS.get('inst'); if (i) { for (const b in BR) { Object.assign(T.set[b], i.set?.[b]); if (/^#[0-9a-f]{6}$/i.test(i.kleur?.[b])) T.kleur[b] = i.kleur[b]; if (/^#[0-9a-f]{6}$/i.test(i.kleur2?.[b])) T.kleur2[b] = i.kleur2[b] } if (BR[i.pen]) T.pen = i.pen }
+  const dc = LS.get('decor'); if (dc && /^#[0-9a-f]{6}$/i.test(dc.e)) zetDecor(0, dc.e); else zetDecor(DECOR[dc?.k] ? dc.k : 'studio');
+  new ResizeObserver(maat).observe($('doek')); maat(); licht(); hernieuw(); toonEigen(); hint(); lus(); let oud = null; try { oud = await bak('r') } catch { }
+  try { parts = oud ? (await unpack(oud)).parts : voorbeeld() } catch (e) { console.error(e); parts = [] } if (!parts.length && !oud) parts = voorbeeld(); toon(); passen(); klaar = true; window.kneedKlaar = 1; await plaatjes(); window.kneedKlaar = 2;
+})();
+
+}
+</script>
+</body>
+</html>
