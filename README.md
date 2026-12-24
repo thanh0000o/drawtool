@@ -14,7 +14,7 @@
 
 <p>
 <a href="#english"><img alt="Read in English" src="https://img.shields.io/badge/Read_in_English-e2725b?style=for-the-badge"></a>
-<a href="#nederlands"><img alt="Lees in het Nederlands" src="https://img.shields.io/badge/Lees_in_het_Nederlands-111113?style=for-the-badge"></a>
+<a href="#nederlands"><img alt="Lees in het Nederlands" src="https://img.shields.io/badge/Lees_in_het_Nederlands-3a3cf0?style=for-the-badge"></a>
 </p>
 
 # Kneed
