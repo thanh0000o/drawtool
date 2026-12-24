@@ -5,7 +5,7 @@ const lijn = Array.from({ length: 41 }, (_, i) => [-.6 + 1.2 * i / 40, .2 * Math
 const STAND = {
   hoog: { ritme: 1, ritmel: .4, golf: 1, golfl: .4, punt: 3, tussen: .5, lang: 2.5, pschaal: .4, psterk: 1.6, pdraai: 1, begin: 'spits', einde: 'spits' },
   wijd: { ritme: .6, ritmel: 3, golf: .5, golfl: 3, punt: .2, tussen: 3, lang: .3, pschaal: 3, psterk: 1.6, pdraai: -1, begin: 'bol', einde: 'spits' },
-  vlak: { psterk: 0, begin: 'rond', einde: 'rond' },
+  vlak: { vol: 1, psterk: 0, begin: 'rond', einde: 'rond' },
 };
 let fout = 0, n = 0;
 Object.keys(BR).forEach((b, i) => { if (i % van != deel) return;
