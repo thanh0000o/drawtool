@@ -85,8 +85,8 @@ function doe(fn, extra, cell = K.cell, x) { // x = de nieuwe lijst met lagen, al
   rels = []; let n, oud = parts; const klaar = x => meldStand(typeof x == 'function' ? x() : x); for (;;) try { n = fn(); break } catch (e) { while (rels.length) geefTerug(); const groot = /groot|alloc|memory|length/i.test(e.message);
     if (groot && K.cell < .03) try { vergrof(Math.min(2.2, Math.max(1.2, (e.keer || 1) * 1.04))); continue } catch { } // te veel cellen: zet alles op een grover raster en probeer opnieuw
     parts = oud; K.cell = cell; hoogteWeg.clear(); stuur({ t: 'fout', groot, tekst: String(e.stack || e).slice(0, 500), nr: extra?.nr }); return } if (!n) { while (rels.length) geefTerug(); if (K.cell != cell) { parts = oud; K.cell = cell; hoogteWeg.clear() } return klaar(extra) }
-  const grof = oud.length && K.cell > cell * 1.01; if (!door_ || !undoL.length || undoL[undoL.length - 1].rel.length) undoL.push({ L: oud, rel: rels, cell, x: lagen_ }); door_ = false; rels = []; redoL = []; parts = n; if (x) { lagen_ = x; extra_ = { ...extra_, ...x } } let b = 0; const gezien = new Set(parts.map(p => p.f)); for (let i = undoL.length; i--;) { const e = undoL[i]; for (const r of e.rel) b += r.pa?.b || 0; for (const p of e.L) if (p.f && !gezien.has(p.f)) { gezien.add(p.f); b += p.f.byteLength * 1.75 } if (b > ruimte || undoL.length - i > 100) { undoL.splice(0, i); break } }
-  klaar(extra); bewaarStraks(); if (grof && !extra?.leeg && !extra?.geopend) stuur({ t: 'zeg', tekst: 'Je tekening is groot. Ik werk nu iets grover verder, zodat alles past. Met terug wordt ze weer fijn.' });
+  const grof = oud.length && K.cell > cell * 1.01; const vorig = undoL[undoL.length - 1]; if (extra?.beurt && vorig?.beurt == extra.beurt && vorig.cell == cell) vorig.rel.push(...rels); else if (!door_ || !vorig || vorig.rel.length) undoL.push({ L: oud, rel: rels, cell, x: lagen_, beurt: extra?.beurt }); door_ = false; rels = []; redoL = []; parts = n; if (x) { lagen_ = x; extra_ = { ...extra_, ...x } } let b = 0; const gezien = new Set(parts.map(p => p.f)); for (let i = undoL.length; i--;) { const e = undoL[i]; for (const r of e.rel) b += r.pa?.b || 0; for (const p of e.L) if (p.f && !gezien.has(p.f)) { gezien.add(p.f); b += p.f.byteLength * 1.75 } if (b > ruimte || undoL.length - i > 100) { undoL.splice(0, i); break } }
+  klaar(extra); bewaarStraks(); if (grof && !extra?.leeg && !extra?.geopend && !extra?.fijn) stuur({ t: 'zeg', tekst: 'Je tekening is groot. Ik werk nu iets grover verder, zodat alles past. Met terug wordt ze weer fijn.' });
 }
 function vergrof(k) { const naar = K.cell * k, N = parts.map(p => ({ ...grover(p, naar), id: p.id })); K.cell = naar; parts = N.map((p, i) => { const id = p.id, q = werkBij(p); q.id = id; q.bron = parts[i].bron; return q }); hoogteWeg.clear() }
 // ---------- stand van zaken naar het scherm ----------
@@ -99,12 +99,17 @@ function meldStand(extra = {}) {
 }
 // ---------- tekst: blijft aanpasbaar zolang je er niets aan vast smelt ----------
 const inkorten = (S, f) => f == 1 ? S : S.map(o => o.vul == 'lijn' ? { ...o, set: { ...o.set, lang: (o.set.lang ?? 1) * f } } : o);
+function zonderKruimels(p) { // een punt die dunner wordt dan een cel valt uiteen in losse stipjes: die haal ik weg
+  const [a, b, c] = p.n, sl = a * b, M = new Int32Array(sl), V = [0], Q = []; for (let i = 0; i < p.f.length; i++) if (p.f[i] < 0) M[i % sl] = -1;
+  for (let i = 0; i < sl; i++) if (M[i] == -1) { const n = V.length; let v = 0; Q.push(i); M[i] = n; while (Q.length) { const j = Q.pop(), x = j % a; v++; for (let dy = -a; dy <= a; dy += a) for (let dx = -1; dx <= 1; dx++) { const k = j + dy + dx; if (k >= 0 && k < sl && x + dx >= 0 && x + dx < a && M[k] == -1) { M[k] = n; Q.push(k) } } } V.push(v) }
+  const top = Math.min(.004 / K.cell ** 2, Math.max(...V) * .02), B = band(); if (V.slice(1).some(v => v < top)) for (let i = 0; i < sl; i++) if (M[i] && V[M[i]] < top) for (let j = i; j < p.f.length; j += sl) if (p.f[j] < 0) p.f[j] = Math.max(K.cell * .5, Math.min(B, -p.f[j])); return p;
+}
 function woordVorm(S, snel) { let A = null; for (const o of S) { const st = streekUit(o), P = raster(st, kaarten(st, snel)); if (P) A = A ? merge(A, P, o.set.k, o.set.size * .12, null, randVanSt(st), st.sw[0]) : P } return A }
 function meetWoord(S, loops) { // hoe goed lees je het woord in dit penseel, gemeten van voren
   const L = masker(loops, K.cell, 4), A = woordVorm(S, true), R = new Uint8Array(L.w * L.h); if (!A) return [0, 0, 0]; const [a, b, c] = A.n; for (let y = 0; y < b; y++) for (let x = 0; x < a; x++) { const X = x + A.o[0] - L.o[0], Y = y + A.o[1] - L.o[1]; if (X < 0 || Y < 0 || X >= L.w || Y >= L.h) continue; for (let z = 0, i = y * a + x; z < c; z++, i += a * b) if (A.f[i] < 0) { R[Y * L.w + X] = 1; break } } return leesScore(R, L.m, L.w, L.h);
 }
 let leesMaat = 1; // tijdens het slepen van een schuif geldt de laatste meting
-function leesbaar(S, loops) { // zoek de langste uitlopers waarbij je de letters nog leest. Meten gebeurt grof, dat is snel
+function leesbaar(S, loops) { S = S.filter(o => !o.bij); // zoek de langste uitlopers waarbij je de letters nog leest. Meten gebeurt grof, dat is snel
   if (!S.some(o => o.vul == 'lijn' && sier(BR[o.pen]))) return 1; const c0 = K.cell; K.cell = Math.max(c0, .012); let best = [.1, -9]; try { for (const f of [1, .75, .55, .4, .28, .18, .1]) { const s = meetWoord(inkorten(S, f), loops); if (leest(s)) return f; const w = Math.min(s[0], .8) - Math.max(0, s[1] - .3) + Math.min(s[2], .4); if (w > best[1]) best = [f, w] } } finally { K.cell = c0 } return best[0];
 }
 // ---------- bewaren in de browser ----------
@@ -123,14 +128,19 @@ let kies_ = 0; const metKies = () => ({ kies: kies_ });
 const BIJ = {
   async start({ cell, geheugen }) { K.cell = cell || K.cell; ruimte = geheugen || ruimte; K.max = ruimte > 4e8 ? 6e7 : 3e7; const c0 = K.cell; let oud = null; try { const b = await bak(); if (b) oud = await laad(b) } catch { } try { parts = oud ? oud.delen : [] } catch { parts = [] } if (!parts.length) K.cell = c0; meldStand({ begin: 1, eerste: !oud, extra: oud?.extra }) },
   extra({ extra }) { extra_ = extra; lagen_ = { lagen: extra.lagen, laag: extra.laag }; bewaarStraks() }, bewaarnu() { if (klok) bewaarNu() },
-  cel({ cell }) { if (!parts.length && !undoL.length && !redoL.length) { K.cell = cell; meldStand() } }, // fijnheid, enkel op een leeg vel
+  cel({ cell }) { // fijnheid: een leeg vel neemt ze meteen over, een tekening wordt omgerekend zover het geheugen reikt
+    if (!parts.length) { K.cell = cell; return meldStand() } doe(() => { const N = parts.reduce((s, p) => s + p.n[0] * p.n[1] * p.n[2], 0), naar = Math.max(cell, K.cell * Math.cbrt(N / (K.max * .8))); if (Math.abs(naar / K.cell - 1) < .02) return null; vergrof(naar / K.cell); return parts }, { fijn: 1 });
+  },
   kant({ kant }) { kant_ = kant; hoogteWeg.clear(); meldStand() },
   streek({ o, Ts, nr }) { doe(() => { const n = voegToe(parts, o, Ts); return n.length == parts.length && n.every((p, i) => p == parts[i]) ? null : n }, { nr }) },
   bouw({ stappen, x, y, laag, onder, kant = 'voor', diepte }) { doe(() => { const L = bouw(stappen, x, y); if (!L.length) return null; let A = L[0]; if (L.length > 1) { for (const q of L.slice(1)) A = merge(A, q, 0); A = werkBij({ ...A, off: null }) } if (kant != 'voor') A = werkBij({ ...naarWereld(A, kant), off: null }); let z = diepte; if (z == null) { z = 0; for (const p of parts) if ((!onder || onder.includes(p.laag)) && opElkaar(A, p, kant)) z = Math.max(z, grensK(p, kant).hi[2]) } A = schuif(A, inK(A, kant, z)); A.laag = laag || 1; kies_ = A.id; return [...parts, A] }, metKies) },
   tekst({ id, stappen, loops, bron, x, y, laag, onder, kant = 'voor', diepte, door }) { door_ = !!door && !!zoek(id); const t0 = performance.now(); let maat = 1; doe(() => { // zet het woord neer, of vervang het door de nieuwe versie
-    maat = door == 1 && zoek(id) ? leesMaat : leesMaat = leesbaar(stappen, loops); let A = woordVorm(inkorten(stappen, maat * (bron.v?.sier ?? 100) / 100)); if (!A) return null; A = werkBij(naarWereld(A, kant)); const p = zoek(id); let d;
+    maat = door == 1 && zoek(id) ? leesMaat : leesMaat = leesbaar(stappen, loops); let A = woordVorm(inkorten(stappen, maat * (bron.v?.sier ?? 100) / 100)); if (!A) return null; A = werkBij(naarWereld(zonderKruimels(A), kant)); const p = zoek(id); let d;
     if (p?.bron) d = p.bron.plek.map(v => Math.round(v / K.cell)); else { let z = diepte; A = schuif(A, vecK(kant, [Math.round(x / K.cell), Math.round(y / K.cell), 0])); d = vecK(kant, [Math.round(x / K.cell), Math.round(y / K.cell), 0]); if (z == null) { z = 0; for (const q of parts) if ((!onder || onder.includes(q.laag)) && opElkaar(A, q, kant)) z = Math.max(z, grensK(q, kant).hi[2]) } A = schuif(A, d.map(v => -v)); d = d.map((v, a) => v + inK(A, kant, z)[a]) }
     A.bron = { ...bron, kant, plek: [0, 0, 0] }; A = schuif(A, d); A.laag = p?.laag || laag || 1; kies_ = A.id; return p ? parts.map(k => k == p ? A : k) : [...parts, A] }, () => ({ kies: kies_, tekst: 1, sier: maat, ms: performance.now() - t0 })); door_ = false },
+  kneed({ S, m, Ts, laag, kneed, beurt }) { // één greep mag in stukjes komen: dezelfde beurt blijft één stap terug
+    doe(() => { let raak = false; const L = parts.map(p => { if (p.laag != laag) return p; const V = Ts.map(T => kneVak(p, S, m, T)).filter(Boolean); if (!V.length) return p; const mix = (k, f) => [0, 1, 2].map(a => f(...V.map(v => v[k][a]))), lo = mix('lo', Math.min), hi = mix('hi', Math.max), v = [lo[0], lo[1], hi[0], hi[1]], q = neemOver(p, lo, hi, v), U = Ts.map(T => vervorm(q, S, m, T)).filter(Boolean); if (!U.length) { geefTerug(); return p } raak = true; return werkBij(q, p, v) }).filter(p => p.nq); return raak ? L : null }, { kneed, beurt });
+  },
   schuif({ id, d, ook = [] }) { doe(() => { const p = zoek(id); if (!p) return null; const q = verplaats(p, d); kies_ = q.id; return parts.map(k => k == p ? q : ook.includes(k.id) ? verplaats(k, d) : k) }, metKies) },
   deel({ id, wat, pen, kleur, laag, onder, kant = 'voor', z }) { doe(() => { const p = zoek(id); if (!p) return null; let q; kies_ = id;
     if (wat == 'weg') { kies_ = 0; return parts.filter(k => k != p) }

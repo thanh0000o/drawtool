@@ -1,0 +1,617 @@
+// ---------- Engels: elke tekst op het scherm staat hier als Nederlands|Engels ----------
+// De rest van de code blijft Nederlands. Een waarnemer vertaalt wat er op het scherm verschijnt; wat iemand zelf typt blijft staan (translate="no").
+const EN = new Map(`Menu|Menu
+Wat wil je doen|What do you want to do
+Teken|Draw
+Kneden|Sculpt
+Tekst|Text
+Vormen|Shapes
+Schik|Arrange
+Licht en achtergrond|Light and background
+Alleen je tekening (Tab)|Only your drawing (Tab)
+Alleen je tekening|Only your drawing
+Exporteren|Export
+Nieuw vel|New sheet
+Tekening openen|Open drawing
+Tekening bewaren als bestand|Save drawing as a file
+Schets of foto eronder leggen|Put a sketch or photo underneath
+Schets weghalen|Remove sketch
+Sneltoetsen en gebaren|Shortcuts and gestures
+Taal|Language
+Gereedschap|Tool
+Tik een deel aan. Dan kun je het verplaatsen, draaien of een andere kleur geven.|Tap a part. Then you can move it, turn it or give it another color.
+Wat sleep je|What you drag
+Deel|Part
+Laag|Layer
+Groep|Group
+Gekozen deel|Selected part
+Kleiner|Smaller
+Groter|Bigger
+Draai links|Turn left
+Draai rechts|Turn right
+Spiegel|Mirror
+Kopie|Copy
+Naar voor|Forward
+Naar achter|Backward
+Platter|Flatter
+Dikker|Thicker
+Smelt vast|Melt together
+Verwijder|Delete
+Tekst aanpassen|Edit text
+Diepte|Depth
+Andersom|Reverse
+Woord|Word
+Typ een woord|Type a word
+Nieuw woord|New word
+Letters|Letters
+Stijl|Style
+Verras me|Surprise me
+Vervormen|Reshape
+Trek aan letters|Pull on letters
+Trekken wissen|Reset pulling
+Grootte van je greep|Size of your grip
+Lettertype|Font
+Voeg lettertype toe|Add a font
+Van deze computer|From this computer
+Zoek een lettertype|Search for a font
+Laagjes|Extras
+Bol|Round
+Blok|Block
+Penseel|Brush
+Omtrek|Outline
+Plaat erachter|Plate behind
+Kleur van de plaat|Plate color
+Erover|On top
+Kleur van wat erover loopt|Color of what runs over it
+Laat het anders lopen|Make it run differently
+Steentjes in de gaten|Gems in the holes
+Smelt of gom je aan je woord, dan wordt het een gewone vorm.|If you melt onto or erase your word, it becomes a normal shape.
+Een verrassing|A surprise
+Dobbel|Roll
+Kleur|Color
+Kleur van de rand|Edge color
+Streek|Stroke
+Voorbeeld van je penseel|Preview of your brush
+Ster|Star
+Fonkel|Sparkle
+Bloem|Flower
+Kruis|Cross
+Snelle maten|Quick sizes
+Fijn|Fine
+Dun|Thin
+Normaal|Normal
+Dik|Thick
+Heel dik|Very thick
+Begin|Start
+Einde|End
+Op elkaar tekenen|Drawing on top
+Smelt|Melt
+Erop|On top
+Groef|Groove
+Gat|Hole
+Creatief|Creative
+Varieer dit penseel|Vary this brush
+Oppervlak|Surface
+Vorm|Shape
+Lijn|Line
+Kussen|Pillow
+Ook aan de andere kant|On the other side too
+Hulplijnen tonen|Show guides
+Midden verzetten|Move the center
+Midden terug|Reset the center
+Op de tekening|On the drawing
+Vaste diepte|Fixed depth
+Fijnregelen|Fine-tune
+Rustige hand|Steady hand
+Platte rug, om te printen|Flat back, for printing
+Bewaar penseel|Save brush
+Zet terug|Reset
+Klare vormen|Ready shapes
+Look|Look
+Licht|Light
+Een HDRI is een foto rondom. Hij belicht je tekening en spiegelt in glans en metaal.|An HDRI is a photo all around. It lights your drawing and reflects in gloss and metal.
+Eigen HDRI openen|Open your own HDRI
+Draai het licht|Turn the light
+Hoogte van het licht|Height of the light
+Sterkte van het licht|Strength of the light
+Lampen en schaduw|Lamps and shadow
+Kleur van het randlicht|Rim light color
+Camera|Camera
+Scherptediepte en schittering zie je zodra je even niets beweegt.|You see depth of field and bloom as soon as you stop moving for a moment.
+Materiaal|Material
+Achtergrond|Background
+HDRI-foto|HDRI photo
+Eigen achtergrond|Your own background
+Onscherp|Blurry
+Schaduw op het blad|Shadow on the sheet
+Gloed rond je tekening|Glow around your drawing
+Kleur van de gloed|Glow color
+Sterkte van de gloed|Glow strength
+Vel|Sheet
+Formaat|Format
+Fijnheid|Detail
+Vlot|Fast
+Heel fijn|Very fine
+Ultra, voor je eindbeeld|Ultra, for your final image
+Tekenvlak|Drawing area
+Teken hier|Draw here
+Of begin van een woord of een voorbeeld.|Or start from a word or an example.
+Snelle knoppen|Quick buttons
+Terug (Ctrl+Z)|Undo (Ctrl+Z)
+Terug|Undo
+Opnieuw (Ctrl+Y)|Redo (Ctrl+Y)
+Opnieuw|Redo
+Gom: veeg weg wat fout is (E)|Eraser: wipe away mistakes (E)
+Gom|Eraser
+Dunner ([)|Thinner ([)
+Dunner|Thinner
+Dikker (])|Thicker (])
+Pipet: neem penseel en kleur over (I, of Alt en tikken)|Eyedropper: pick up brush and color (I, or Alt and tap)
+Pipet: neem penseel en kleur over|Eyedropper: pick up brush and color
+Spiegel aan of uit (S)|Mirror on or off (S)
+Spiegel aan of uit|Mirror on or off
+Vul je vorm (F)|Fill your shape (F)
+Vul je vorm|Fill your shape
+Vorige penselen|Previous brushes
+Alles weghalen. Met terug komt het weer.|Remove everything. Undo brings it back.
+Wis alles|Clear all
+Knoppen|Buttons
+Lagen|Layers
+Lagen, de bovenste ligt vooraan|Layers, the top one is in front
+Nieuwe laag boven deze|New layer above this one
+Nieuw|New
+Zet de gekozen lagen in een groep (Ctrl+G)|Put the selected layers in a group (Ctrl+G)
+Kopie van deze laag of groep|Copy of this layer or group
+Voeg samen met de laag eronder|Merge with the layer below
+Samen|Merge
+Verwijder deze laag of groep|Delete this layer or group
+Weg|Delete
+Kant|Side
+Voor|Front
+Achter|Back
+Rechts|Right
+Links|Left
+Boven|Top
+Onder|Bottom
+Lijn klaar|Finish line
+Uitzoomen|Zoom out
+Inzoomen|Zoom in
+Alles tonen|Show all
+Kneed is gemaakt voor computer en tablet. Open het daar, dan heb je plaats om te tekenen.|Kneed is made for computer and tablet. Open it there, so you have room to draw.
+Wat maak je ervan?|What will you make of it?
+Sluiten|Close
+Blender|Blender
+3D-print|3D print
+Afbeelding|Image
+Postkaart|Postcard
+Download voor Blender (OBJ)|Download for Blender (OBJ)
+GLB, één bestand|GLB, one file
+Verder werken in Blender|Continue in Blender
+Pak de zip uit. Kies in Blender|Unpack the zip. In Blender, choose
+. Laat het .mtl-bestand ernaast staan, daar zitten de kleuren in.|. Keep the .mtl file next to it, it holds the colors.
+Ga naar|Go to
+en probeer|and try
+en|and
+. Alles bestaat uit vierhoeken, dus dat werkt meteen.|. Everything is made of quads, so that works right away.
+Te veel punten? Zet er een|Too many points? Add a
+-modifier op, of kies| modifier, or choose
+in Sculpt Mode.|in Sculpt Mode.
+Kies bovenaan|At the top, choose
+om chroom en kleuren te zien.|to see chrome and colors.
+Zet een licht en een camera en druk op|Add a light and a camera and press
+voor je eerste render.|for your first render.
+Een STL-bestand voor je printprogramma, zoals Cura, PrusaSlicer of Bambu Studio.|An STL file for your print program, such as Cura, PrusaSlicer or Bambu Studio.
+Langste kant in millimeter|Longest side in millimeters
+Plat op de rug leggen|Lay flat on its back
+Download STL|Download STL
+Een PNG van wat je nu ziet, netjes bijgesneden.|A PNG of what you see now, neatly cropped.
+Precies mijn vel|Exactly my sheet
+Breedte in pixels|Width in pixels
+Doorzichtige achtergrond|Transparent background
+Download PNG|Download PNG
+Liggend|Landscape
+Staand|Portrait
+Witte rand|White border
+Grootte|Size
+Adreszijde erbij|Include address side
+Papier|Paper
+A6, één kaart|A6, one card
+A4, vier kaarten om uit te snijden|A4, four cards to cut out
+Afdrukken|Print
+Terug en opnieuw|Undo and redo
+Scrollen|Scroll
+In- en uitzoomen naar je muis|Zoom in and out at your mouse
+Spatie, of rechterknop|Space, or right button
+Ingedrukt slepen om te verschuiven|Hold and drag to pan
+Alt + scrollen, of [ en ]|Alt + scroll, or [ and ]
+Penseel dunner of dikker|Brush thinner or thicker
+Rechte lijn, per 45 graden|Straight line, in steps of 45 degrees
+Alleen je tekening, zonder knoppen|Only your drawing, without buttons
+1, 2, 3 en 4|1, 2, 3 and 4
+Voor, opzij, boven en 3D|Front, side, top and 3D
+Terug naar je vorige penseel|Back to your previous brush
+Gom aan of uit. De achterkant van een tekenpen gomt vanzelf.|Eraser on or off. The back of a stylus erases by itself.
+Shift of Ctrl bij het kneden|Shift or Ctrl while sculpting
+Gladstrijken, of het gereedschap andersom|Smooth, or reverse the tool
+I, of Alt en tikken|I, or Alt and tap
+Vul je vorm, of teken weer lijnen|Fill your shape, or go back to lines
+Dobbel een penseel|Roll a random brush
+Dubbel tikken op een laag|Double tap a layer
+Andere naam geven|Rename it
+Ctrl of Shift en tikken|Ctrl or Shift and tap
+Meer lagen kiezen|Select more layers
+Groep maken van die lagen|Group those layers
+Alt + pijl op een laag|Alt + arrow on a layer
+Laag omhoog of omlaag|Move layer up or down
+Twee vingers|Two fingers
+Zoomen en verschuiven|Zoom and pan
+Kort tikken met twee vingers|Quick tap with two fingers
+Pen|Pen
+Harder duwen is dikker. Zodra je met een pen tekent, doet je hand niets meer.|Press harder for thicker. Once you draw with a pen, your hand is ignored.
+Er ging iets mis bij het rekenen. Je tekening blijft staan.|Something went wrong while calculating. Your drawing is safe.
+Dit wordt te groot voor het geheugen. Teken wat kleiner of begin een nieuw vel.|This gets too big for the memory. Draw a bit smaller or start a new sheet.
+Dat lukte niet. Je tekening is niet veranderd.|That did not work. Your drawing has not changed.
+Belichting|Exposure
+Contrast|Contrast
+Kleurkracht|Saturation
+Koel of warm|Cool or warm
+Scherptediepte|Depth of field
+Schittering|Bloom
+Donkere randen|Vignette
+Randlicht|Rim light
+Invullicht|Fill light
+Zachte schaduw|Soft shadow
+Donkere hoekjes|Dark corners
+Weerschijn van je achtergrond|Background reflection
+Spiegeling|Reflection
+Glad of ruw|Smooth or rough
+Krasjes en vlekjes|Scratches and stains
+Natuurlijk|Natural
+Productfoto|Product photo
+Zacht|Soft
+Film|Film
+Flits|Flash
+Hard glanzend|Hard gloss
+Van dichtbij|Close-up
+Nacht|Night
+Wit|White
+Studio|Studio
+Avond|Evening
+Olijf|Olive
+Zoet|Sweet
+Fotostudio|Photo studio
+Loft|Loft
+Zon in de wei|Sunny meadow
+Ochtend|Morning
+Wolken|Clouds
+Maanlicht|Moonlight
+Nachtlucht|Night sky
+Eigen|Custom
+Deze HDRI kon niet openen.|This HDRI could not be opened.
+Studiolamp|Studio lamp
+Foto|Photo
+Uit|Off
+Links en rechts|Left and right
+Wat je links tekent, komt ook rechts.|What you draw on the left also appears on the right.
+Boven en onder|Top and bottom
+Wat je boven tekent, komt ook onder.|What you draw at the top also appears at the bottom.
+Vier kanten|Four sides
+Je streek komt in elk van de vier vakken.|Your stroke appears in all four areas.
+Rondom|Radial
+Je streek draait mee rond het midden.|Your stroke turns around the center.
+Herhaal|Repeat
+Je streek komt terug op vaste afstand, voor patronen.|Your stroke repeats at a fixed distance, for patterns.
+Vrij|Free
+Vierkant|Square
+Verhaal 9:16|Story 9:16
+Breed 16:9|Wide 16:9
+Daar ligt niets. Tik met de pipet op je tekening.|There is nothing there. Tap your drawing with the eyedropper.
+Er is nog niets om te gommen.|There is nothing to erase yet.
+Deze laag staat uit. Zet ze aan om erop te tekenen.|This layer is hidden. Show it to draw on it.
+Teken eerst iets op deze laag, dan kun je er iets uit halen.|Draw something on this layer first, then you can cut into it.
+Sleep naast je vorm om te draaien.|Drag next to your shape to rotate.
+Shift strijkt glad.|Shift smooths.
+Sleep om te draaien. Kies een kant om erop te tekenen.|Drag to rotate. Choose a side to draw on it.
+Tik op je blad waar het midden moet komen.|Tap your sheet where the center should be.
+Sleep de hele laag op haar plek.|Drag the whole layer into place.
+Sleep de hele groep op haar plek.|Drag the whole group into place.
+Sleep het deel op zijn plek.|Drag the part into place.
+Tik een deel aan.|Tap a part.
+Tik op je tekening om penseel en kleur over te nemen.|Tap your drawing to pick up brush and color.
+Kies een licht en een achtergrond. Sleep om te schuiven.|Choose a light and a background. Drag to pan.
+Sleep aan je letters. Zet Trekken uit om het woord te verplaatsen.|Drag your letters. Turn off pulling to move the word.
+Typ een woord en tik een stijl aan.|Type a word and tap a style.
+Tik een letter aan om alleen die te veranderen. Sleep om te verplaatsen.|Tap a letter to change only that one. Drag to move.
+Kies een vorm. Daarna sleep je ze op zijn plek.|Choose a shape. Then drag it into place.
+Tik voor elk punt. Tik nog eens op het laatste punt om te stoppen, of op het eerste om te sluiten.|Tap for each point. Tap the last point again to stop, or the first one to close.
+Tik om te beginnen.|Tap to start.
+Teken iets, of kies bovenaan Vormen.|Draw something, or choose Shapes at the top.
+Veeg over wat weg mag. Kies een penseel om weer te tekenen.|Wipe over what can go. Choose a brush to draw again.
+Teken een omtrek, die blaast op.|Draw an outline and it inflates.
+Teken een omtrek, die wordt een dik blok.|Draw an outline and it becomes a thick block.
+Raakt je streek iets, dan smelten ze aan elkaar.|If your stroke touches something, they melt together.
+Je streek komt er als los deel bovenop.|Your stroke lands on top as a separate part.
+Je streek laat een groef achter.|Your stroke leaves a groove.
+Je streek snijdt er helemaal doorheen.|Your stroke cuts all the way through.
+Sleep van het ene punt naar het andere.|Drag from one point to the other.
+Tik een rij punten. Het penseel verbindt ze.|Tap a row of points. The brush connects them.
+Sleep vanuit het midden.|Drag from the center.
+Dikte|Thickness
+Grootte van het patroon|Pattern size
+Bolling|Roundness
+Hoogste dikte|Maximum thickness
+Breedte van de rand|Edge width
+Rand errond|Border around
+Grillig|Irregular
+Ruwe rand|Rough edge
+Deuken|Dents
+Zachte overgang|Soft blend
+2D (links) of 3D (rechts)|2D (left) or 3D (right)
+Grootte van de gaten|Hole size
+Dikte van de rand|Edge thickness
+Patroon groter|Bigger pattern
+Dikte van de ribben|Rib thickness
+Minder of meer gaten|Fewer or more holes
+Patroon sterker|Stronger pattern
+Grootte van de kreukels|Crease size
+Grootte van de blokjes|Block size
+Patroon uitrekken|Stretch pattern
+Sterkte van de kreukels|Crease strength
+Patroon dieper|Deeper pattern
+Draaiing|Twist
+Stempel draaien|Rotate stamp
+Tussenruimte|Spacing
+Uitwaaieren|Spread
+Lengte van de uitlopers|Length of the offshoots
+Ritme (kralen)|Rhythm (beads)
+Afstand tussen kralen|Distance between beads
+Golven|Waves
+Geschulpte rand|Scalloped edge
+Lengte van een golf|Wave length
+Lengte van de punt|Tip length
+Mat|Matte
+Metaal|Metal
+Korrel|Grain
+Rond|Round
+Spits|Pointed
+Tweede kleur|Second color
+Vrije hand|Freehand
+Rechte lijn|Straight line
+Punten|Points
+Cirkel|Circle
+Rechthoek|Rectangle
+Andere kant|Other side
+beide kanten|both sides
+Aantal keer|How many times
+As draaien|Turn the axis
+Kolommen|Columns
+Rijen|Rows
+Afstand opzij|Distance sideways
+Afstand omhoog|Distance upwards
+Elk stuk ook spiegelen|Mirror each piece too
+Rijen verspringen|Stagger rows
+Tik op je blad|Tap your sheet
+Naam|Name
+Toon deze groep|Show this group
+Toon deze laag|Show this layer
+Verberg deze groep|Hide this group
+Verberg deze laag|Hide this layer
+Open de groep|Open the group
+Klap de groep dicht|Collapse the group
+Sleep om te verplaatsen|Drag to move
+Leeg|Empty
+Los|Ungroup
+Hef deze groep op|Ungroup these layers
+Je streek ligt overal even diep. 0 is het midden van je model.|Your stroke has the same depth everywhere. 0 is the middle of your model.
+Je streek ligt op wat er al is, ook als het bol staat.|Your stroke lies on what is already there, even if it is curved.
+Dit bestand lukt niet. Kies een HDRI van het type .hdr, twee keer zo breed als hoog.|This file does not work. Choose an .hdr HDRI that is twice as wide as it is high.
+Ik reken je tekening om.|Converting your drawing.
+Teken op deze kant|Draw on this side
+Alles is weg. Met de pijl naar links haal je het terug.|Everything is gone. The left arrow brings it back.
+Dubbelklik om te verwijderen|Double-click to delete
+Die afbeelding kan ik niet openen.|I cannot open that image.
+Downloaden kan hier niet. Open Kneed als bestand in je browser.|Downloading does not work here. Open Kneed as a file in your browser.
+Dit bestandstype mag hier niet. In de losse versie van Kneed wel.|This file type is not allowed here. It is in the standalone version of Kneed.
+Bewaren lukte niet. Probeer het nog eens.|Saving did not work. Please try again.
+Even geduld|One moment
+Dat lukte niet. Probeer een kleinere maat.|That did not work. Try a smaller size.
+Dit is geen tekening van Kneed.|This is not a Kneed drawing.
+Alles hangt aan elkaar, dus je print is één stuk.|Everything is connected, so your print is one piece.
+Je tekening is groot. Ik werk nu iets grover verder, zodat alles past. Met terug wordt ze weer fijn.|Your drawing is big. I now continue a bit coarser, so everything fits. Undo makes it fine again.
+Dit deel raakt niets anders op deze laag.|This part does not touch anything else on this layer.
+Geen|None
+Beton|Concrete
+Niets|Nothing
+Dunner of vetter|Thinner or bolder
+Oksels vullen|Fill the corners
+Zwier eronder|Swash underneath
+Vleugels|Wings
+Boog|Arc
+Schuin|Slant
+Ruimte tussen letters|Letter spacing
+Breedte|Width
+Versiering|Decoration
+Penseel en kleur gelden nu alleen voor deze letters.|Brush and color now only apply to these letters.
+Tik letters aan om alleen die te veranderen.|Tap letters to change only those.
+De letters worden een dik blok.|The letters become a thick block.
+De letters worden bol gevuld.|The letters are filled round.
+Je penseel schrijft de letters na.|Your brush writes the letters.
+Je penseel volgt alleen de omtrek.|Your brush only follows the outline.
+De uitlopers zijn korter gemaakt, zodat je het woord nog leest.|The offshoots are shorter, so the word stays readable.
+Grootte van die letters|Size of those letters
+Omhoog of omlaag|Up or down
+Draaien|Rotate
+Breedte van de plaat|Plate width
+Hoeveel erover|How much runs over
+Sleep aan een letter. Een kleine greep trekt een punt, een grote greep een buik.|Drag a letter. A small grip pulls a spike, a big grip pulls a belly.
+Zet dit aan en sleep aan je letters.|Turn this on and drag your letters.
+Dit lettertype werkt nu, maar ik kon het niet bewaren voor de volgende keer.|This font works now, but I could not save it for next time.
+Sleep een lettertype (ttf, otf, woff of woff2) in Kneed.|Drag a font (ttf, otf, woff or woff2) into Kneed.
+Ik mag de lettertypes van deze computer niet lezen. Voeg er een toe als bestand.|I am not allowed to read the fonts on this computer. Add one as a file.
+Trekken|Grab
+Pak een stuk vast en sleep het naar zijn plek.|Grab a piece and drag it into place.
+Haak|Hook
+Trek er een hoorn of tentakel uit, zo lang en krom als je sleept.|Pull out a horn or tentacle, as long and curved as you drag.
+Duwen|Push
+Veeg het opzij, zoals met je vinger door klei.|Smear it aside, like your finger through clay.
+Rekken|Stretch
+Maak een stuk langer in de richting waarin je sleept.|Make a piece longer in the direction you drag.
+Sleep naar links of rechts. Alles in de cirkel draait mee.|Drag left or right. Everything in the circle turns along.
+Knijpen|Pinch
+Trekt alles naar het midden van de cirkel. Goed voor scherpe randen.|Pulls everything to the middle of the circle. Good for sharp edges.
+Uitzetten|Expand
+Opblazen|Inflate
+Maakt dikker waar je overgaat. Blijf stil om te laten groeien.|Makes it thicker where you go over it. Hold still to let it grow.
+Slinken|Shrink
+Kerft een smalle lijn in de huid.|Carves a narrow line into the skin.
+Ribbel|Ridge
+Glad|Smooth
+Strijkt bobbels en scherpe randen zacht.|Softens bumps and sharp edges.
+Plat|Flatten
+Schaaft vlak wat uitsteekt, op de hoogte waar je begint.|Shaves off what sticks out, at the height where you start.
+Kracht|Strength
+Zachte rand|Soft edge
+Klei|Clay
+Chroom|Chrome
+Druppels|Drops
+Folie|Foil
+Beitel|Chisel
+Ribbels|Ridges
+Confetti|Confetti
+Steen|Stone
+Inkt|Ink
+Sticker|Sticker
+Graffiti|Graffiti
+Slagroom|Whipped cream
+Touw|Rope
+Schubben|Scales
+Snoep|Candy
+Blokjes|Pixels
+Stekels|Spikes
+Bubbels|Bubbles
+Lasnaad|Weld
+Ketting|Chain
+Olieverf|Oil paint
+Breisel|Knit
+Stempels|Stamps
+Lint|Ribbon
+Tentakel|Tentacle
+Koraal|Coral
+Lak|Lacquer
+Parel|Pearl
+Glas|Glass
+Gietijzer|Cast iron
+Alu|Aluminium
+Doorns|Thorns
+Druipers|Drips
+Airbrush|Airbrush
+Contour|Contour
+Camouflage|Camouflage
+Gloed|Glow
+Warmte|Heat
+Collage|Collage
+Schilfer|Flakes
+Pantser|Armor
+Marmer|Marble
+Zebra|Zebra
+Luipaard|Leopard
+Segment|Segment
+Wortel|Root
+Soldeer|Solder
+Kalligrafie|Calligraphy
+Aders|Veins
+Bot|Bone
+Tribal|Tribal
+Glitch|Glitch
+Omlijnd|Outlined
+Twijg|Twig
+Web|Web
+Stift|Marker
+Klauwen|Claws
+Flarden|Shreds
+Kabels|Cables
+Spetters|Splatter
+Ribben|Ribs
+Prikkeldraad|Barbed wire
+Vlammen|Flames
+Veer|Feather
+Schets|Sketch
+Roeststaal|Rusty steel
+Tin|Pewter
+Noppen|Studs
+Sigil|Sigil
+Sikkels|Sickles
+Naald|Needle
+Zwier|Flourish
+Nachtchroom|Night chrome
+Zilverdoorn|Silver thorn
+Wolkzilver|Cloud silver
+Bloedlak|Blood lacquer
+Inleg|Inlay
+Vlies|Membrane
+Juwelen|Jewels
+Ballon|Balloon
+Wildstyle|Wildstyle
+Glitterslijm|Glitter slime
+Spiegelstaal|Mirror steel
+Teer|Tar
+Teer op beton|Tar on concrete
+Gebeente|Bones
+Pezen|Sinews
+Neon|Neon
+Bliksem|Lightning
+Parelbol|Pearl beads
+Glans|Gloss
+2D|2D
+Logo|Logo
+Echt|Real
+Pop|Pop
+Kunst|Art
+Huid|Skin
+Wild|Wild
+Krul|Curl
+Hoek|Corner
+Rank|Vine
+Roset|Rosette
+Kruisje|Small cross
+Slak|Snail
+Paddenstoel|Mushroom
+Kroon|Crown
+Schedel|Skull
+Masker|Mask
+Nest|Nest
+Amulet|Amulet
+Druppelvorm|Drop shape
+Oog|Eye
+Sterrenkring|Circle of stars
+Lachebek|Smiley
+Hek|Gate
+Doorn|Thorn
+Klauw|Claw
+Zwaard|Sword
+Bubbel|Bubble
+Draad|Wire
+Gotisch|Gothic
+Sierlijk|Elegant
+Speels|Playful
+Boek|Book
+Strak|Clean
+Eigen kleur|Your own color`.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
+const EN_R = [ // teksten met een getal of naam erin
+  [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^Dikte (\d+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
+  [/^(\d+) keer$/, a => a + ' times'], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
+  [/^Ik teken (.+) voor je\.$/, a => 'Drawing it for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
+  [/^Het lettertype (.+) staat niet op dit toestel\. Pas je het woord aan, dan verandert de vorm\.$/, a => `The font ${a} is not on this device. If you edit the word, its shape changes.`], [/^Je tekening is al echt 3D: (.+) (?:deel|delen) en (.+) vierhoeken, met kleuren en materialen\.$/, (a, b) => `Your drawing is already real 3D: ${a} part${a == 1 ? '' : 's'} and ${b.replace(/\./g, ',')} quads, with colors and materials.`],
+  [/^Let op: je tekening bestaat uit (\d+) stukken die elkaar niet raken\. Die komen ook los uit de printer\.$/, a => `Note: your drawing has ${a} pieces that do not touch. They will come out of the printer separately.`], [/^Maat: (.+)$/, a => 'Size: ' + a.replace(/,/g, '.')],
+];
+function naarEN(s) { // geeft null als er geen vertaling is
+  const t = s.trim(); if (!/[a-z]{2}/i.test(t)) return s; const om = r => s.replace(t, () => r); if (EN.has(t)) return om(EN.get(t)); for (const [r, f] of EN_R) { const m = t.match(r); if (m) return om(f(...m.slice(1))) }
+  const G = t[0].toUpperCase() + t.slice(1); if (G != t && EN.has(G)) return om(EN.get(G).toLowerCase()); for (const [d, k] of [[/, /, ', '], [/(?<=[.?]) /, ' ']]) { const L = t.split(d); if (L.length > 1) { const V = L.map(naarEN); if (V.every(v => v != null) || V[0] != null && /, dikte \d/.test(t)) return om(V.map((v, i) => v ?? L[i]).join(k)) } } return null;
+}
+const mist = new Set, vert = new WeakMap; let taal = LS.get('taal', 0) || ((navigator.languages || []).some(l => /^nl|-(BE|NL)$/i.test(l)) ? 'nl' : 'en');
+const magNiet = n => (n.nodeType == 1 ? n : n.parentElement)?.closest('[translate=no],script,style');
+function vertaalEen(n, k, v, zet) { if (!v?.trim()) return; const o = vert.get(n) || {}, m = o[k]; if (taal == 'nl') { if (m && v == m[1]) zet(m[0]); return } if (m && v == m[1]) return; const e = naarEN(v); if (e == null) { mist.add(v.trim()); return } vert.set(n, { ...o, [k]: [v, e] }); if (e != v) zet(e) }
+function vertaal(n) { if (n.nodeType == 3) { if (!magNiet(n)) vertaalEen(n, 't', n.data, v => n.data = v); return } if (n.nodeType != 1 || magNiet(n)) return; for (const k of ['title', 'aria-label', 'placeholder']) if (n.hasAttribute(k)) vertaalEen(n, k, n.getAttribute(k), v => n.setAttribute(k, v)); for (const c of n.childNodes) vertaal(c) }
+function zetTaal(t) { taal = t; document.documentElement.lang = t; zet('taal', 't', t); vertaal(document.body) }
+new MutationObserver(L => { if (taal != 'nl') for (const m of L) if (m.type == 'childList') m.addedNodes.forEach(vertaal); else if (m.type == 'attributes') { if (!magNiet(m.target)) vertaalEen(m.target, m.attributeName, m.target.getAttribute(m.attributeName), v => m.target.setAttribute(m.attributeName, v)) } else vertaal(m.target) }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['title', 'aria-label', 'placeholder'] });
+groep('taal', 't', t => { LS.set('taal', t); zetTaal(t) }); zetTaal(taal);

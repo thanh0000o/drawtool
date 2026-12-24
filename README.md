@@ -1,35 +1,101 @@
-# Kneed (werktitel)
+<div align="center">
 
-Tekentool in de browser, voor computer en tablet. Je tekent plat, met penselen die eruitzien als chroom, klei, glas of folie. Elke streek is meteen echt volume. Je tekent verder op de zijkant, bovenkant of achterkant, en haalt het resultaat naar Blender, de 3D-printer of een postkaart.
+<p>
+<img src="docs/logo.png" width="220" alt="Kneed logo">
+</p>
 
-## Openen
+<p>
+<img alt="status: in development" src="https://img.shields.io/badge/status-in_development-e2725b?style=flat-square&labelColor=2b2b2b">
+<img alt="runs in: your browser" src="https://img.shields.io/badge/runs_in-your_browser-3a3cf0?style=flat-square&labelColor=2b2b2b">
+<img alt="install: nothing" src="https://img.shields.io/badge/install-nothing-3f9b6c?style=flat-square&labelColor=2b2b2b">
+<img alt="language: EN · NL" src="https://img.shields.io/badge/language-EN_·_NL-8a5cd1?style=flat-square&labelColor=2b2b2b">
+<img alt="export: OBJ · GLB · STL · PNG · PDF" src="https://img.shields.io/badge/export-OBJ_·_GLB_·_STL_·_PNG_·_PDF-555555?style=flat-square&labelColor=2b2b2b">
+</p>
 
-Dubbelklik op `dist/kneed.html`. Dat is één bestand dat zonder internet werkt. Je tekening wordt vanzelf bewaard in de browser.
+<p>
+<a href="#english"><img alt="Read in English" src="https://img.shields.io/badge/Read_in_English-e2725b?style=for-the-badge"></a>
+<a href="#nederlands"><img alt="Lees in het Nederlands" src="https://img.shields.io/badge/Lees_in_het_Nederlands-111113?style=for-the-badge"></a>
+</p>
 
-## Wat deze versie moet uitwijzen
+# Kneed
 
-1. Snappen mensen de tool zonder uitleg?
-2. Welke van de 73 penselen gebruiken ze echt?
-3. Tekenen ze ook op de andere kanten, of blijft het bij voorkant?
-4. Gaan ze daarna verder: naar Blender, de 3D-printer of een postkaart?
+**Draw flat, get real 3D. Every stroke has volume the moment you make it.**
 
-## Wat erin zit
+*Teken plat, krijg echt 3D. Elke streek heeft meteen volume.*
 
-- 73 penselen in acht groepen: Metaal, Glans, Zacht, 2D, Pop, Kunst, Huid en Wild. De 2D-penselen tekenen witte vlakken met een zwarte rand; een schuif maakt er echt 3D van
-- lijn, kussen of blok, met vrije hand, rechte lijn, punten of een vorm; een rand errond en een hoogste dikte
-- elk penseel afstelbaar: ritme, golven, patroon uitrekken en verdiepen, draaiing, tussenruimte, lengte van uitlopers en punten, plus mat, metaal en korrel; `Varieer` husselt ze
-- streken laten smelten, erop leggen, een groef of een gat laten maken
-- zes kanten om op te tekenen, plus een vrije 3D-weergave
-- diepte: op wat er al ligt, of op een vaste diepte
-- spiegelen: links en rechts, boven en onder, vier kanten, rondom (2 tot 32), herhalen als patroon, en aan de andere kant
-- lagen en groepen: tonen, verbergen, hernoemen, slepen, kopiëren, samenvoegen. Een laag hoger in de lijst ligt ook echt vooraan. Alles kan terug
-- snelbalk naast je tekening: terug, gom, dikte, smelt, erop, groef, gat, kleur, pipet, spiegel, vullen, vorige penselen en Wis alles
-- licht: een studiolamp, acht HDRI-foto's of je eigen .hdr-bestand. De achtergrond staat daar los van: een kleur, of de foto zelf
-- formaten zoals vierkant, 4:5, 9:16, postkaart en A4
-- vormen die bij je penseel passen, en woorden in 3D
-- export: OBJ met kleuren (alleen vierhoeken), GLB, STL in millimeter, PNG, postkaart als PDF of rechtstreeks afdrukken
+</div>
 
-## Hoe een streek ontstaat
+---
+
+<img src="docs/scherm.jpg" alt="Kneed: a word in night chrome, with the styles and sliders on the left">
+
+## English
+
+Kneed is a drawing tool for computer and tablet. You draw with brushes that look like chrome, clay, glass or bone. What you draw is a real 3D shape, so you can turn it, keep drawing on the sides, push and pull it like clay, and take it to Blender, a 3D printer or a postcard.
+
+### Open it
+
+1. Open [`dist/kneed.html`](dist/kneed.html) and click *Download raw file*.
+2. Double-click the file. It works without internet and saves your drawing in the browser by itself.
+
+### What you can do
+
+| | |
+|---|---|
+| **Draw** | 91 brushes in ten families. Strokes melt together, lie on top, carve a groove or cut a hole. Every brush has its own sliders. |
+| **Sculpt** | Ten tools: grab, hook, push, stretch, twist, pinch, inflate, groove, smooth and flatten. |
+| **Text** | Type a word, tap a style, done. Twelve styles, a built-in alphabet, and your own fonts. Pull on letters to make spikes and swashes. |
+| **Mirror** | Left and right, four sides, all around, or as a repeating pattern. Works for drawing and sculpting. |
+| **Light** | Studio lamps, eight HDRI photos or your own. The background is separate: any color, or the photo itself. |
+| **Layers** | Show, hide, group, merge and rename. Everything can be undone. |
+| **Export** | OBJ and GLB for Blender, STL for printing, PNG, and postcards as PDF. |
+
+<img src="docs/stijlen.webp" alt="The same word in nine text styles">
+
+*One word, nine of the twelve styles. All pictures on this page are made with Kneed.*
+
+### Good to know
+
+- Made for computer and tablet, not for phones.
+- A stroke cannot be redrawn afterwards, but you can sculpt it, move it, turn it and recolor it.
+- Very large drawings continue on a coarser grid, so they always fit in memory.
+- Not yet tested on a real iPad with Apple Pencil.
+
+## Nederlands
+
+Kneed is een tekentool voor computer en tablet. Je tekent met penselen die eruitzien als chroom, klei, glas of bot. Wat je tekent is een echte 3D-vorm. Je kunt ze draaien, op de zijkant verder tekenen, trekken en duwen zoals klei, en meenemen naar Blender, de 3D-printer of een postkaart.
+
+### Openen
+
+1. Open [`dist/kneed.html`](dist/kneed.html) en klik op *Download raw file*.
+2. Dubbelklik op het bestand. Het werkt zonder internet en bewaart je tekening vanzelf in de browser.
+
+### Wat je ermee kunt
+
+| | |
+|---|---|
+| **Teken** | 91 penselen in tien groepen. Streken smelten samen, liggen erop, maken een groef of snijden een gat. Elk penseel heeft eigen schuiven. |
+| **Kneden** | Tien gereedschappen: trekken, haak, duwen, rekken, draaien, knijpen, opblazen, groef, glad en plat. |
+| **Tekst** | Typ een woord, tik een stijl aan, klaar. Twaalf stijlen, een eigen alfabet en je eigen lettertypes. Trek aan letters voor punten en zwier. |
+| **Spiegel** | Links en rechts, vier kanten, rondom, of als patroon. Ook bij het kneden. |
+| **Licht** | Studiolampen, acht HDRI-foto's of je eigen. De achtergrond staat daar los van: een kleur, of de foto zelf. |
+| **Lagen** | Tonen, verbergen, groeperen, samenvoegen en hernoemen. Alles kan terug. |
+| **Export** | OBJ en GLB voor Blender, STL om te printen, PNG, en postkaarten als PDF. |
+
+### Goed om te weten
+
+- Gemaakt voor computer en tablet, niet voor gsm.
+- Een streek kun je achteraf niet hertekenen, wel kneden, verplaatsen, draaien en kleuren.
+- Heel grote tekeningen rekenen op een grover raster verder, zodat ze altijd passen.
+- Je eigen .hdr-bestand onthoudt Kneed niet na het herladen.
+- Nog niet getest op een echte iPad met Apple Pencil.
+
+---
+
+<details>
+<summary><b>For developers / Voor wie de code wil lezen</b></summary>
+
+### Hoe een streek ontstaat
 
 1. De lijn wordt gladgestreken (`Rustige hand`) en krijgt per punt een dikte, met pendruk als je een pen gebruikt.
 2. Van die lijn maakt de motor een afstandsveld: een fijn 3D-raster dat voor elk punt zegt hoe ver het oppervlak is. Penselen vervormen dat veld.
@@ -38,15 +104,7 @@ Dubbelklik op `dist/kneed.html`. Dat is één bestand dat zonder internet werkt.
 
 Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intussen een voorproefje. Zodra je stilzit, stapelt het tot 28 beelden met een licht verschoven lamp, voor zachte schaduwen en gladde randen.
 
-## Bekende grenzen
-
-- Een getekende streek kun je niet meer van vorm veranderen, wel het hele deel verplaatsen, draaien, schalen en kleuren.
-- Heel grote of heel dikke tekeningen rekenen op een grover raster verder, zodat ze altijd passen. Zo'n overgang duurt een paar seconden.
-- Groepen gaan één niveau diep: een groep in een groep kan niet.
-- Je eigen .hdr-bestand onthoudt Kneed niet na het herladen.
-- Nog niet getest op een echte iPad met Apple Pencil.
-
-## Code
+### Code
 
 | Bestand | Wat |
 |---|---|
@@ -54,6 +112,11 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `src/werker.js` | houdt de tekening bij op de achtergrond: tegels, lagen, terug en opnieuw, bewaren |
 | `src/letters.js` | van letters naar omtrek en hartlijn, en meten of je ze nog leest |
 | `src/app.js` | beeld, invoer, knoppen |
+| `src/tekst.js` | tabblad Tekst: woorden, stijlen, lettertypes |
+| `src/alfabet.js` | het eigen alfabet van Kneed |
+| `src/kneden.js` | tabblad Kneden: gereedschap en het directe voorproefje |
+| `src/vervorm.js` | het rekenwerk achter het kneden |
+| `src/engels.js` | elke tekst als Nederlands\|Engels, en de taalknop |
 | `src/voorbeelden.js` | klare vormen en de drie voorbeelden |
 | `src/index.html` | opmaak |
 | `src/hdri/` | de HDRI-foto's, omgezet naar kleine webp-bestanden |
@@ -68,7 +131,12 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `test/instellingen.js` | zet alle creatieve schuiven op uiterste standen en kijkt of het net gesloten blijft |
 | `test/werker.js` | tekent op alle kanten en kijkt of terug en opnieuw exact kloppen |
 | `test/lagen.js` | lagen en groepen: volgorde, samenvoegen, kopie, weg, terug |
+| `test/kneden.js` | elk kneedgereedschap: vorm klopt, net blijft gesloten, terug is exact |
+| `test/vol.js` | vult elk penseel een vorm echt op |
+| `test/taal.js` | heeft elke tekst een Engelse vertaling |
 | `test/groot.js` | heel dikke, grote streken worden nooit geweigerd |
 | `test/hdri.js` | leest een nagemaakte HDRI en weigert kapotte bestanden |
 
 Bouwen: `python3 build.py`. Testen: `node test/<naam>.js`. `net.js` en `instellingen.js` kun je in stukken tegelijk draaien: `node test/net.js 0 4` doet het eerste kwart. De HDRI-foto's komen van [Poly Haven](https://polyhaven.com) (CC0): studio_small_09, neon_photostudio, meadow_2, spruit_sunrise, venice_sunset, belfast_sunset_puresky, moonlit_golf en qwantani_moon_noon_puresky. Gebruikt [three.js](https://threejs.org) r128 (MIT, zie `vendor/`).
+
+</details>
