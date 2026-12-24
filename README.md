@@ -23,7 +23,7 @@ Dubbelklik op `dist/kneed.html`. Dat is één bestand dat zonder internet werkt.
 - diepte: op wat er al ligt, of op een vaste diepte
 - spiegelen: links en rechts, boven en onder, vier kanten, rondom (2 tot 32), herhalen als patroon, en aan de andere kant
 - lagen en groepen: tonen, verbergen, hernoemen, slepen, kopiëren, samenvoegen. Een laag hoger in de lijst ligt ook echt vooraan. Alles kan terug
-- snelbalk naast je tekening: terug, dikte, smelt, erop, groef, gat, kleur, pipet, spiegel, vullen, vorige penselen en Wis alles
+- snelbalk naast je tekening: terug, gom, dikte, smelt, erop, groef, gat, kleur, pipet, spiegel, vullen, vorige penselen en Wis alles
 - licht: een studiolamp, acht HDRI-foto's of je eigen .hdr-bestand. De achtergrond staat daar los van: een kleur, of de foto zelf
 - formaten zoals vierkant, 4:5, 9:16, postkaart en A4
 - vormen die bij je penseel passen, en woorden in 3D
@@ -52,6 +52,7 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 |---|---|
 | `src/engine.js` | van streek naar volume naar net, en alle exportformaten |
 | `src/werker.js` | houdt de tekening bij op de achtergrond: tegels, lagen, terug en opnieuw, bewaren |
+| `src/letters.js` | van letters naar omtrek en hartlijn, en meten of je ze nog leest |
 | `src/app.js` | beeld, invoer, knoppen |
 | `src/voorbeelden.js` | klare vormen en de drie voorbeelden |
 | `src/index.html` | opmaak |
@@ -60,6 +61,9 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `test/smelt.js` | kijkt bij elk penseel of streken echt één geheel worden, zonder streep of gat in de rand |
 | `test/plaatjes.js` | kijkt of elk penseel en elke vorm een eigen plaatje heeft |
 | `tools/plaatjes.py` | bakt de plaatjes van penselen en voorbeelden (vraagt Playwright en Pillow) |
+| `test/alles.sh` | draait alle testen tegelijk, in ongeveer een halve minuut |
+| `test/lezen.js` | meet of een woord leesbaar blijft in elk penseel |
+| `test/letters.js` | rekent de omtrek en hartlijn van letters na |
 | `test/net.js` | kijkt of elk penseel een gesloten net geeft |
 | `test/instellingen.js` | zet alle creatieve schuiven op uiterste standen en kijkt of het net gesloten blijft |
 | `test/werker.js` | tekent op alle kanten en kijkt of terug en opnieuw exact kloppen |

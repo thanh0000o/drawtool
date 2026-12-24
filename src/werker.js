@@ -4,7 +4,7 @@
 // Een deel bestaat uit tegels van TS bij TS cellen. Alleen tegels die een streek raakt worden opnieuw gemaakt.
 const TS = 48, stuur = (m, over) => zelf.postMessage(m, over || []); let kant_ = 'voor', parts = [], undoL = [], redoL = [], ids = 1, tids = 1, extra_ = {}, lagen_ = null; const verstuurd = new Set(), hoogteWeg = new Set();
 function werkBij(p, basis, vuil) { // geef deel p zijn tegels en hoogtekaart; vuil = [x0, y0, x1, y1] in rastercellen, of niets voor alles
-  const cell = K.cell; p.off = basis ? basis.off : p.off || [0, 0, 0]; p.laag ||= basis?.laag || 1; p.id = ids++; p.hk = null; const g = p.o.map((v, a) => v - p.off[a]), [nx, ny, nz] = p.n, sl = nx * ny; p.t = new Map(vuil ? basis.t : []); p.hm = new Float32Array(sl).fill(-1e9);
+  const cell = K.cell; p.bron = null; p.off = basis ? basis.off : p.off || [0, 0, 0]; p.laag ||= basis?.laag || 1; p.id = ids++; p.hk = null; const g = p.o.map((v, a) => v - p.off[a]), [nx, ny, nz] = p.n, sl = nx * ny; p.t = new Map(vuil ? basis.t : []); p.hm = new Float32Array(sl).fill(-1e9);
   if (vuil) { const dx = basis.o[0] - p.o[0], dy = basis.o[1] - p.o[1]; for (let y = 0; y < basis.n[1]; y++) p.hm.set(basis.hm.subarray(y * basis.n[0], (y + 1) * basis.n[0]), (y + dy) * nx + dx) }
   const v = vuil ? [Math.max(0, vuil[0] - 3 - p.o[0]), Math.max(0, vuil[1] - 3 - p.o[1]), Math.min(nx, vuil[2] + 4 - p.o[0]), Math.min(ny, vuil[3] + 4 - p.o[1])] : [0, 0, nx, ny], f = p.f;
   for (let y = v[1]; y < v[3]; y++) for (let x = v[0]; x < v[2]; x++) { let h = -1e9; for (let z = nz - 1, i = z * sl + y * nx + x; z >= 0; z--, i -= sl) if (f[i] < 0) { const a = f[i], b = z < nz - 1 ? f[i + sl] : 1; h = (p.o[2] + z + a / (a - b)) * cell; break } p.hm[y * nx + x] = h }
@@ -55,7 +55,7 @@ function randVan(o) { // een lijn langs de omtrek van een gevuld vlak
   const s = { ...o.set, size: Math.max(.02, o.rand), bol: 1, begin: 'rond', einde: 'rond' }; return streekUit({ ...o, vul: 'lijn', vorm: 'vrij', dicht: true, kleur: o.kleur2, set: s, rand: 0 });
 }
 const verplaats = (p, d) => { const q = schuif(p, d); rels.push({ a: p, b: q }); slaap(p); return q }, eigenKopie = p => { const q = { ...p }; for (const k of VEL) q[k] = p[k].slice(); return q };
-const schuif = (p, d) => ({ ...p, id: ids++, o: p.o.map((v, a) => v + d[a]), off: p.off.map((v, a) => v + d[a]), lo: p.lo.map((v, a) => v + d[a] * K.cell), hi: p.hi.map((v, a) => v + d[a] * K.cell), hm: d[2] ? p.hm.map(h => h + d[2] * K.cell) : p.hm, hk: null });
+const schuif = (p, d) => ({ ...p, id: ids++, o: p.o.map((v, a) => v + d[a]), off: p.off.map((v, a) => v + d[a]), bron: p.bron && { ...p.bron, plek: p.bron.plek.map((v, a) => v + d[a] * K.cell) }, lo: p.lo.map((v, a) => v + d[a] * K.cell), hi: p.hi.map((v, a) => v + d[a] * K.cell), hm: d[2] ? p.hm.map(h => h + d[2] * K.cell) : p.hm, hk: null });
 const grensK = (p, k) => { const a = naarK(k, p.lo), b = naarK(k, p.hi); return { lo: a.map((v, i) => Math.min(v, b[i])), hi: a.map((v, i) => Math.max(v, b[i])) } }, opElkaar = (p, q, k) => { const a = grensK(p, k), b = grensK(q, k); return [0, 1].every(i => a.lo[i] < b.hi[i] && b.lo[i] < a.hi[i]) }, inK = (p, k, z) => vecK(k, [0, 0, Math.round(z / K.cell)]);
 function spiegelT(sp) { // kopieën rond het midden: 'x', 'y', 'xy' of [aantal, ook spiegelen]
   const m = (a, b, c, d) => ({ a, b, c, d, x: 0, y: 0 }); if (sp == 'x') return [EEN, m(-1, 0, 0, 1)]; if (sp == 'y') return [EEN, m(1, 0, 0, -1)]; if (sp == 'xy') return [EEN, m(-1, 0, 0, 1), m(1, 0, 0, -1), m(-1, 0, 0, -1)]; if (!sp) return [EEN];
@@ -79,28 +79,39 @@ const slaap = p => { for (const k of VEL) p[k] = null };
 function terug_() { const e = undoL.pop(), c = K.cell; for (const r of [...e.rel].reverse()) { r.pb = r.pa && hap(r.b, r.vuil); wek(r.a, r.b, r.pa); slaap(r.b) } redoL.push({ L: parts, rel: e.rel, cell: c, x: lagen_ }); zetLagen(e.x); parts = e.L; K.cell = e.cell; if (c != K.cell) hoogteWeg.clear() }
 function opnieuw_() { const e = redoL.pop(), c = K.cell; for (const r of e.rel) { wek(r.b, r.a, r.pb); r.pb = null; slaap(r.a) } undoL.push({ L: parts, rel: e.rel, cell: c, x: lagen_ }); zetLagen(e.x); parts = e.L; K.cell = e.cell; if (c != K.cell) hoogteWeg.clear() }
 const zetLagen = x => { lagen_ = x; if (x) extra_ = { ...extra_, ...x } };
+let door_ = false; // true = hoort bij de vorige stap, zoals wanneer je een schuif van de tekst versleept
 let ruimte = 2.4e8; // hoeveel geheugen de geschiedenis mag gebruiken
 function doe(fn, extra, cell = K.cell, x) { // x = de nieuwe lijst met lagen, als die mee verandert
   rels = []; let n, oud = parts; const klaar = x => meldStand(typeof x == 'function' ? x() : x); for (;;) try { n = fn(); break } catch (e) { while (rels.length) geefTerug(); const groot = /groot|alloc|memory|length/i.test(e.message);
     if (groot && K.cell < .03) try { vergrof(Math.min(2.2, Math.max(1.2, (e.keer || 1) * 1.04))); continue } catch { } // te veel cellen: zet alles op een grover raster en probeer opnieuw
     parts = oud; K.cell = cell; hoogteWeg.clear(); stuur({ t: 'fout', groot, tekst: String(e.stack || e).slice(0, 500), nr: extra?.nr }); return } if (!n) { while (rels.length) geefTerug(); if (K.cell != cell) { parts = oud; K.cell = cell; hoogteWeg.clear() } return klaar(extra) }
-  const grof = oud.length && K.cell > cell * 1.01; undoL.push({ L: oud, rel: rels, cell, x: lagen_ }); rels = []; redoL = []; parts = n; if (x) { lagen_ = x; extra_ = { ...extra_, ...x } } let b = 0; const gezien = new Set(parts.map(p => p.f)); for (let i = undoL.length; i--;) { const e = undoL[i]; for (const r of e.rel) b += r.pa?.b || 0; for (const p of e.L) if (p.f && !gezien.has(p.f)) { gezien.add(p.f); b += p.f.byteLength * 1.75 } if (b > ruimte || undoL.length - i > 100) { undoL.splice(0, i); break } }
+  const grof = oud.length && K.cell > cell * 1.01; if (!door_ || !undoL.length || undoL[undoL.length - 1].rel.length) undoL.push({ L: oud, rel: rels, cell, x: lagen_ }); door_ = false; rels = []; redoL = []; parts = n; if (x) { lagen_ = x; extra_ = { ...extra_, ...x } } let b = 0; const gezien = new Set(parts.map(p => p.f)); for (let i = undoL.length; i--;) { const e = undoL[i]; for (const r of e.rel) b += r.pa?.b || 0; for (const p of e.L) if (p.f && !gezien.has(p.f)) { gezien.add(p.f); b += p.f.byteLength * 1.75 } if (b > ruimte || undoL.length - i > 100) { undoL.splice(0, i); break } }
   klaar(extra); bewaarStraks(); if (grof && !extra?.leeg && !extra?.geopend) stuur({ t: 'zeg', tekst: 'Je tekening is groot. Ik werk nu iets grover verder, zodat alles past. Met terug wordt ze weer fijn.' });
 }
-function vergrof(k) { const naar = K.cell * k, N = parts.map(p => ({ ...grover(p, naar), id: p.id })); K.cell = naar; parts = N.map(p => { const id = p.id, q = werkBij(p); q.id = id; return q }); hoogteWeg.clear() }
+function vergrof(k) { const naar = K.cell * k, N = parts.map(p => ({ ...grover(p, naar), id: p.id })); K.cell = naar; parts = N.map((p, i) => { const id = p.id, q = werkBij(p); q.id = id; q.bron = parts[i].bron; return q }); hoogteWeg.clear() }
 // ---------- stand van zaken naar het scherm ----------
 const BUF = ['P', 'N', 'C', 'M', 'k1', 'k2', 'm1', 'm2', 'sc', 'sf', 'I'], buffers = r => BUF.map(k => r[k]).filter(a => a.byteLength).map(a => a.buffer);
 function meldStand(extra = {}) {
   const nodig = new Set(), tel = L => { for (const p of L) for (const t of p.t.values()) nodig.add(t.id) }; tel(parts); undoL.forEach(e => tel(e.L)); redoL.forEach(e => tel(e.L)); const weg = []; for (const i of verstuurd) if (!nodig.has(i)) { weg.push(i); verstuurd.delete(i) }
   const nieuw = [], over = []; for (const p of parts) for (const t of p.t.values()) if (!verstuurd.has(t.id) && t.r) { verstuurd.add(t.id); nieuw.push({ id: t.id, lo: t.lo, hi: t.hi, r: t.r }); over.push(...buffers(t.r)); t.r = null }
-  stuur({ t: 'stand', kant: kant_, cell: K.cell, nieuw, weg, terug: undoL.length, opnieuw: redoL.length, delen: parts.map(p => ({ id: p.id, laag: p.laag, o: p.o, n: p.n, off: p.off, lo: p.lo, hi: p.hi, nq: p.nq, hm: hoogteWeg.has(p.id + kant_) ? null : kaartVan(p, kant_), t: [...p.t.values()].map(t => t.id), kop: { pen: K.sw[p.kop].br, kleur: K.sw[p.kop].hex } })), ...extra }, over);
+  stuur({ t: 'stand', kant: kant_, cell: K.cell, nieuw, weg, terug: undoL.length, opnieuw: redoL.length, delen: parts.map(p => ({ id: p.id, laag: p.laag, o: p.o, n: p.n, off: p.off, lo: p.lo, hi: p.hi, nq: p.nq, hm: hoogteWeg.has(p.id + kant_) ? null : kaartVan(p, kant_), t: [...p.t.values()].map(t => t.id), kop: { pen: K.sw[p.kop].br, kleur: K.sw[p.kop].hex }, bron: p.bron })), ...extra }, over);
   hoogteWeg.clear(); for (const p of parts) hoogteWeg.add(p.id + kant_);
+}
+// ---------- tekst: blijft aanpasbaar zolang je er niets aan vast smelt ----------
+const inkorten = (S, f) => f == 1 ? S : S.map(o => o.vul == 'lijn' ? { ...o, set: { ...o.set, lang: (o.set.lang ?? 1) * f } } : o);
+function woordVorm(S, snel) { let A = null; for (const o of S) { const st = streekUit(o), P = raster(st, kaarten(st, snel)); if (P) A = A ? merge(A, P, o.set.k, o.set.size * .12, null, randVanSt(st), st.sw[0]) : P } return A }
+function meetWoord(S, loops) { // hoe goed lees je het woord in dit penseel, gemeten van voren
+  const L = masker(loops, K.cell, 4), A = woordVorm(S, true), R = new Uint8Array(L.w * L.h); if (!A) return [0, 0, 0]; const [a, b, c] = A.n; for (let y = 0; y < b; y++) for (let x = 0; x < a; x++) { const X = x + A.o[0] - L.o[0], Y = y + A.o[1] - L.o[1]; if (X < 0 || Y < 0 || X >= L.w || Y >= L.h) continue; for (let z = 0, i = y * a + x; z < c; z++, i += a * b) if (A.f[i] < 0) { R[Y * L.w + X] = 1; break } } return leesScore(R, L.m, L.w, L.h);
+}
+let leesMaat = 1; // tijdens het slepen van een schuif geldt de laatste meting
+function leesbaar(S, loops) { // zoek de langste uitlopers waarbij je de letters nog leest. Meten gebeurt grof, dat is snel
+  if (!S.some(o => o.vul == 'lijn' && sier(BR[o.pen]))) return 1; const c0 = K.cell; K.cell = Math.max(c0, .012); let best = [.1, -9]; try { for (const f of [1, .75, .55, .4, .28, .18, .1]) { const s = meetWoord(inkorten(S, f), loops); if (leest(s)) return f; const w = Math.min(s[0], .8) - Math.max(0, s[1] - .3) + Math.min(s[2], .4); if (w > best[1]) best = [f, w] } } finally { K.cell = c0 } return best[0];
 }
 // ---------- bewaren in de browser ----------
 const db = () => new Promise((r, x) => { const q = indexedDB.open('kneed', 2); q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains('t')) q.result.createObjectStore('t') }; q.onsuccess = () => r(q.result); q.onerror = () => x(q.error); q.onblocked = () => x() });
 const bak = async v => { const d = await db(); try { return await new Promise((r, x) => { const q = v ? d.transaction('t', 'readwrite').objectStore('t').put(v, 'laatst3') : d.transaction('t').objectStore('t').get('laatst3'); q.onsuccess = () => r(q.result); q.onerror = () => x(q.error) }) } finally { d.close() } };
 let klok = 0; const bewaarNu = async () => { clearTimeout(klok); klok = 0; try { await bak(await pack(parts, extra_)) } catch { } }, bewaarStraks = () => { clearTimeout(klok); klok = setTimeout(bewaarNu, 3000) };
-async function laad(blob) { const r = await unpack(blob); return { extra: r.extra, delen: r.parts.map(p => werkBij(p)).filter(p => p.nq) } }
+async function laad(blob) { const r = await unpack(blob); return { extra: r.extra, delen: r.parts.map(p => { const b = p.bron, q = werkBij(p); q.bron = Array.isArray(b?.plek) ? b : null; return q }).filter(p => p.nq) } }
 const zoek = id => parts.find(p => p.id == id), zicht = weg => parts.filter(p => !weg?.includes(p.laag));
 function bedekt(A, B, kant) { // hoeveel steekt A boven B uit op de plekken waar ze elkaar overlappen
   const a = topVan(A, kant), b = topVan(B, kant); let d = -1e9; for (const p of B) { const H = kaartVan(p, kant); for (let j = 0; j < H.n[1]; j += 2) for (let i = 0; i < H.n[0]; i += 2) if (H.h[j * H.n[0] + i] > -1e8) { const x = (H.o[0] + i) * K.cell, y = (H.o[1] + j) * K.cell, h = a(x, y); if (h > -1e8) d = Math.max(d, h - b(x, y)) } } return d;
@@ -116,6 +127,10 @@ const BIJ = {
   kant({ kant }) { kant_ = kant; hoogteWeg.clear(); meldStand() },
   streek({ o, Ts, nr }) { doe(() => { const n = voegToe(parts, o, Ts); return n.length == parts.length && n.every((p, i) => p == parts[i]) ? null : n }, { nr }) },
   bouw({ stappen, x, y, laag, onder, kant = 'voor', diepte }) { doe(() => { const L = bouw(stappen, x, y); if (!L.length) return null; let A = L[0]; if (L.length > 1) { for (const q of L.slice(1)) A = merge(A, q, 0); A = werkBij({ ...A, off: null }) } if (kant != 'voor') A = werkBij({ ...naarWereld(A, kant), off: null }); let z = diepte; if (z == null) { z = 0; for (const p of parts) if ((!onder || onder.includes(p.laag)) && opElkaar(A, p, kant)) z = Math.max(z, grensK(p, kant).hi[2]) } A = schuif(A, inK(A, kant, z)); A.laag = laag || 1; kies_ = A.id; return [...parts, A] }, metKies) },
+  tekst({ id, stappen, loops, bron, x, y, laag, onder, kant = 'voor', diepte, door }) { door_ = !!door && !!zoek(id); const t0 = performance.now(); let maat = 1; doe(() => { // zet het woord neer, of vervang het door de nieuwe versie
+    maat = door == 1 && zoek(id) ? leesMaat : leesMaat = leesbaar(stappen, loops); let A = woordVorm(inkorten(stappen, maat * (bron.v?.sier ?? 100) / 100)); if (!A) return null; A = werkBij(naarWereld(A, kant)); const p = zoek(id); let d;
+    if (p?.bron) d = p.bron.plek.map(v => Math.round(v / K.cell)); else { let z = diepte; A = schuif(A, vecK(kant, [Math.round(x / K.cell), Math.round(y / K.cell), 0])); d = vecK(kant, [Math.round(x / K.cell), Math.round(y / K.cell), 0]); if (z == null) { z = 0; for (const q of parts) if ((!onder || onder.includes(q.laag)) && opElkaar(A, q, kant)) z = Math.max(z, grensK(q, kant).hi[2]) } A = schuif(A, d.map(v => -v)); d = d.map((v, a) => v + inK(A, kant, z)[a]) }
+    A.bron = { ...bron, kant, plek: [0, 0, 0] }; A = schuif(A, d); A.laag = p?.laag || laag || 1; kies_ = A.id; return p ? parts.map(k => k == p ? A : k) : [...parts, A] }, () => ({ kies: kies_, tekst: 1, sier: maat, ms: performance.now() - t0 })); door_ = false },
   schuif({ id, d, ook = [] }) { doe(() => { const p = zoek(id); if (!p) return null; const q = verplaats(p, d); kies_ = q.id; return parts.map(k => k == p ? q : ook.includes(k.id) ? verplaats(k, d) : k) }, metKies) },
   deel({ id, wat, pen, kleur, laag, onder, kant = 'voor', z }) { doe(() => { const p = zoek(id); if (!p) return null; let q; kies_ = id;
     if (wat == 'weg') { kies_ = 0; return parts.filter(k => k != p) }
