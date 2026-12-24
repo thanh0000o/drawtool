@@ -9,13 +9,13 @@ Dubbelklik op `dist/kneed.html`. Dat is één bestand dat zonder internet werkt.
 ## Wat deze versie moet uitwijzen
 
 1. Snappen mensen de tool zonder uitleg?
-2. Welke van de 69 penselen gebruiken ze echt?
+2. Welke van de 73 penselen gebruiken ze echt?
 3. Tekenen ze ook op de andere kanten, of blijft het bij voorkant?
 4. Gaan ze daarna verder: naar Blender, de 3D-printer of een postkaart?
 
 ## Wat erin zit
 
-- 69 penselen in acht groepen: Metaal, Glans, Zacht, 2D, Pop, Kunst, Huid en Wild. De 2D-penselen tekenen witte vlakken met een zwarte rand; een schuif maakt er echt 3D van
+- 73 penselen in acht groepen: Metaal, Glans, Zacht, 2D, Pop, Kunst, Huid en Wild. De 2D-penselen tekenen witte vlakken met een zwarte rand; een schuif maakt er echt 3D van
 - lijn, kussen of blok, met vrije hand, rechte lijn, punten of een vorm; een rand errond en een hoogste dikte
 - elk penseel afstelbaar: ritme, golven, patroon uitrekken en verdiepen, draaiing, tussenruimte, lengte van uitlopers en punten, plus mat, metaal en korrel; `Varieer` husselt ze
 - streken laten smelten, erop leggen, een groef of een gat laten maken
@@ -57,6 +57,8 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `src/index.html` | opmaak |
 | `src/hdri/` | de HDRI-foto's, omgezet naar kleine webp-bestanden |
 | `build.py` | maakt `dist/kneed.html` (alles in één) en `dist/web.html` (three.js via cdnjs) |
+| `test/smelt.js` | kijkt bij elk penseel of streken echt één geheel worden, zonder streep of gat in de rand |
+| `test/plaatjes.js` | kijkt of elk penseel en elke vorm een eigen plaatje heeft |
 | `tools/plaatjes.py` | bakt de plaatjes van penselen en voorbeelden (vraagt Playwright en Pillow) |
 | `test/net.js` | kijkt of elk penseel een gesloten net geeft |
 | `test/instellingen.js` | zet alle creatieve schuiven op uiterste standen en kijkt of het net gesloten blijft |

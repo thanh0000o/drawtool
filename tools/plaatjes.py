@@ -15,5 +15,6 @@ async def main():
         for i in range(m):
             u=await pg.evaluate('i=>kneed.plaatje(X[i],792,792)',i); im=Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGBA').resize((264,264),Image.LANCZOS); rij.paste(im,(i*264,0))
         rij.save(r/'src/voorbeelden.webp',quality=86,method=6); rij.save('/tmp/rij.png')
+        (r/'src/penselen.json').write_text(await pg.evaluate('JSON.stringify(kneed.namen())'),encoding='utf-8')
         vel.save(r/'src/penselen.webp',quality=86,method=6); vel.save('/tmp/vel.png'); print(n,(r/'src/penselen.webp').stat().st_size); await b.close()
 asyncio.run(main())
