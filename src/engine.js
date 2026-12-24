@@ -2,6 +2,7 @@
 // Alle delen liggen op hetzelfde wereldraster (cel = K.cell), zodat ze altijd samen kunnen smelten.
 const K = { cell: .015, mats: [], sw: [], matKey: {}, swKey: {} };
 const BIG = 1e3;
+function hyp(a, b, c = 0) { return Math.sqrt(a * a + b * b + c * c) } // Math.hypot is in browsers tot tien keer trager
 let LAY = 0, LAY2 = 0, LM = BIG; // kleurlaag, de laag die het dichtst volgt, en hoe ver de grens ertussen ligt
 
 // ---------- ruis ----------
@@ -63,12 +64,12 @@ function swatch(hex, br, plat) {
   if (K.swKey[key] == null) { if (K.sw.length > 250) return 0; K.swKey[key] = K.sw.push({ hex, br, m, chips: !!(BR[br].chips && !plat), plat: !!plat }) - 1 }
   return K.swKey[key];
 }
-function matId(hex, m) { const key = hex + m.join('_'); if (K.matKey[key] == null) K.matKey[key] = K.mats.push({ hex, metal: m[0], rough: m[1], stijl: m[3], lin: rgb(hex).map(lin) }) - 1; return K.matKey[key] }
+function matId(hex, m) { const key = hex + m.join('_'); if (K.matKey[key] == null) K.matKey[key] = K.mats.push({ hex, m, metal: m[0], rough: m[1], stijl: m[3], lin: rgb(hex).map(lin) }) - 1; return K.matKey[key] }
 
 // ---------- paden ----------
 function resample(P, step, closed) {
   const Q = closed ? [...P, P[0]] : P; if (Q.length < 2) return P.slice();
-  let L = 0; const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], (a[2] - b[2]) * .5);
+  let L = 0; const d = (a, b) => hyp(a[0] - b[0], a[1] - b[1], (a[2] - b[2]) * .5);
   for (let i = 1; i < Q.length; i++) L += d(Q[i - 1], Q[i]);
   const n = Math.max(1, Math.min(900, Math.round(L / step))), s = L / n, out = [Q[0].slice()]; let acc = 0, next = s;
   for (let i = 1; i < Q.length; i++) { const l = d(Q[i - 1], Q[i]); while (l > 0 && acc + l >= next - 1e-9 && out.length <= n) { const t = (next - acc) / l; out.push(Q[i - 1].map((v, k) => v + (Q[i][k] - v) * t)); next += s } acc += l }
@@ -88,11 +89,11 @@ const STEMPEL = {
   kruis: [[.32, .95], [-.32, .95], [-.32, .32], [-.95, .32], [-.95, -.32], [-.32, -.32], [-.32, -.95], [.32, -.95], [.32, -.32], [.95, -.32], [.95, .32], [.32, .32]],
 };
 function buildMaps(st, cell, quick) {
-  const s = st.set, b = BR[st.brush], line = st.fill == 'lijn', M = (quick ? 6 : 13) * cell; let P = st.pts;
+  const s = st.set, b = BR[st.brush], line = st.fill == 'lijn', M = (quick ? 5 : Math.max(7, Math.min(14, st.set.k / cell + 2))) * cell; let P = st.pts;
   if (P.length == 1) P = line ? [P[0], P[0].map((v, i) => i ? v : v + 1e-4)] : P;
   const step = line ? Math.max(cell * 1.3, s.size * .2) : Math.max(cell * 2, .03);
   P = st.vast ? resample(P, line ? step : cell * 3, st.closed) : smooth(resample(smooth(P, 2), step, !line || st.closed), line ? 3 : 2, !line || st.closed);
-  let len = 0; const S = P.map((p, i) => i ? len += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), sz = s.size, sd = st.seed || 1;
+  let len = 0; const S = P.map((p, i) => i ? len += hyp(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), sz = s.size, sd = st.seed || 1;
   const T = Math.min(len * .45, sz * 7), lintH = [];
   let Rr = P.map((p, i) => {
     let r = sz * (p[3] ?? 1), a = S[i] / sz; r *= 1 + s.chaos * .75 * n3(a * .55, sd, 7) + s.chaos * .3 * n3(a * 1.6, sd, 3);
@@ -105,7 +106,7 @@ function buildMaps(st, cell, quick) {
   const LP = st.loops && !line ? st.loops.map(l => resample(l, cell * 2, true)) : [P]; if (st.loops && !line) P = LP.flat();
   const binnen = (x, y) => { let wn = 0; for (const L of LP) for (let q = 0, p = L.length - 1; q < L.length; p = q++) { const A = L[p], B = L[q], c = (B[0] - A[0]) * (y - A[1]) - (B[1] - A[1]) * (x - A[0]); if (A[1] <= y) { if (B[1] > y && c > 0) wn++ } else if (B[1] <= y && c < 0) wn-- } return wn != 0 };
   let segs = null, circ = false, h_ = 0; const rnd = () => h3(h_++, sd, 77), op = t => { const x = Math.max(0, Math.min(P.length - 1.0001, t * (P.length - 1))), j = x | 0, f = x - j; return [P[j].map((v, k) => v + ((P[j + 1] || P[j])[k] - v) * f), Rr[j]] };
-  if ((b.stempel || b.ketting) && !line) { const o = Math.max(len, 1e-6); P = [...P, P[0]]; Rr = [...Rr, Rr[0]]; len = o + Math.hypot(P[P.length - 1][0] - P[P.length - 2][0], P[P.length - 1][1] - P[P.length - 2][1]) }
+  if ((b.stempel || b.ketting) && !line) { const o = Math.max(len, 1e-6); P = [...P, P[0]]; Rr = [...Rr, Rr[0]]; len = o + hyp(P[P.length - 1][0] - P[P.length - 2][0], P[P.length - 1][1] - P[P.length - 2][1]) }
   if (b.stempel || b.ketting) { segs = []; circ = true; const dicht = st.closed || !line, stap = sz * (b.stempel ? 2.05 : 1.62), n = Math.max(dicht ? 3 : 1, Math.round(len / stap));
     for (let i = 0; i <= n && !(dicht && i == n); i++) { const t = i / n, [p, r] = op(t), [q] = op(Math.min(1, t + .4 / n)), [o] = op(Math.max(0, t - .4 / n)), a = Math.atan2(q[1] - o[1], q[0] - o[0]), c = Math.cos(a), s = Math.sin(a), pt = (x, y, z) => [p[0] + (x * c - y * s) * r, p[1] + (x * s + y * c) * r, p[2] + (z || 0) * r];
       if (b.stempel) segs.push({ poly: STEMPEL[st.stempel || 'ster'].map(v => pt(v[0], v[1])), z: p[2] });
@@ -117,7 +118,7 @@ function buildMaps(st, cell, quick) {
     else { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]) } const g = sz * (b.noppen ? 2.3 : .62); let j = 0; for (let y = y0; y <= y1 && segs.length < 3000; y += g * .87, j++) for (let x = x0 + (j & 1) * g / 2; x <= x1; x += g) { const u = x + (b.noppen ? 0 : (rnd() - .5) * g), v = y + (b.noppen ? 0 : (rnd() - .5) * g); if (binnen(u, v)) bal(u, v, P[0][2] + (b.noppen ? 0 : (rnd() - .3) * sz * .5), b.noppen ? sz : (.22 + .5 * rnd() ** 1.6) * sz, j) } if (!segs.length) bal((x0 + x1) / 2, (y0 + y1) / 2, P[0][2], sz, 0) }
   } else if (line) { segs = []; const n = st.closed ? P.length : P.length - 1, m = b.stekel ? .5 : 1; for (let q = 0; q < n; q++) { const k = (q + 1) % P.length; segs.push([P[q], P[k], Rr[q] * m, Rr[k] * m, b.pat == 'lint' ? lintH[q] : S[q], b.pat == 'lint' ? lintH[k] : k ? S[k] : len + 1e-3]) } }
   if (b.koraal) { segs ??= []; const tak = (x, y, z, a, r, d) => { const L = r * (2.6 + 2.2 * rnd()), X = x + Math.cos(a) * L, Y = y + Math.sin(a) * L; if (segs.length > 900) return; segs.push([[x, y, z], [X, Y, z], r, r * .8, 0, 0]); if (d) for (const k of [-1, 1]) if (rnd() < .82) tak(X, Y, z, a + k * (.35 + .5 * rnd()), r * .78, d - 1); else 0; else segs.push([[X, Y, z], [X, Y, z], r * 1.15, r * 1.15, 0, 0]) }; const n = Math.min(60, Math.max(1, Math.round(len / (sz * 2.1)))); for (let i = 0; i <= n; i++) { const t = (i + .2 + .5 * rnd()) / (n + 1), [p, r] = op(t), [q] = op(Math.min(1, t + .02)), a = Math.atan2(q[1] - p[1], q[0] - p[0]), k = line ? (i & 1 ? 1 : -1) : binnen(p[0] - Math.sin(a) * cell * 3, p[1] + Math.cos(a) * cell * 3) ? -1 : 1; tak(p[0], p[1], p[2], a + k * (1 + .5 * rnd()), r * .55, 2) } }
-  if (b.stekel) { segs ??= []; const n = Math.min(400, Math.max(2, Math.round(len / (sz * .42)))); for (let i = 0; i <= n; i++) { const t = i / n, [p, r] = op(t), [q] = op(Math.min(1, t + .5 / n)), [o] = op(Math.max(0, t - .5 / n)); let dx = q[0] - o[0], dy = q[1] - o[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; const kant = line ? (i & 1 ? 1 : -1) : 0; for (const k of kant ? [kant] : [1, -1]) { const L = r * (1.15 + .7 * rnd()), h = (rnd() - .35) * .9, nx = -dy * k + dx * h, ny = dx * k + dy * h; if (!kant && binnen(p[0] + nx * cell * 3, p[1] + ny * cell * 3)) continue; segs.push([p, [p[0] + nx * L, p[1] + ny * L, p[2]], r * .38, cell * 1.1, 0, 0]) } } }
+  if (b.stekel) { segs ??= []; const n = Math.min(400, Math.max(2, Math.round(len / (sz * .42)))); for (let i = 0; i <= n; i++) { const t = i / n, [p, r] = op(t), [q] = op(Math.min(1, t + .5 / n)), [o] = op(Math.max(0, t - .5 / n)); let dx = q[0] - o[0], dy = q[1] - o[1]; const l = hyp(dx, dy) || 1; dx /= l; dy /= l; const kant = line ? (i & 1 ? 1 : -1) : 0; for (const k of kant ? [kant] : [1, -1]) { const L = r * (1.15 + .7 * rnd()), h = (rnd() - .35) * .9, nx = -dy * k + dx * h, ny = dx * k + dy * h; if (!kant && binnen(p[0] + nx * cell * 3, p[1] + ny * cell * 3)) continue; segs.push([p, [p[0] + nx * L, p[1] + ny * L, p[2]], r * .38, cell * 1.1, 0, 0]) } } }
   let takken = null; if (b.web) { // zijtakken die met een vlies aan de streek vastgroeien
     takken = []; const n = Math.min(70, Math.max(1, Math.round(len / (sz * (b.web == 'doorn' ? 3 : 1.5))))), buig = (p, a, da, L, f) => { const k = 9, T = []; let [x, y] = p, o = [x, y, p[2]], r0 = f(0); for (let j = 1; j <= k; j++) { a += da / k; x += Math.cos(a) * L / k; y += Math.sin(a) * L / k; const q = [x, y, p[2]], r1 = f(j / k); T.push([o, q, r0, r1, 0, 0]); o = q; r0 = r1 } takken.push(T); return [x, y, a] };
     for (let i = 0; i <= n; i++) { const t = Math.min(1, (i + .5 * rnd()) / n), [p, r] = op(t), [q] = op(Math.min(1, t + .02)), [o] = op(Math.max(0, t - .02)), a = Math.atan2(q[1] - o[1], q[0] - o[0]);
@@ -138,7 +139,7 @@ function buildMaps(st, cell, quick) {
     const x0 = Math.max(0, ((Math.min(A[0], B[0]) - m - u0) / cell) | 0), x1 = Math.min(w - 1, Math.ceil((Math.max(A[0], B[0]) + m - u0) / cell)), y0 = Math.max(0, ((Math.min(A[1], B[1]) - m - v0) / cell) | 0), y1 = Math.min(h - 1, Math.ceil((Math.max(A[1], B[1]) + m - v0) / cell));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const px = u0 + x * cell - A[0], py = v0 + y * cell - A[1]; let t = (px * dx + py * dy) / l2; const t0 = t; t = t < 0 ? 0 : t > 1 ? 1 : t;
-      const r = ra + (rb - ra) * t, D = r - Math.hypot(px - dx * t, py - dy * t), i = y * w + x; if (D > E[i]) { E[i] = D; if (line || circ) { R[i] = r; Z[i] = A[2] + (B[2] - A[2]) * t } if (pat) { W[i] = b.pat == 'lint' ? sa + (sb - sa) * t : sa + (sb - sa) * t + (sa == 0 && t0 < 0 || sb >= len - 1e-3 && t0 > 1 ? (t0 - t) * l1 : 0); L[i] = (dx * py - dy * px) / l1 / r } }
+      const r = ra + (rb - ra) * t, D = r - hyp(px - dx * t, py - dy * t), i = y * w + x; if (D > E[i]) { E[i] = D; if (line || circ) { R[i] = r; Z[i] = A[2] + (B[2] - A[2]) * t } if (pat) { W[i] = b.pat == 'lint' ? sa + (sb - sa) * t : sa + (sb - sa) * t + (sa == 0 && t0 < 0 || sb >= len - 1e-3 && t0 > 1 ? (t0 - t) * l1 : 0); L[i] = (dx * py - dy * px) / l1 / r } }
     } } };
   if (!line && !circ) {
     let n = P.length, za = 0; for (const p of P) za += p[2] / n; Z.fill(za); z0 = z1 = za;
@@ -151,7 +152,7 @@ function buildMaps(st, cell, quick) {
   if (takken) { // zacht maximum van de doorsneden, zo ontstaan vliezen in de oksels
     U = new Float32Array(N); const q2 = i => { const e = E[i], r = R[i]; return e < -BIG / 2 ? -BIG : r * r - (r - e) ** 2 }, k2 = sz * sz * 1.5, E0 = E.slice(), R0 = R.slice(), Z0 = Z.slice(); for (let i = 0; i < N; i++) U[i] = q2(i); const hoofdS = segs;
     for (const T of takken) { E.fill(-BIG); segs = T; streep(); for (let i = 0; i < N; i++) { if (E[i] < -BIG / 2) continue; const a = U[i], c = q2(i), h = Math.max(k2 - Math.abs(a - c), 0) / k2; U[i] = Math.max(a, c) + h * h * k2 * .3; if (E[i] > E0[i]) { E0[i] = E[i]; R0[i] = R[i]; Z0[i] = Z[i] } } }
-    segs = hoofdS; E.set(E0); R.set(R0); Z.set(Z0); for (let i = 0; i < N; i++) { if (U[i] > um) um = U[i]; if (U[i] > 0 && E[i] < cell) E[i] = cell } G = new Float32Array(N); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; G[i] = Math.hypot(U[i + 1] - U[i - 1], U[i + w] - U[i - w]) / (2 * cell) }
+    segs = hoofdS; E.set(E0); R.set(R0); Z.set(Z0); for (let i = 0; i < N; i++) { if (U[i] > um) um = U[i]; if (U[i] > 0 && E[i] < cell) E[i] = cell } G = new Float32Array(N); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; G[i] = hyp(U[i + 1] - U[i - 1], U[i + w] - U[i - w]) / (2 * cell) }
   }
   if (s.rand > 0) { const f = 1 / (sz * .3); for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (E[i] > -M) { const X = (u0 + x * cell) * f, Y = (v0 + y * cell) * f; E[i] += s.rand * R[i] * (.32 * n3(X, Y, sd) + .16 * n3(X * 2.3, Y * 2.3, sd + 4)) } }
   let z2 = sz; if (!line && !circ && (b.vorm == 'sticker' || b.vorm == 'graffiti')) { let me = 0; for (let i = 0; i < N; i++) if (E[i] > me) me = E[i]; z2 = Math.min(sz, me * .85) }
@@ -164,8 +165,8 @@ function buildMaps(st, cell, quick) {
     for (let it = Math.round(big * (quick ? .5 : 1.3)); it--;) for (let k = 0; k < idx.length; k++) { const i = idx[k]; U[i] += om * ((U[i + 1] + U[i - 1] + U[i + w] + U[i - w] + q) / dg[k] - U[i]) }
     for (const i of idx) if (U[i] > um) um = U[i];
     const V = U.slice(), smp = (x, y) => { x = Math.max(0, Math.min(w - 1.01, x)); y = Math.max(0, Math.min(h - 1.01, y)); const i = x | 0, j = y | 0, a = x - i, b = y - j, k = j * w + i; return (V[k] * (1 - a) + V[k + 1] * a) * (1 - b) + (V[k + w] * (1 - a) + V[k + w + 1] * a) * b };
-    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, e = E[i] - inset; if (e <= 0 && e > -M - inset) { let gx = E[i + 1] - E[i - 1], gy = E[i + w] - E[i - w]; const g = Math.hypot(gx, gy) || 1, o = -2 * e / cell; U[i] = Math.min(-1e-6, -smp(x + gx / g * o, y + gy / g * o)) } else if (e <= -M - inset) U[i] = -1 }
-    G = new Float32Array(N); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; G[i] = Math.hypot(U[i + 1] - U[i - 1], U[i + w] - U[i - w]) / (2 * cell) }
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, e = E[i] - inset; if (e <= 0 && e > -M - inset) { let gx = E[i + 1] - E[i - 1], gy = E[i + w] - E[i - w]; const g = hyp(gx, gy) || 1, o = -2 * e / cell; U[i] = Math.min(-1e-6, -smp(x + gx / g * o, y + gy / g * o)) } else if (e <= -M - inset) U[i] = -1 }
+    G = new Float32Array(N); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; G[i] = hyp(U[i + 1] - U[i - 1], U[i + w] - U[i - w]) / (2 * cell) }
   }
   const bol = s.bol; let H = takken ? Math.sqrt(um) * Math.max(1, bol) : line || circ ? rm * Math.max(1, bol) : st.fill == 'blok' ? sz : b.vorm == 'beitel' ? 0 : Math.sqrt(um) * bol;
   if (!line && !circ && b.vorm == 'beitel' && st.fill == 'kussen') { let m = 0; for (let i = 0; i < N; i++) if (E[i] > m) m = E[i]; H = m * 1.1 * bol }
@@ -176,14 +177,20 @@ function buildMaps(st, cell, quick) {
 // ---------- van kaart naar 3D-afstand ----------
 function makeField(st, m) {
   const { w, h, u0, v0, cell, E, R, Z, U, G, W, L, lw, inset } = m, s = st.set, b = BR[st.brush], c = s.bol, line = st.fill == 'lijn' || m.circ, pat = b.pat, gp = Math.max(s.size * .5, 4.2 * cell), sz = m.sz, vorm = b.vorm, q = 1 / cell, sd = (st.seed || 1) * 3.7;
-  const box = (a, b) => a > 0 || b > 0 ? Math.hypot(a > 0 ? a : 0, b > 0 ? b : 0) : a > b ? a : b;
+  const box = (a, b) => a > 0 || b > 0 ? hyp(a > 0 ? a : 0, b > 0 ? b : 0) : a > b ? a : b;
   const fr = x => x - Math.floor(x), Es = (u, v) => { const i = Math.round((u - u0) * q), j = Math.round((v - v0) * q); return i < 0 || j < 0 || i >= w || j >= h ? -BIG : E[j * w + i] };
-  return (u, v, z) => {
-    const X = (u - u0) * q, Y = (v - v0) * q, i = Math.floor(X), j = Math.floor(Y); if (i < 0 || j < 0 || i > w - 2 || j > h - 2) return BIG;
-    const k = j * w + i; if (E[k] < -m.M - 4 * cell) return BIG; const a = X - i, d = Y - j, A = (1 - a) * (1 - d), B = a * (1 - d), C = (1 - a) * d, D = a * d, e = E[k] * A + E[k + 1] * B + E[k + w] * C + E[k + w + 1] * D;
-    if (e < -m.M) return BIG; LAY = LAY2 = 0; LM = BIG;
-    if (st.door) return -e;
-    const r = line ? R[k] * A + R[k + 1] * B + R[k + w] * C + R[k + w + 1] * D : sz; z -= Z[k] * A + Z[k + 1] * B + Z[k + w] * C + Z[k + w + 1] * D;
+  const nabij = 2.6 * cell, ruis = s.deuk * .6 + (b.kreuk || 0) * .62; // ruis is duur en telt alleen vlak bij het oppervlak
+  let u = 0, v = 0, e = 0, r = sz, z_ = 0, u_ = 0, gu = 0, l = 0, t = 0, thA = 0;
+  const kol = (pu, pv) => { // alles wat voor de hele kolom geldt, één keer
+    u = pu; v = pv; const X = (u - u0) * q, Y = (v - v0) * q, i = Math.floor(X), j = Math.floor(Y); if (i < 0 || j < 0 || i > w - 2 || j > h - 2) return false;
+    const k = j * w + i; if (E[k] < -m.M - 4 * cell) return false; const a = X - i, d = Y - j, A = (1 - a) * (1 - d), B = a * (1 - d), C = (1 - a) * d, D = a * d, k1 = k + 1, k2 = k + w, k3 = k + w + 1; e = E[k] * A + E[k1] * B + E[k2] * C + E[k3] * D;
+    if (e < -m.M) return false; F_.e = e; if (line) r = R[k] * A + R[k1] * B + R[k2] * C + R[k3] * D; z_ = Z[k] * A + Z[k1] * B + Z[k2] * C + Z[k3] * D;
+    if (U) { u_ = U[k] * A + U[k1] * B + U[k2] * C + U[k3] * D; gu = G[k] * A + G[k1] * B + G[k2] * C + G[k3] * D }
+    if (L) { l = L[k] * A + L[k1] * B + L[k2] * C + L[k3] * D; const wA = W[k]; t = Math.abs(W[k3] - wA) > 4 * cell ? wA : wA * A + W[k1] * B + W[k2] * C + W[k3] * D; thA = Math.asin(l < -1 ? -1 : l > 1 ? 1 : l) }
+    F_.zc = z_; F_.hh = line && vorm == 'rond' && !m.web && !pat ? Math.sqrt(Math.max(0, (r * (c > 1 ? c : 1) + m.M) ** 2 - (r - e) ** 2)) + ruis * r : 9; return true;
+  };
+  const at = z => {
+    LAY = LAY2 = 0; LM = BIG; z -= z_;
     const az = z < 0 ? -z : z; let f, rr = r;
     if (pat == 'pixel') { // op een rooster van bakstenen
       const i = Math.floor(u / gp), j = Math.floor(v / gp), x = (i + .5) * gp, y = (j + .5) * gp, g = Es(x, y), T = gp * .5 * c; LAY = h3(i, j, sd | 0) > .62 ? 1 : 0; if (g < 0) return Math.max(cell * .8, Math.min(gp * .5 + cell - Math.max(Math.abs(u - x), Math.abs(v - y)), 1) * .5 + cell * .3);
@@ -195,8 +202,8 @@ function makeField(st, m) {
         g = box(lw - e, Math.abs(z - lw * .5) - lw * .8); leg(1);
         const er = e - 2 * lw, bv = r * .16; g = box(bv - er, Math.abs(z) - r * .36 + bv) - bv; leg(2);
         const zc = z - r * .3;
-        if (line) { const rc = Math.max(r - inset * r / sz, cell); g = (Math.hypot(r - e, zc / c) - rc) * Math.min(1, c) }
-        else if (st.fill == 'kussen') { const u_ = U[k] * A + U[k + 1] * B + U[k + w] * C + U[k + w + 1] * D, gu = G[k] * A + G[k + 1] * B + G[k + w] * C + G[k + w + 1] * D; g = -(u_ * c * c - zc * zc) / Math.max(cell, Math.hypot(c * c * gu, Math.abs(zc) + (u_ > 0 ? Math.sqrt(u_) * c : 0))); if (e < inset) g = Math.max(g, (inset - e) * .9); if (!m.um) g = BIG }
+        if (line) { const rc = Math.max(r - inset * r / sz, cell); g = (hyp(r - e, zc / c) - rc) * Math.min(1, c) }
+        else if (st.fill == 'kussen') { g = -(u_ * c * c - zc * zc) / Math.max(cell, hyp(c * c * gu, Math.abs(zc) + (u_ > 0 ? Math.sqrt(u_) * c : 0))); if (e < inset) g = Math.max(g, (inset - e) * .9); if (!m.um) g = BIG }
         else g = box(inset + bv - e, Math.abs(zc) - r * .7 * c + bv) - bv;
         leg(3);
       } else {
@@ -207,11 +214,11 @@ function makeField(st, m) {
     } else {
       if (st.fill == 'blok' && !m.circ) { const bv = Math.min(sz * .3, .05); f = box(bv - e, az - sz + bv) - bv; if (vorm == 'ribbel') f += sz * .14 * (.5 + .5 * Math.cos(6.283 * e / (sz * .55))) }
       else if (vorm == 'beitel') { const H = 1.1 * c; f = (az - H * e) / Math.sqrt(1 + H * H) }
-      else if (line && !m.web) { f = (pat == 'boog' || pat == 'lint') && !m.circ ? box(.018 - e, az - Math.min(sz * (pat == 'lint' ? .2 : .45), .12) * c + .018) - .018 : (Math.hypot(r - e, az / c) - r) * Math.min(1, c); if (vorm == 'ribbel') f += r * .13 * (.5 - .5 * Math.cos(Math.PI * 4 * (r - e) / r)) }
-      else { const u_ = U[k] * A + U[k + 1] * B + U[k + w] * C + U[k + w + 1] * D, gu = G[k] * A + G[k + 1] * B + G[k + w] * C + G[k + w + 1] * D; if (!line) rr = Math.min(sz, u_ > 0 ? Math.sqrt(u_) * c * 1.1 : 0); f = -(u_ * c * c - z * z) / Math.max(cell, Math.hypot(c * c * gu, az + (u_ > 0 ? Math.sqrt(u_) * c : 0))); if (vorm == 'ribbel') f += rr * .14 * (.5 - .5 * Math.cos(6.283 * e / (sz * .55))) }
+      else if (line && !m.web) { f = (pat == 'boog' || pat == 'lint') && !m.circ ? box(.018 - e, az - Math.min(sz * (pat == 'lint' ? .2 : .45), .12) * c + .018) - .018 : (hyp(r - e, az / c) - r) * Math.min(1, c); if (vorm == 'ribbel') f += r * .13 * (.5 - .5 * Math.cos(Math.PI * 4 * (r - e) / r)) }
+      else { if (!line) rr = Math.min(sz, u_ > 0 ? Math.sqrt(u_) * c * 1.1 : 0); f = -(u_ * c * c - z * z) / Math.max(cell, hyp(c * c * gu, az + (u_ > 0 ? Math.sqrt(u_) * c : 0))); if (vorm == 'ribbel') f += rr * .14 * (.5 - .5 * Math.cos(6.283 * e / (sz * .55))) }
       if ((!line || m.web) && e < 0) f = Math.max(f, -e * .9);
-      if (pat && f < r && f > -r) { // patroon langs de streek, of over het hele vlak bij een vulling
-        const fa = Math.min(1, 1.8 - 1.8 * Math.abs(f) / r), l = line ? L[k] * A + L[k + 1] * B + L[k + w] * C + L[k + w + 1] * D : 0, wA = line ? W[k] : 0, t = line ? (Math.abs(W[k + w + 1] - wA) > 4 * cell ? wA : wA * A + W[k + 1] * B + W[k + w] * C + W[k + w + 1] * D) : 0, th = Math.asin(l < -1 ? -1 : l > 1 ? 1 : l) * (z < 0 ? -1 : 1);
+      if (pat && f < nabij + rr * .32 && f > -nabij - rr * .32) { // patroon langs de streek, of over het hele vlak bij een vulling
+        const fa = Math.min(1, 1.8 - 1.8 * Math.abs(f) / r), th = z < 0 ? -thA : thA;
         if (pat == 'touw') { const g = Math.abs(Math.sin(Math.PI * (line ? t / (r * 1.25) + th * .55 : (u + v) / (sz * 1.1)))); f += fa * rr * .26 * (1 - g) ** 1.6 }
         else if (pat == 'room') { const g = line ? .5 - .5 * Math.cos(5 * th + t / r * 2.1) : .5 - .5 * Math.cos((u * 1.2 + v) / sz * 5); f += fa * rr * .3 * g - (line ? r * .1 * Math.sin(t / r * 2.1) * (1 - Math.abs(l)) : 0) }
         else if (pat == 'schub') { let g; if (line) g = fr(t / (r * .62) + .75 * l * l); else { const y = v / (sz * .62), n = Math.floor(y), x = fr(u / (sz * 1.15) + (n & 1) * .5) - .5; g = fr(y + 1.9 * x * x) } f += fa * rr * .3 * g }
@@ -219,66 +226,68 @@ function makeField(st, m) {
         else if (pat == 'verf') { const a = line ? l * 4.6 : v / sz * 4.6, k = line ? t / sz * .32 : u / sz * .32, h1 = n3(a, k, sd), h2 = n3(a * 2.7, k * 1.6, sd + 7); f -= fa * rr * (.2 * h1 + .14 * h2) * (z > 0 ? 1 : .3); const q = n3(a * .75 + 9, k * .8, sd + 3) + .35 * h2 - .22; LAY = q > 0 ? 1 : 0; LAY2 = 1 - LAY; LM = Math.abs(q) * sz * .22 }
         else if (pat == 'brei') { const q = line ? Math.abs(l) : Math.abs(fr(u / (sz * 1.5)) * 2 - 1), a = line ? t / (r * .72) : v / (sz * .72), g = Math.abs(Math.sin(Math.PI * (a - q * .85))); f += fa * rr * (.3 * (1 - g) ** 1.8 + .26 * Math.exp(-((q / .13) ** 2)) + (line ? 0 : .2 * Math.exp(-(((1 - q) / .13) ** 2)))) }
         else if (pat == 'lint') { if (line) LAY = t < 0 ? 1 : 0; else { const g = fr((u + v) / (sz * 2)); LAY = g < .5 ? 0 : 1; LAY2 = 1 - LAY; LM = (.25 - Math.abs(g % .5 - .25)) * sz * 1.4 } }
-        else if (pat == 'tent') { const q = line ? r : sz, a = line ? Math.log(Math.max(.02, 1.05 - .85 * Math.min(1, t / (m.len || 1)))) * -(m.len || 1) / (.85 * sz * .95) : v / (sz * .95), y = fr(a) - .5, x = line ? Math.abs(l) - .4 : (fr(u / (sz * .95) + .5 * (Math.floor(a) & 1)) - .5), d = Math.hypot(line ? x * 1.25 : x, y), k = .27; if (z > 0 && d < k + .12) { f -= fa * rr * .2 * Math.max(0, 1 - (d / k) ** 4); f += fa * rr * .26 * Math.max(0, 1 - (d / (k * .55)) ** 2) } LAY = z > 0 && d < k ? 1 : 0; LAY2 = 1 - LAY; if (z > 0) LM = Math.abs(d - k) * q * .8 }
+        else if (pat == 'tent') { const q = line ? r : sz, a = line ? Math.log(Math.max(.02, 1.05 - .85 * Math.min(1, t / (m.len || 1)))) * -(m.len || 1) / (.85 * sz * .95) : v / (sz * .95), y = fr(a) - .5, x = line ? Math.abs(l) - .4 : (fr(u / (sz * .95) + .5 * (Math.floor(a) & 1)) - .5), d = hyp(line ? x * 1.25 : x, y), k = .27; if (z > 0 && d < k + .12) { f -= fa * rr * .2 * Math.max(0, 1 - (d / k) ** 4); f += fa * rr * .26 * Math.max(0, 1 - (d / (k * .55)) ** 2) } LAY = z > 0 && d < k ? 1 : 0; LAY2 = 1 - LAY; if (z > 0) LM = Math.abs(d - k) * q * .8 }
         else if (pat == 'snoep') { const p = fr(line ? t / (r * 2.6) + th * .28 : (u + v) / (sz * 2.4)); LAY = p < .5 ? 0 : 1; LAY2 = 1 - LAY; LM = (.25 - Math.abs(p % .5 - .25)) * 2.4 * (line ? r : sz) }
         else if (pat == 'boog') { const g = line ? (l + 1) * 3 : Math.max(0, e) / (sz * .32), n = Math.max(0, Math.floor(g)); LAY = line ? Math.min(5, n) : n % 6; { const q = g - n, o = q < .5 ? n - 1 : n + 1; if (o >= 0 && (!line || o < 6)) { LAY2 = o % 6; LM = Math.min(q, 1 - q) * (line ? r / 3 : sz * .32) } } f += fa * rr * .05 * (Math.abs(fr(g) - .5) * 2) ** 6 }
       }
       if (st.plat) f = Math.max(f, -z - r * .12);
-      const fade = Math.min(1, 1.6 - 1.6 * Math.abs(f) / sz); if (fade > 0) {
+      const fade = Math.min(1, 1.6 - 1.6 * Math.abs(f) / sz); if (fade > 0 && ruis > 0 && f < nabij + ruis * rr && f > -nabij - ruis * rr) {
         if (s.deuk > 0) { const g = .8 / sz; f += fade * s.deuk * rr * .42 * (n3(u * g + sd, v * g, z * g) + .4 * n3(u * g * 2.3, v * g * 2.3 + sd, z * g * 2.3)) }
         if (b.kreuk) { const g = 1.15 / sz, p = 1 - 2 * Math.abs(n3(u * g + sd, v * g, z * g + 5)), o = 1 - 2 * Math.abs(n3(u * g * 2.6, v * g * 2.6 + sd, z * g * 2.6)); f -= fade * b.kreuk * rr * (.3 * p + .2 * o - .1) }
       }
     }
     return f;
   };
+  const F_ = { kol, at, e: 0, zc: 0, hh: 9 }; return F_;
 }
 
 // ---------- delen ----------
 // deel = { o: hoek in cellen, n: aantal cellen, f: afstanden, c: staal per cel }
 const band = () => 16 * K.cell;
-function raster(st, m, F, clip) {
-  const cell = K.cell, z0 = st.door ? -40 : m.zlo, z1 = st.door ? 40 : m.zhi, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
-  for (const u of [m.u0, m.u1]) for (const v of [m.v0, m.v1]) for (const z of [z0, z1]) for (let a = 0; a < 3; a++) { const p = F.O[a] + F.R[a] * u + F.U[a] * v + F.N[a] * z; lo[a] = Math.min(lo[a], p); hi[a] = Math.max(hi[a], p) }
-  let o = lo.map(v => Math.floor(v / cell) - 2), t = hi.map(v => Math.ceil(v / cell) + 2);
-  if (clip) { o = o.map((v, a) => Math.max(v, clip.o[a])); t = t.map((v, a) => Math.min(v, clip.o[a] + clip.n[a] - 1)) }
-  const n = t.map((v, a) => v - o[a] + 1); if (n.some(v => v < 2)) return null;
-  const N = n[0] * n[1] * n[2]; if (N > 3e7) throw Error('groot');
-  const B = band(), f = new Float32Array(N).fill(B), c = new Uint8Array(N), c2 = new Uint8Array(N), cm = new Uint8Array(N).fill(255), ms = 32 / cell, fld = makeField(st, m), sw = st.sw, dx = F.R[0] * cell, dy = F.U[0] * cell, dz = F.N[0] * cell;
-  let any = false, i = 0;
-  for (let z = 0; z < n[2]; z++) for (let y = 0; y < n[1]; y++) {
-    const X = o[0] * cell - F.O[0], Y = (o[1] + y) * cell - F.O[1], Z = (o[2] + z) * cell - F.O[2]; let u = X * F.R[0] + Y * F.R[1] + Z * F.R[2], v = X * F.U[0] + Y * F.U[1] + Z * F.U[2], q = X * F.N[0] + Y * F.N[1] + Z * F.N[2];
-    for (let x = 0; x < n[0]; x++, i++, u += dx, v += dy, q += dz) { if (q < z0 || q > z1 || u < m.u0 || v < m.v0 || u > m.u1 || v > m.v1) continue; const g = fld(u, v, q); if (g < B) { f[i] = g < -B ? -B : g; c[i] = sw[LAY]; if (LM < B) { c2[i] = sw[LAY2]; const q = LM * ms; cm[i] = q > 255 ? 255 : q } else c2[i] = c[i]; if (g < 0) any = true } }
-  }
-  if (!any) return null;
-  if (!clip) for (let z = 0; z < n[2]; z++) for (let y = 0; y < n[1]; y++) { const e = z == 0 || y == 0 || z == n[2] - 1 || y == n[1] - 1, r = (z * n[1] + y) * n[0]; if (e) for (let x = 0; x < n[0]; x++) { if (f[r + x] < cell) f[r + x] = cell } else { if (f[r] < cell) f[r] = cell; if (f[r + n[0] - 1] < cell) f[r + n[0] - 1] = cell } }
-  return { o, n, f, c, c2, cm };
+// T = { a, b, c, d, x, y }: waar het tekenvlak ligt (gedraaid, gespiegeld, verschoven), N wijst altijd naar de kijker
+const EEN = { a: 1, b: 0, c: 0, d: 1, x: 0, y: 0 };
+function vlakken_(m, T, cell) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const u of [m.u0, m.u1]) for (const v of [m.v0, m.v1]) { const x = T.x + T.a * u + T.c * v, y = T.y + T.b * u + T.d * v; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) } return [Math.floor(x0 / cell) - 1, Math.floor(y0 / cell) - 1, Math.ceil(x1 / cell) + 1, Math.ceil(y1 / cell) + 1] }
+function raster(st, m, Ts = [EEN]) { // alle spiegelkopieën in één keer
+  const cell = K.cell, B = band(), V = Ts.map(T => vlakken_(m, T, cell)), o = [Math.min(...V.map(v => v[0])) - 1, Math.min(...V.map(v => v[1])) - 1, Math.floor(m.zlo / cell) - 2], n = [Math.max(...V.map(v => v[2])) + 2 - o[0], Math.max(...V.map(v => v[3])) + 2 - o[1], Math.ceil(m.zhi / cell) + 3 - o[2]], N = n[0] * n[1] * n[2]; if (N > 4e7) throw Error('groot');
+  const f = new Float32Array(N).fill(B), c = new Uint8Array(N), c2 = new Uint8Array(N), cm = new Uint8Array(N).fill(255), ms = 32 / cell, sl = n[0] * n[1], F = makeField(st, m), sw = st.sw, bereik = (m.zhi - m.zlo) / 2; let any = false;
+  Ts.forEach((T, q) => { const [x0, y0, x1, y1] = V[q]; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const X = x * cell - T.x, Y = y * cell - T.y; if (!F.kol(X * T.a + Y * T.b, X * T.c + Y * T.d)) continue;
+    const hh = Math.min(bereik, F.hh), z0 = Math.max(1, Math.ceil((F.zc - hh) / cell) - o[2]), z1 = Math.min(n[2] - 2, Math.floor((F.zc + hh) / cell) - o[2]); let i = z0 * sl + (y - o[1]) * n[0] + x - o[0];
+    for (let z = z0; z <= z1; z++, i += sl) { let g = F.at((z + o[2]) * cell); if (g >= B) continue; if (g < -B) g = -B; if (g < f[i]) { f[i] = g; c[i] = sw[LAY]; if (LM < B) { c2[i] = sw[LAY2]; const w = LM * ms; cm[i] = w > 255 ? 255 : w } else { c2[i] = c[i]; cm[i] = 255 } if (g < 0) any = true } }
+  } }); return any ? { o, n, f, c, c2, cm, mg: m.M } : null;
+}
+function snij(p, st, m, Ts) { // een gat dwars door deel p
+  const cell = K.cell, F = makeField(st, m), r = { ...p, f: p.f.slice() }, sl = p.n[0] * p.n[1]; let raak = null;
+  for (const T of Ts) { let [x0, y0, x1, y1] = vlakken_(m, T, cell); x0 = Math.max(x0, p.o[0]); y0 = Math.max(y0, p.o[1]); x1 = Math.min(x1, p.o[0] + p.n[0] - 1); y1 = Math.min(y1, p.o[1] + p.n[1] - 1);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x * cell - T.x, Y = y * cell - T.y; if (!F.kol(X * T.a + Y * T.b, X * T.c + Y * T.d)) continue; const e = Math.min(F.e, band()); let i = (y - p.o[1]) * p.n[0] + x - p.o[0]; for (let z = 0; z < p.n[2]; z++, i += sl) if (r.f[i] < e) { r.f[i] = e; raak ??= [x, y, x, y]; if (x < raak[0]) raak[0] = x; if (x > raak[2]) raak[2] = x; if (y < raak[1]) raak[1] = y; if (y > raak[3]) raak[3] = y } } } return raak ? [r, raak] : null;
 }
 function grow(p, o, t) { // kopie van deel p die minstens van o tot t loopt
-  const O = p.o.map((v, a) => Math.min(v, o[a])), T = p.o.map((v, a) => Math.max(v + p.n[a], t[a])), n = T.map((v, a) => v - O[a]), N = n[0] * n[1] * n[2]; if (N > 6e7) throw Error('groot');
-  if (n.every((v, a) => v == p.n[a])) return { ...p, f: p.f.slice(), c: p.c.slice(), c2: p.c2.slice(), cm: p.cm.slice(), geo: null, hs: null };
+  const O = p.o.map((v, a) => Math.min(v, o[a])), T = p.o.map((v, a) => Math.max(v + p.n[a], t[a])), n = T.map((v, a) => v - O[a]), N = n[0] * n[1] * n[2]; if (N > 4e7) throw Error('groot');
+  if (n.every((v, a) => v == p.n[a])) return { ...p, f: p.f.slice(), c: p.c.slice(), c2: p.c2.slice(), cm: p.cm.slice() };
   const f = new Float32Array(N).fill(band()), c = new Uint8Array(N), c2 = new Uint8Array(N), cm = new Uint8Array(N).fill(255), [a, b, d] = p.o.map((v, i) => v - O[i]);
   for (let z = 0; z < p.n[2]; z++) for (let y = 0; y < p.n[1]; y++) { const s = (z * p.n[1] + y) * p.n[0], e = ((z + d) * n[1] + y + b) * n[0] + a; f.set(p.f.subarray(s, s + p.n[0]), e); c.set(p.c.subarray(s, s + p.n[0]), e); c2.set(p.c2.subarray(s, s + p.n[0]), e); cm.set(p.cm.subarray(s, s + p.n[0]), e) }
-  return { ...p, o: O, n, f, c, c2, cm, geo: null, hs: null };
+  return { ...p, o: O, n, f, c, c2, cm };
 }
-function overlap(p, q, fn) { // loop over de gedeelde cellen
-  const o = p.o.map((v, a) => Math.max(v, q.o[a])), t = p.o.map((v, a) => Math.min(v + p.n[a], q.o[a] + q.n[a])); if (o.some((v, a) => v >= t[a])) return false;
-  for (let z = o[2]; z < t[2]; z++) for (let y = o[1]; y < t[1]; y++) { let i = ((z - p.o[2]) * p.n[1] + y - p.o[1]) * p.n[0] + o[0] - p.o[0], j = ((z - q.o[2]) * q.n[1] + y - q.o[1]) * q.n[0] + o[0] - q.o[0]; for (let x = o[0]; x < t[0]; x++, i++, j++) if (fn(i, j)) return true }
-  return false;
-}
-const touches = (p, q) => overlap(p, q, (i, j) => p.f[i] < 0 && q.f[j] < K.cell * .5);
+const vak = (p, q) => { const o = p.o.map((v, a) => Math.max(v, q.o[a])), t = p.o.map((v, a) => Math.min(v + p.n[a], q.o[a] + q.n[a])); return o.some((v, a) => v >= t[a]) ? null : [o, t] };
+function touches(p, q) { const w = vak(p, q); if (!w) return false; const [o, t] = w, h = K.cell * .5, f = p.f, g = q.f; for (let z = o[2]; z < t[2]; z++) for (let y = o[1]; y < t[1]; y++) { let i = ((z - p.o[2]) * p.n[1] + y - p.o[1]) * p.n[0] + o[0] - p.o[0], j = ((z - q.o[2]) * q.n[1] + y - q.o[1]) * q.n[0] + o[0] - q.o[0]; for (const e = i + t[0] - o[0]; i < e; i++, j++) if (f[i] < 0 && g[j] < h) return true } return false }
 function merge(p, q, k, op = 0) { // op = voorsprong van de nieuwe kleur
-  const r = grow(p, q.o, q.o.map((v, a) => v + q.n[a])), F = r.f, C = r.c, C2 = r.c2, CM = r.cm, g = q.f, c = q.c, B = band(), ms = 32 / K.cell; k = Math.min(k, B * .95);
-  overlap(r, q, (i, j) => { const b = g[j]; if (b >= B) return; const a = F[i], w = C[i]; if (a >= B) { C[i] = c[j]; C2[i] = q.c2[j]; CM[i] = q.cm[j] } else { const D = Math.min(255, Math.abs(a - b + op) * ms); if (b - op < a) { C[i] = c[j]; if (w != c[j] && D <= q.cm[j]) { C2[i] = w; CM[i] = D } else { C2[i] = q.c2[j]; CM[i] = q.cm[j] } } else if (w != c[j] && D < CM[i]) { C2[i] = c[j]; CM[i] = D } } let m = a < b ? a : b; if (k > 0 && a < k && b < k) { m = Math.max(k, m) - Math.hypot(k - a, k - b); if (m > a) m = a; if (m > b) m = b } F[i] = m < -B ? -B : m });
+  const r = grow(p, q.o, q.o.map((v, a) => v + q.n[a])), F = r.f, C = r.c, C2 = r.c2, CM = r.cm, g = q.f, c = q.c, c2 = q.c2, cm = q.cm, B = band(), ms = 32 / K.cell, dx = q.o[0] - r.o[0], dy = q.o[1] - r.o[1], dz = q.o[2] - r.o[2], [a_, b_, d_] = q.n; k = Math.min(k, p.mg * .95, q.mg * .95); r.mg = Math.min(p.mg, q.mg); let j = 0;
+  for (let z = 0; z < d_; z++) for (let y = 0; y < b_; y++) { let i = ((z + dz) * r.n[1] + y + dy) * r.n[0] + dx; for (let x = 0; x < a_; x++, i++, j++) {
+    const b = g[j]; if (b >= B) continue; const a = F[i], w = C[i], n = c[j];
+    if (a >= B) { C[i] = n; C2[i] = c2[j]; CM[i] = cm[j]; F[i] = b; continue }
+    let D = (a - b + op) * ms; if (D < 0) D = -D; if (D > 255) D = 255;
+    if (b - op < a) { C[i] = n; if (w != n && D <= cm[j]) { C2[i] = w; CM[i] = D } else { C2[i] = c2[j]; CM[i] = cm[j] } } else if (w != n && D < CM[i]) { C2[i] = n; CM[i] = D }
+    let m = a < b ? a : b; if (k > 0 && a < k && b < k) { const s = Math.max(k, m) - Math.sqrt((k - a) * (k - a) + (k - b) * (k - b)); if (s < m) m = s } F[i] = m < -B ? -B : m } }
   return r;
 }
-function cut(p, q) { const r = { ...p, f: p.f.slice(), geo: null, hs: null }; let hit = false; overlap(r, q, (i, j) => { const b = -q.f[j]; if (b > r.f[i]) { r.f[i] = b; hit = true } }); return hit ? r : p }
+function cut(p, q) { const w = vak(p, q); if (!w) return null; const [o, t] = w, r = { ...p, f: p.f.slice() }, f = r.f, g = q.f; let hit = false; for (let z = o[2]; z < t[2]; z++) for (let y = o[1]; y < t[1]; y++) { let i = ((z - p.o[2]) * p.n[1] + y - p.o[1]) * p.n[0] + o[0] - p.o[0], j = ((z - q.o[2]) * q.n[1] + y - q.o[1]) * q.n[0] + o[0] - q.o[0]; for (const e = i + t[0] - o[0]; i < e; i++, j++) { const b = -g[j]; if (b > f[i]) { f[i] = b; hit = true } } } return hit ? r : null }
 const leeg = p => { for (let i = 0; i < p.f.length; i++) if (p.f[i] < 0) return false; return true };
 
 // ---------- net van vierhoeken (surface nets) ----------
 let CHD = 0;
 function chip(x, y, z) {
   const s = 9, X = x * s, Y = y * s, Z = z * s, i = Math.floor(X), j = Math.floor(Y), k = Math.floor(Z); let best = 9, id = -1;
-  for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (let c = k - 1; c <= k + 1; c++) { const r = h3(a, b, c); if (r > .5) continue; const p = a + h3(b, c, a + 9) - X, q = b + h3(c, a, b + 5) - Y, t = c + h3(a, c, b + 3) - Z, d = (Math.abs(p) + Math.abs(q) + Math.abs(t)) * .5 + .25 * Math.hypot(p, q, t) - .12 - r * .75; if (d < best) { best = d; id = (h3(c, b, a) * CHIPS.length) | 0 } }
+  for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (let c = k - 1; c <= k + 1; c++) { const r = h3(a, b, c); if (r > .5) continue; const p = a + h3(b, c, a + 9) - X, q = b + h3(c, a, b + 5) - Y, t = c + h3(a, c, b + 3) - Z, d = (Math.abs(p) + Math.abs(q) + Math.abs(t)) * .5 + .25 * hyp(p, q, t) - .12 - r * .75; if (d < best) { best = d; id = (h3(c, b, a) * CHIPS.length) | 0 } }
   CHD = best * 32 / (9 * K.cell); return id;
 }
 const LL = new Uint8Array(3), LS_ = new Float32Array(3); // de drie sterkste kleuren op een punt in het raster
@@ -290,35 +299,42 @@ function labels(p, X, Y, Z) {
   LS_[0] = -1e9; for (const l of S) { let s = 0; for (let q = 0; q < 8; q++) { const W = (q & 1 ? u : 1 - u) * (q & 2 ? v : 1 - v) * (q & 4 ? w : 1 - w), t = o[q]; s += W * (C[t] == l ? M[t] : D[t] == l ? -M[t] : -M[t] - 24) }
     if (s > LS_[0]) { LS_[2] = LS_[1]; LL[2] = LL[1]; LS_[1] = LS_[0]; LL[1] = LL[0]; LS_[0] = s; LL[0] = l } else if (s > LS_[1]) { LS_[2] = LS_[1]; LL[2] = LL[1]; LS_[1] = s; LL[1] = l } else if (s > LS_[2]) { LS_[2] = s; LL[2] = l } }
 }
-function mesh(p, cell = K.cell, sw = K.sw) {
-  const [nx, ny, nz] = p.n, f = p.f, c = p.c, sl = nx * ny, buf = new Int32Array(sl * 2), th = 7.9 * cell; let V = new Float32Array(30000), S = new Uint8Array(30000), SS = new Float32Array(30000), Q = new Uint32Array(40000), nv = 0, nq = 0;
+let SCH = new Int32Array(0);
+function mesh(p, vak = null, org = p.o, cell = K.cell, sw = K.sw) { // vak = [x0, y0, x1, y1] in cellen: maak alleen dat stuk
+  const [nx, ny, nz] = p.n, f = p.f, c = p.c, sl = nx * ny, X0 = vak ? Math.max(0, vak[0] - 2) : 0, Y0 = vak ? Math.max(0, vak[1] - 2) : 0, X1 = vak ? Math.min(nx - 1, vak[2] + 1) : nx - 1, Y1 = vak ? Math.min(ny - 1, vak[3] + 1) : ny - 1, buf = SCH.length >= sl * 2 ? SCH : SCH = new Int32Array(sl * 2), th = 7.9 * cell; let V = new Float32Array(30000), S = new Uint8Array(30000), SS = new Float32Array(30000), Q = new Uint32Array(40000), QI = new Uint8Array(10000), nv = 0, nq = 0;
   const off = [0, 1, nx, nx + 1, sl, sl + 1, sl + nx, sl + nx + 1], g = new Float64Array(8), ed = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
-  for (let z = 0; z < nz - 1; z++) { const cur = (z & 1) * sl, prv = sl - cur; for (let y = 0; y < ny - 1; y++) { let i = (z * ny + y) * nx; for (let x = 0; x < nx - 1; x++, i++) {
+  for (let z = 0; z < nz - 1; z++) { const cur = (z & 1) * sl, prv = sl - cur; for (let y = Y0; y < Y1; y++) { let i = (z * ny + y) * nx + X0; for (let x = X0; x < X1; x++, i++) {
     const f0 = f[i]; if (f0 > th ? f[i + 1] >= 0 && f[i + nx] >= 0 && f[i + sl] >= 0 && f[i + sl + nx + 1] >= 0 && f[i + nx + 1] >= 0 && f[i + sl + 1] >= 0 && f[i + sl + nx] >= 0 : f0 < -th && f[i + 1] < 0 && f[i + nx] < 0 && f[i + sl] < 0 && f[i + sl + nx + 1] < 0 && f[i + nx + 1] < 0 && f[i + sl + 1] < 0 && f[i + sl + nx] < 0) continue; let m = 0; for (let k = 0; k < 8; k++) { g[k] = f[i + off[k]]; if (g[k] < 0) m |= 1 << k } if (m == 0 || m == 255) continue;
     let X = 0, Y = 0, Z = 0, n = 0; for (let e = 0; e < 12; e++) { const a = ed[e][0], b = ed[e][1]; if ((g[a] < 0) == (g[b] < 0)) continue; const t = g[a] / (g[a] - g[b]); X += (a & 1) + ((b & 1) - (a & 1)) * t; Y += (a >> 1 & 1) + ((b >> 1 & 1) - (a >> 1 & 1)) * t; Z += (a >> 2) + ((b >> 2) - (a >> 2)) * t; n++ }
     if (nv * 3 + 3 > V.length) { const W = new Float32Array(V.length * 2); W.set(V); V = W; const T = new Uint8Array(S.length * 2); T.set(S); S = T; const O = new Float32Array(SS.length * 2); O.set(SS); SS = O }
     labels(p, x + X / n, y + Y / n, z + Z / n); for (let k = 0; k < 3; k++) { S[nv * 3 + k] = LL[k]; SS[nv * 3 + k] = LS_[k] }
-    V[nv * 3] = (p.o[0] + x + X / n) * cell; V[nv * 3 + 1] = (p.o[1] + y + Y / n) * cell; V[nv * 3 + 2] = (p.o[2] + z + Z / n) * cell; const b = y * nx + x; buf[cur + b] = nv++;
-    if (nq * 4 + 12 > Q.length) { const W = new Uint32Array(Q.length * 2); W.set(Q); Q = W }
-    const q = (a, b, c, d, s) => { const o = nq++ * 4; Q[o] = a; Q[o + 1] = s ? d : b; Q[o + 2] = c; Q[o + 3] = s ? b : d }, s0 = g[0] < 0, me = nv - 1;
-    if (y && z && s0 != g[1] < 0) q(me, buf[cur + b - nx], buf[prv + b - nx], buf[prv + b], !s0);
-    if (x && z && s0 != g[2] < 0) q(me, buf[prv + b], buf[prv + b - 1], buf[cur + b - 1], !s0);
-    if (x && y && s0 != g[4] < 0) q(me, buf[cur + b - 1], buf[cur + b - nx - 1], buf[cur + b - nx], !s0);
+    V[nv * 3] = (org[0] + x + X / n) * cell; V[nv * 3 + 1] = (org[1] + y + Y / n) * cell; V[nv * 3 + 2] = (org[2] + z + Z / n) * cell; const b = y * nx + x; buf[cur + b] = nv++;
+    if (nq * 4 + 12 > Q.length) { const W = new Uint32Array(Q.length * 2); W.set(Q); Q = W; const O = new Uint8Array(QI.length * 2); O.set(QI); QI = O }
+    const inn = !vak || (x >= vak[0] && x < vak[2] && y >= vak[1] && y < vak[3]) ? 1 : 0, q = (a, b, c, d, s) => { QI[nq] = inn; const o = nq++ * 4; Q[o] = a; Q[o + 1] = s ? d : b; Q[o + 2] = c; Q[o + 3] = s ? b : d }, s0 = g[0] < 0, me = nv - 1;
+    if (y > Y0 && z && s0 != g[1] < 0) q(me, buf[cur + b - nx], buf[prv + b - nx], buf[prv + b], !s0);
+    if (x > X0 && z && s0 != g[2] < 0) q(me, buf[prv + b], buf[prv + b - 1], buf[cur + b - 1], !s0);
+    if (x > X0 && y > Y0 && s0 != g[4] < 0) q(me, buf[cur + b - 1], buf[cur + b - nx - 1], buf[cur + b - nx], !s0);
   } } }
   V = V.slice(0, nv * 3); Q = Q.slice(0, nq * 4);
-  const N = new Float32Array(nv * 3), col = new Float32Array(nv * 3), aM = new Float32Array(nv * 4), mid = new Uint16Array(nv), I = new Uint32Array(nq * 6);
+  let N = new Float32Array(nv * 3), I = new Uint32Array(nq * 6);
   for (let i = 0; i < nq; i++) { const o = i * 4, a = Q[o] * 3, b = Q[o + 1] * 3, c = Q[o + 2] * 3, d = Q[o + 3] * 3, x1 = V[c] - V[a], y1 = V[c + 1] - V[a + 1], z1 = V[c + 2] - V[a + 2], x2 = V[d] - V[b], y2 = V[d + 1] - V[b + 1], z2 = V[d + 2] - V[b + 2], X = y1 * z2 - z1 * y2, Y = z1 * x2 - x1 * z2, Z = x1 * y2 - y1 * x2; for (const v of [a, b, c, d]) { N[v] += X; N[v + 1] += Y; N[v + 2] += Z }
     const t = i * 6; I[t] = Q[o]; I[t + 1] = Q[o + 1]; I[t + 2] = Q[o + 2]; I[t + 3] = Q[o]; I[t + 4] = Q[o + 2]; I[t + 5] = Q[o + 3] }
+  if (vak) { // het randje erbuiten diende alleen voor vloeiende normalen: weer weg
+    const nw = new Int32Array(nv).fill(-1); let a = 0, b = 0; for (let i = 0; i < nq; i++) if (QI[i]) { for (let k = 0; k < 4; k++) { const v = Q[i * 4 + k]; if (nw[v] < 0) nw[v] = 0 } } for (let i = 0; i < nv; i++) if (nw[i] == 0) { for (let k = 0; k < 3; k++) { V[a * 3 + k] = V[i * 3 + k]; N[a * 3 + k] = N[i * 3 + k]; S[a * 3 + k] = S[i * 3 + k]; SS[a * 3 + k] = SS[i * 3 + k] } nw[i] = a++ }
+    for (let i = 0; i < nq; i++) if (QI[i]) { for (let k = 0; k < 4; k++) Q[b * 4 + k] = nw[Q[i * 4 + k]]; for (let k = 0; k < 6; k++) I[b * 6 + k] = nw[I[i * 6 + k]]; b++ } nv = a; nq = b; V = V.slice(0, nv * 3); N = N.slice(0, nv * 3); Q = Q.slice(0, nq * 4); I = I.slice(0, nq * 6);
+  }
+  const telling = {}; for (let i = 0; i < nv; i++) telling[S[i * 3]] = (telling[S[i * 3]] || 0) + 1;
   // per punt de drie sterkste materialen; driehoeken op een kleurgrens krijgen eigen punten zodat de grens strak valt
-  const cache = {}, M3 = new Int32Array(nv * 3).fill(-1), mg = (w, q) => cache[w * 16 + q] ??= matId(q ? CHIPS[q - 1] : sw[w].hex, sw[w].m);
-  for (let i = 0; i < nv; i++) { const a = i * 3, l = Math.hypot(N[a], N[a + 1], N[a + 2]) || 1; N[a] /= l; N[a + 1] /= l; N[a + 2] /= l; const s = sw[S[a]] ? S[a] : 0; for (let k = 0; k < 3; k++) M3[a + k] = SS[a + k] > -255 || !k ? mg(sw[S[a + k]] ? S[a + k] : 0, 0) : -1;
+  const col = new Float32Array(nv * 3), aM = new Float32Array(nv * 4), mid = new Uint16Array(nv), cache = {}, M3 = new Int32Array(nv * 3).fill(-1), mg = (w, q) => cache[w * 16 + q] ??= matId(q ? CHIPS[q - 1] : sw[w].hex, sw[w].m);
+  for (let i = 0; i < nv; i++) { const a = i * 3, l = hyp(N[a], N[a + 1], N[a + 2]) || 1; N[a] /= l; N[a + 1] /= l; N[a + 2] /= l; const s = sw[S[a]] ? S[a] : 0; for (let k = 0; k < 3; k++) M3[a + k] = SS[a + k] > -255 || !k ? mg(sw[S[a + k]] ? S[a + k] : 0, 0) : -1;
     if (sw[s].chips && SS[a] > 40) { const q = chip(V[a], V[a + 1], V[a + 2]); if (q >= 0 && CHD < 90) { const o = mg(s, q + 1), t = mg(s, 0); M3[a] = CHD < 0 ? o : t; M3[a + 1] = CHD < 0 ? t : o; SS[a] = Math.abs(CHD); SS[a + 1] = -SS[a]; M3[a + 2] = -1 } }
     const L = K.mats[M3[a]].lin; mid[i] = M3[a]; col[a] = L[0]; col[a + 1] = L[1]; col[a + 2] = L[2]; aM.set(sw[s].m, i * 4) }
   const ran = []; for (let t = 0; t < nq * 2; t++) { const a = I[t * 3], b = I[t * 3 + 1], c = I[t * 3 + 2]; if (mid[a] != mid[b] || mid[a] != mid[c]) ran.push(t) }
-  const ne = ran.length * 3, nt = nv + ne, big = (A, w) => { const B = new Float32Array(nt * w); B.set(A); return B }, rP = big(V, 3), rN = big(N, 3), rC = big(col, 3), rM = big(aM, 4), k1 = new Float32Array(ne ? nt * 3 : 0), k2 = new Float32Array(ne ? nt * 3 : 0), sc = new Float32Array(ne ? nt * 3 : 0), rI = I.slice(); let e_ = nv;
-  if (ne) { for (const t of ran) { const v = [I[t * 3], I[t * 3 + 1], I[t * 3 + 2]], L = [...new Set(v.map(i => mid[i]))]; for (let j = 0; j < 3; j++) { const i = v[j], o = e_ * 3; for (let k = 0; k < 3; k++) { rP[o + k] = V[i * 3 + k]; rN[o + k] = N[i * 3 + k]; rC[o + k] = K.mats[L[0]].lin[k]; k1[o + k] = K.mats[L[1]].lin[k]; k2[o + k] = K.mats[L[2] ?? L[1]].lin[k]; let q = -300; if (k < L.length) for (let z = 0; z < 3; z++) if (M3[i * 3 + z] == L[k]) { q = SS[i * 3 + z]; break } sc[o + k] = q } for (let k = 0; k < 4; k++) rM[e_ * 4 + k] = aM[v[0] * 4 + k]; rI[t * 3 + j] = e_++ } } }
-  let za = 1e9, zb = -1e9; for (let i = 2; i < V.length; i += 3) { if (V[i] < za) za = V[i]; if (V[i] > zb) zb = V[i] }
-  return { V, N, Q, I, mid, nv, nq, za, zb, r: { P: rP, N: rN, C: rC, M: rM, k1, k2, sc, I: rI, grens: ne > 0 } };
+  const ne = ran.length * 3, nt = nv + ne, rP = new Float32Array(nt * 3), i4 = () => new Int16Array(nt * 4), u4 = x => new Uint16Array(x ? nt * 4 : 0), rN = i4(), rC = u4(1), rM = i4(), k1 = u4(ne), k2 = u4(ne), m1 = new Int16Array(ne ? nt * 4 : 0), m2 = new Int16Array(ne ? nt * 4 : 0), sc = new Int16Array(ne ? nt * 4 : 0), rI = nt < 65536 ? Uint16Array.from(I) : I.slice(); let e_ = nv; rP.set(V);
+  for (let i = 0; i < nv; i++) { const a = i * 3, b = i * 4; for (let k = 0; k < 3; k++) { rN[b + k] = N[a + k] * 32767; rC[b + k] = col[a + k] * 65535 } rC[b + 3] = 65535; for (let k = 0; k < 4; k++) rM[b + k] = aM[b + k] * 256 }
+  if (ne) { for (const t of ran) { const v = [I[t * 3], I[t * 3 + 1], I[t * 3 + 2]], L = [...new Set(v.map(i => mid[i]))]; for (let j = 0; j < 3; j++) { const i = v[j], o = e_ * 4; rC[o + 3] = 65535; for (let k = 0; k < 3; k++) { rP[e_ * 3 + k] = V[i * 3 + k]; rN[o + k] = N[i * 3 + k] * 32767; rC[o + k] = K.mats[L[0]].lin[k] * 65535; k1[o + k] = K.mats[L[1]].lin[k] * 65535; k2[o + k] = K.mats[L[2] ?? L[1]].lin[k] * 65535; let q = -300; if (k < L.length) for (let z = 0; z < 3; z++) if (M3[i * 3 + z] == L[k]) { q = SS[i * 3 + z]; break } sc[o + k] = Math.max(-300, Math.min(300, q)) * 64 } for (let k = 0; k < 4; k++) { rM[o + k] = K.mats[L[0]].m[k] * 256; m1[o + k] = K.mats[L[1]].m[k] * 256; m2[o + k] = K.mats[L[2] ?? L[1]].m[k] * 256 } rI[t * 3 + j] = e_++ } } }
+  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < V.length; i++) { const a = i % 3; if (V[i] < lo[a]) lo[a] = V[i]; if (V[i] > hi[a]) hi[a] = V[i] }
+  return { V, N, Q, I, mid, nv, nq, lo, hi, telling, r: { P: rP, N: rN, C: rC, M: rM, k1, k2, m1, m2, sc, I: rI, grens: ne > 0 } };
 }
 
 // ---------- kijken waar je het model raakt ----------
@@ -327,55 +343,15 @@ function sample(p, x, y, z) { // wereldpunt, trilineair
   const u = X - i, v = Y - j, w = Z - k, s = a * b, n = (k * b + j) * a + i, f = p.f, l = (p, q, t) => p + (q - p) * t;
   return l(l(l(f[n], f[n + 1], u), l(f[n + a], f[n + a + 1], u), v), l(l(f[n + s], f[n + s + 1], u), l(f[n + s + a], f[n + s + a + 1], u), v), w);
 }
-function pick(parts, O, D) {
-  let best = null, T = 1e9; const cell = K.cell;
-  parts.forEach((p, id) => {
-    let a = 0, b = 1e9; for (let i = 0; i < 3; i++) { const l = (p.o[i] * cell - O[i]) / D[i], h = ((p.o[i] + p.n[i] - 1) * cell - O[i]) / D[i]; a = Math.max(a, Math.min(l, h)); b = Math.min(b, Math.max(l, h)) } if (a > b) return;
-    let t = a, prev = 1; while (t < b && t < T) { const f = sample(p, O[0] + D[0] * t, O[1] + D[1] * t, O[2] + D[2] * t); if (f < 0) { let lo = t - prev, hi = t; for (let k = 0; k < 8; k++) { const m = (lo + hi) / 2; sample(p, O[0] + D[0] * m, O[1] + D[1] * m, O[2] + D[2] * m) < 0 ? hi = m : lo = m } T = hi; best = id; break } prev = Math.max(cell * .6, f * .45); t += prev }
-  });
-  return best == null ? null : { id: best, t: T, p: O.map((v, i) => v + D[i] * T) };
-}
-
-// ---------- boetseren ----------
-function region(p, c, r) { const q = 1 / K.cell; return [c.map((v, a) => Math.max(1, Math.floor((v - r) * q) - p.o[a])), c.map((v, a) => Math.min(p.n[a] - 2, Math.ceil((v + r) * q) - p.o[a]))] }
-function room(p, c, r) { const q = 1 / K.cell, o = c.map(v => Math.floor((v - r) * q) - 9), t = c.map(v => Math.ceil((v + r) * q) + 10); if (o.every((v, a) => v >= p.o[a]) && t.every((v, a) => v <= p.o[a] + p.n[a])) return p; return Object.assign(p, grow(p, o, t)) }
-function redist(p, lo, hi) { // maak de afstanden rond het oppervlak weer kloppend
-  const [nx, ny] = p.n, sl = nx * ny, f = p.f, h = K.cell, B = band(); lo = lo.map((v, a) => Math.max(1, v - 2)); hi = hi.map((v, a) => Math.min(p.n[a] - 2, v + 2));
-  const w = hi.map((v, a) => v - lo[a] + 1); if (w.some(v => v < 1)) return; const fz = new Uint8Array(w[0] * w[1] * w[2]), g = new Float32Array(fz.length); let k = 0;
-  for (let z = lo[2]; z <= hi[2]; z++) for (let y = lo[1]; y <= hi[1]; y++) for (let x = lo[0]; x <= hi[0]; x++, k++) { const i = z * sl + y * nx + x, v = f[i], s = v < 0; const e = x == lo[0] || y == lo[1] || z == lo[2] || x == hi[0] || y == hi[1] || z == hi[2];
-    if (e) { fz[k] = 1; g[k] = v; continue }
-    if (f[i - 1] < 0 != s || f[i + 1] < 0 != s || f[i - nx] < 0 != s || f[i + nx] < 0 != s || f[i - sl] < 0 != s || f[i + sl] < 0 != s) { const G = Math.hypot(f[i + 1] - f[i - 1], f[i + nx] - f[i - nx], f[i + sl] - f[i - sl]) / (2 * h); fz[k] = 1; g[k] = G > 1.35 || G < .7 ? Math.max(-h, Math.min(h, v / Math.max(G, .2))) : v } else g[k] = s ? -B : B }
-  const X = w[0], Y = X * w[1];
-  for (let d = 0; d < 8; d++) { const sx = d & 1, sy = d & 2, sz = d & 4; for (let c = 1; c < w[2] - 1; c++) for (let b = 1; b < w[1] - 1; b++) for (let a = 1; a < w[0] - 1; a++) {
-    const i = (sz ? w[2] - 1 - c : c) * Y + (sy ? w[1] - 1 - b : b) * X + (sx ? w[0] - 1 - a : a); if (fz[i]) continue; const s = g[i] < 0 ? -1 : 1;
-    let p = Math.min(Math.abs(g[i - 1]), Math.abs(g[i + 1])), q = Math.min(Math.abs(g[i - X]), Math.abs(g[i + X])), r = Math.min(Math.abs(g[i - Y]), Math.abs(g[i + Y])), t; if (p > q) t = p, p = q, q = t; if (q > r) t = q, q = r, r = t; if (p > q) t = p, p = q, q = t;
-    let u = p + h; if (u > q) { u = (p + q + Math.sqrt(Math.max(0, 2 * h * h - (p - q) ** 2))) / 2; if (u > r) { const S = p + q + r; u = (S + Math.sqrt(Math.max(0, S * S - 3 * (p * p + q * q + r * r - h * h)))) / 3 } }
-    if (u < Math.abs(g[i])) g[i] = s * Math.min(u, B) } }
-  k = 0; for (let z = lo[2]; z <= hi[2]; z++) for (let y = lo[1]; y <= hi[1]; y++) for (let x = lo[0]; x <= hi[0]; x++, k++) f[z * sl + y * nx + x] = g[k];
-}
-function dab(p, tool, c, r, amt, d, sw) { // past deel p ter plaatse aan
-  room(p, c, r + (d ? Math.hypot(...d) : 0) + K.cell * 2); const [lo, hi] = region(p, c, r), [nx, ny] = p.n, sl = nx * ny, cell = K.cell, B = band(), w = hi.map((v, a) => v - lo[a] + 1); if (w.some(v => v < 1)) return;
-  const out = new Float32Array(w[0] * w[1] * w[2]), oc = tool == 'trek' ? new Uint8Array(out.length) : null; let k = 0;
-  for (let z = lo[2]; z <= hi[2]; z++) for (let y = lo[1]; y <= hi[1]; y++) for (let x = lo[0]; x <= hi[0]; x++, k++) {
-    const i = z * sl + y * nx + x, X = (x + p.o[0]) * cell, Y = (y + p.o[1]) * cell, Z = (z + p.o[2]) * cell, D = ((X - c[0]) ** 2 + (Y - c[1]) ** 2 + (Z - c[2]) ** 2) / (r * r); let v = p.f[i]; if (oc) oc[k] = p.c[i];
-    if (D < 1) { const q = (1 - D) ** 2;
-      if (tool == 'bol') v -= amt * q; else if (tool == 'duw') v += amt * q;
-      else if (tool == 'glad') { const a = (p.f[i - 1] + p.f[i + 1] + p.f[i - nx] + p.f[i + nx] + p.f[i - sl] + p.f[i + sl]) / 6; v += (a - v) * Math.min(1, q * 1.6) }
-      else if (tool == 'trek') { const a = X - d[0] * q, b = Y - d[1] * q, e = Z - d[2] * q; v = sample(p, a, b, e); const j = (Math.round(e / cell) - p.o[2]) * sl + (Math.round(b / cell) - p.o[1]) * nx + Math.round(a / cell) - p.o[0]; oc[k] = p.c[j] }
-      else if (tool == 'verf') { p.c[i] = sw; p.cm[i] = 255 } }
-    out[k] = v < -B ? -B : v > B ? B : v;
-  }
-  if (tool == 'verf') return; k = 0; for (let z = lo[2]; z <= hi[2]; z++) for (let y = lo[1]; y <= hi[1]; y++) for (let x = lo[0]; x <= hi[0]; x++, k++) { const i = z * sl + y * nx + x; p.f[i] = out[k]; if (oc && p.c[i] != oc[k]) { p.c[i] = oc[k]; p.cm[i] = 255 } }
-  redist(p, lo, hi);
-}
-
 function xform(p, M, s, c) { // draai (M, kolommen) en schaal rond punt c
   const cell = K.cell, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], ap = (v) => [0, 1, 2].map(i => (M[0][i] * v[0] + M[1][i] * v[1] + M[2][i] * v[2]) * s + c[i]);
   for (let k = 0; k < 8; k++) { const q = ap([0, 1, 2].map(a => (p.o[a] + (k >> a & 1) * (p.n[a] - 1)) * cell - c[a])); q.forEach((v, a) => { lo[a] = Math.min(lo[a], v); hi[a] = Math.max(hi[a], v) }) }
   const o = lo.map(v => Math.floor(v / cell) - 1), n = hi.map((v, a) => Math.ceil(v / cell) + 2 - o[a]), N = n[0] * n[1] * n[2]; if (N > 3e7) throw Error('groot'); const f = new Float32Array(N), C = new Uint8Array(N), C2 = new Uint8Array(N), CM = new Uint8Array(N).fill(255), B = band(); let i = 0;
   for (let z = 0; z < n[2]; z++) for (let y = 0; y < n[1]; y++) for (let x = 0; x < n[0]; x++, i++) { const d = [(o[0] + x) * cell - c[0], (o[1] + y) * cell - c[1], (o[2] + z) * cell - c[2]], q = M.map((m, a) => (m[0] * d[0] + m[1] * d[1] + m[2] * d[2]) / s + c[a]), v = sample(p, ...q); f[i] = Math.max(-B, Math.min(B, v * s)); if (v < B) { labels(p, q[0] / cell - p.o[0], q[1] / cell - p.o[1], q[2] / cell - p.o[2]); C[i] = LL[0]; C2[i] = LS_[1] > -255 ? LL[1] : LL[0]; CM[i] = Math.max(0, Math.min(255, (LS_[0] - Math.max(LS_[1], -LS_[0])) / 2 * s)) } }
-  return { o, n, f, c: C, c2: C2, cm: CM };
+  return { o, n, f, c: C, c2: C2, cm: CM, mg: p.mg * Math.min(1, s) };
 }
+const stalen = (b, k, k2) => b == 'regenboog' ? BOOG.map(c => swatch(c, b)) : BR[b].twee && BR[b].pat ? [swatch(k, b), swatch(k2, b)] : b == 'sticker' ? [swatch('#0c0c0e', b, 1), swatch('#ffffff', b, 1), swatch(k2, b), swatch(k, b)] : b == 'graffiti' ? [swatch(k2, b, 1), swatch(k, b)] : [swatch(k, b)];
+const streekUit = o => { const b = o.pen; return { brush: b, fill: o.vorm == 'lijn' ? 'lijn' : o.vul, pts: o.pts, loops: o.loops, closed: o.dicht, vast: o.vast, set: o.set, seed: o.seed, stempel: o.stempel, plat: o.plat, sw: stalen(b, o.kleur, o.kleur2) } };
 
 // ---------- exporteren ----------
 const enc = new TextEncoder();
@@ -401,7 +377,7 @@ function toSTL(ms, mm, liggend) { // in millimeter, Z omhoog
   let n = 0, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const m of ms) { n += m.nq * 2; for (let k = 0; k < m.nv * 3; k++) { const a = k % 3; lo[a] = Math.min(lo[a], m.V[k]); hi[a] = Math.max(hi[a], m.V[k]) } }
   const s = mm / Math.max(...hi.map((v, a) => v - lo[a])), out = new ArrayBuffer(84 + n * 50), dv = new DataView(out); dv.setUint32(80, n, true); let o = 84;
   const P = (m, i) => { const x = (m.V[i * 3] - lo[0]) * s, y = (m.V[i * 3 + 1] - lo[1]) * s, z = (m.V[i * 3 + 2] - lo[2]) * s; return liggend ? [x, y, z] : [x, (hi[2] - lo[2]) * s - z, y] };
-  for (const m of ms) for (let t = 0; t < m.nq * 2; t++) { const a = P(m, m.I[t * 3]), b = P(m, m.I[t * 3 + 1]), c = P(m, m.I[t * 3 + 2]), u = b.map((v, i) => v - a[i]), v = c.map((q, i) => q - a[i]); let N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...N) || 1; for (const q of [N.map(v => v / l), a, b, c]) for (const v of q) { dv.setFloat32(o, v, true); o += 4 } o += 2 }
+  for (const m of ms) for (let t = 0; t < m.nq * 2; t++) { const a = P(m, m.I[t * 3]), b = P(m, m.I[t * 3 + 1]), c = P(m, m.I[t * 3 + 2]), u = b.map((v, i) => v - a[i]), v = c.map((q, i) => q - a[i]); let N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = hyp(...N) || 1; for (const q of [N.map(v => v / l), a, b, c]) for (const v of q) { dv.setFloat32(o, v, true); o += 4 } o += 2 }
   return { data: new Uint8Array(out), maat: hi.map((v, a) => (v - lo[a]) * s) };
 }
 function zip(files) {
@@ -421,13 +397,13 @@ async function toPDF(pages) { // pagina's: { w, h (mm), canvas }
 
 // ---------- bewaren ----------
 async function pack(parts, extra) {
-  const H = enc.encode(JSON.stringify({ kneed: 2, cell: K.cell, sw: K.sw, extra, parts: parts.map(p => ({ o: p.o, n: p.n })) })), hl = new Uint32Array([H.length]), B = band(), body = [new Uint8Array(hl.buffer), H];
+  const H = enc.encode(JSON.stringify({ kneed: 2, cell: K.cell, sw: K.sw, extra, parts: parts.map(p => ({ o: p.o, n: p.n, mg: p.mg, laag: p.laag })) })), hl = new Uint32Array([H.length]), B = band(), body = [new Uint8Array(hl.buffer), H];
   for (const p of parts) { const q = new Int16Array(p.f.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(p.f[i] / B * 32000); body.push(new Uint8Array(q.buffer), p.c, p.c2, p.cm) }
   return new Response(new Blob(body).stream().pipeThrough(new CompressionStream('gzip'))).blob();
 }
 async function unpack(blob) {
   const u = new Uint8Array(await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), hl = new Uint32Array(u.slice(0, 4).buffer)[0], H = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + hl))); if (H.kneed != 2) throw Error('onbekend');
   K.cell = H.cell; const map = H.sw.map(s => swatch(/^#[0-9a-f]{6}$/i.test(s.hex) ? s.hex : '#888888', BR[s.br] ? s.br : 'klei', s.plat)); let o = 4 + hl; const B = band();
-  return { extra: H.extra, parts: H.parts.map(p => { const N = p.n[0] * p.n[1] * p.n[2], q = new Int16Array(u.slice(o, o + N * 2).buffer), f = new Float32Array(N); for (let i = 0; i < N; i++) f[i] = q[i] / 32000 * B; o += N * 2; const [c, c2, cm] = [0, 1, 2].map(() => { const a = u.slice(o, o + N); o += N; return a }); for (let i = 0; i < N; i++) { c[i] = map[c[i]] ?? 0; c2[i] = map[c2[i]] ?? 0 } return { o: p.o, n: p.n, f, c, c2, cm } }) };
+  return { extra: H.extra, parts: H.parts.map(p => { const N = p.n[0] * p.n[1] * p.n[2], q = new Int16Array(u.slice(o, o + N * 2).buffer), f = new Float32Array(N); for (let i = 0; i < N; i++) f[i] = q[i] / 32000 * B; o += N * 2; const [c, c2, cm] = [0, 1, 2].map(() => { const a = u.slice(o, o + N); o += N; return a }); for (let i = 0; i < N; i++) { c[i] = map[c[i]] ?? 0; c2[i] = map[c2[i]] ?? 0 } return { o: p.o, n: p.n, f, c, c2, cm, mg: p.mg || 13 * K.cell, laag: p.laag || 1 } }) };
 }
-if (typeof module != 'undefined') module.exports = { K, BR, swatch, buildMaps, raster, merge, cut, grow, touches, mesh, pick, toOBJ, toGLB, toSTL, zip, toPDF, pack, unpack, leeg, sample, xform, dab };
+if (typeof module != 'undefined') module.exports = { K, BR, BOOG, swatch, stalen, streekUit, buildMaps, raster, snij, merge, cut, grow, touches, mesh, toOBJ, toGLB, toSTL, zip, toPDF, pack, unpack, sample, xform, band };

@@ -4,7 +4,7 @@ Tekentool in de browser. Je tekent in 2D met penselen die eruitzien als chroom, 
 
 ## Openen
 
-Dubbelklik op `dist/kneed.html`. Dat is één bestand dat zonder internet werkt, op computer en tablet. Je tekening wordt vanzelf bewaard in de browser.
+Dubbelklik op `dist/kneed.html`. Dat is één bestand dat zonder internet werkt, op computer en tablet (niet op telefoon). Je tekening wordt vanzelf bewaard in de browser.
 
 ## Wat deze eerste versie moet uitwijzen
 
