@@ -1,0 +1,55 @@
+# De code van Kneed
+
+## Hoe een streek ontstaat
+
+1. De lijn wordt gladgestreken (`Rustige hand`) en krijgt per punt een dikte, met pendruk als je een pen gebruikt.
+2. Van die lijn maakt de motor een afstandsveld: een fijn 3D-raster dat voor elk punt zegt hoe ver het oppervlak is. Penselen vervormen dat veld.
+3. Streken smelten samen in dat raster. Alleen het geraakte stuk verandert.
+4. Daaruit komt een net van vierhoeken. Elk punt schuift nog precies op het oppervlak.
+
+Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intussen een voorproefje. Zodra je stilzit, stapelt het tot 28 beelden met een licht verschoven lamp, voor zachte schaduwen en gladde randen.
+
+## Bestanden
+
+| Bestand | Wat |
+|---|---|
+| `src/engine.js` | van streek naar volume naar net, en alle exportformaten |
+| `src/werker.js` | houdt de tekening bij op de achtergrond: tegels, lagen, terug en opnieuw, bewaren |
+| `src/letters.js` | van letters naar omtrek en hartlijn, en meten of je ze nog leest |
+| `src/app.js` | beeld, invoer, knoppen |
+| `src/tekst.js` | tabblad Tekst: woorden, stijlen, lettertypes |
+| `src/alfabet.js` | het eigen alfabet van Kneed |
+| `src/kneden.js` | tabblad Kneden: gereedschap en het directe voorproefje |
+| `src/vervorm.js` | het rekenwerk achter het kneden |
+| `src/engels.js` | elke tekst als Nederlands\|Engels, en de taalknop |
+| `src/voorbeelden.js` | klare vormen en de voorbeelden |
+| `src/index.html` | opmaak |
+| `src/hdri/` | de HDRI-foto's, omgezet naar kleine webp-bestanden |
+| `build.py` | maakt `dist/kneed.html` (alles in één) en `dist/web.html` (three.js via cdnjs) |
+| `test/smelt.js` | kijkt bij elk penseel of streken echt één geheel worden, zonder streep of gat in de rand |
+| `test/plaatjes.js` | kijkt of elk penseel en elke vorm een eigen plaatje heeft |
+| `tools/plaatjes.py` | bakt de plaatjes van penselen en voorbeelden (vraagt Playwright en Pillow) |
+| `test/alles.sh` | draait alle testen tegelijk, in ongeveer een halve minuut |
+| `test/lezen.js` | meet of een woord leesbaar blijft in elk penseel |
+| `test/letters.js` | rekent de omtrek en hartlijn van letters na |
+| `test/net.js` | kijkt of elk penseel een gesloten net geeft |
+| `test/instellingen.js` | zet alle creatieve schuiven op uiterste standen en kijkt of het net gesloten blijft |
+| `test/werker.js` | tekent op alle kanten en kijkt of terug en opnieuw exact kloppen |
+| `test/lagen.js` | lagen en groepen: volgorde, samenvoegen, kopie, weg, terug |
+| `test/kneden.js` | elk kneedgereedschap: vorm klopt, net blijft gesloten, terug is exact |
+| `test/vol.js` | vult elk penseel een vorm echt op |
+| `test/taal.js` | heeft elke tekst een Engelse vertaling |
+| `test/groot.js` | heel dikke, grote streken worden nooit geweigerd |
+| `test/naden.js` | een penseel mag zijn eigen rand niet uitwissen |
+| `test/vloei.js` | bij "Loopt over" gaan kleur en glans zonder sprong in elkaar over |
+| `test/leggen.js` | rij, krans, kader en patroon blijven netjes liggen, met elke vorm |
+| `test/effect.js` | gloed, rand en schaduw rekenen juist |
+| `test/hdri.js` | leest een nagemaakte HDRI en weigert kapotte bestanden |
+
+## Bouwen en testen
+
+Bouwen: `python build.py`. Testen: `node test/<naam>.js`. `net.js` en `instellingen.js` kun je in stukken tegelijk draaien: `node test/net.js 0 4` doet het eerste kwart.
+
+## Bronnen
+
+De HDRI-foto's komen van [Poly Haven](https://polyhaven.com) (CC0): studio_small_09, neon_photostudio, meadow_2, spruit_sunrise, venice_sunset, belfast_sunset_puresky, moonlit_golf en qwantani_moon_noon_puresky. Gebruikt [three.js](https://threejs.org) r128 (MIT, zie [`vendor/`](../vendor)).
