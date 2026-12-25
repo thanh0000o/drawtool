@@ -1,10 +1,25 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-donker.svg"><img src="docs/logo.svg" width="200" alt="Kneed"></picture>
+<div align="center">
 
-Kneed is een tekentool waarin elke streek 3D is. Je tekent plat, met penselen die eruitzien als chroom, klei, glas of bot. Daarna draai je je tekening rond, duw en trek je eraan zoals aan klei, en neem je ze mee naar Blender of een 3D-printer.
+<img src="docs/logo.svg" width="340" alt="Kneed">
 
-Het werkt in je browser op computer of tablet, in het Nederlands en het Engels. Je hoeft niets te installeren en het werkt zonder internet.
+<img alt="status: in development" src="https://img.shields.io/badge/status-in_development-e01460?style=flat&labelColor=4a4a4a">
+<img alt="runs in: your browser" src="https://img.shields.io/badge/runs_in-your_browser-2338c4?style=flat&labelColor=4a4a4a">
+<img alt="export: OBJ, GLB, STL, PNG, PDF" src="https://img.shields.io/badge/export-OBJ_·_GLB_·_STL_·_PNG_·_PDF-dcb548?style=flat&labelColor=4a4a4a">
 
-[Read this in English](README.md)
+<a href="README.md"><img alt="Read in English" src="https://img.shields.io/badge/Read_in_English-2338c4?style=for-the-badge"></a>
+<a href="README.nl.md"><img alt="Lees in het Nederlands" src="https://img.shields.io/badge/Lees_in_het_Nederlands-e01460?style=for-the-badge"></a>
+
+**Teken plat, krijg echt 3D.**
+<br>
+*Draw flat, get real 3D.*
+
+</div>
+
+---
+
+Kneed is een tekentool voor computer en tablet. Je tekent met penselen die eruitzien als chroom, klei, glas of bot, en elke streek is een echte 3D-vorm. Draai je tekening rond, duw en trek eraan zoals aan klei, en neem ze mee naar Blender of een 3D-printer.
+
+Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te installeren en het werkt zonder internet.
 
 ## Beginnen
 

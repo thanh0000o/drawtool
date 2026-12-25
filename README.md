@@ -1,10 +1,25 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/logo-donker.svg"><img src="docs/logo.svg" width="200" alt="Kneed"></picture>
+<div align="center">
 
-Kneed is a drawing tool where every stroke is 3D. You draw flat, with brushes that look like chrome, clay, glass or bone. Then you turn your drawing around, push and pull it like clay, and take it to Blender or a 3D printer.
+<img src="docs/logo.svg" width="340" alt="Kneed">
 
-It runs in your browser on a computer or tablet, in English and Dutch. You don't install anything and it works offline.
+<img alt="status: in development" src="https://img.shields.io/badge/status-in_development-e01460?style=flat&labelColor=4a4a4a">
+<img alt="runs in: your browser" src="https://img.shields.io/badge/runs_in-your_browser-2338c4?style=flat&labelColor=4a4a4a">
+<img alt="export: OBJ, GLB, STL, PNG, PDF" src="https://img.shields.io/badge/export-OBJ_·_GLB_·_STL_·_PNG_·_PDF-dcb548?style=flat&labelColor=4a4a4a">
 
-[Lees dit in het Nederlands](README.nl.md)
+<a href="README.md"><img alt="Read in English" src="https://img.shields.io/badge/Read_in_English-2338c4?style=for-the-badge"></a>
+<a href="README.nl.md"><img alt="Lees in het Nederlands" src="https://img.shields.io/badge/Lees_in_het_Nederlands-e01460?style=for-the-badge"></a>
+
+**Draw flat, get real 3D.**
+<br>
+*Teken plat, krijg echt 3D.*
+
+</div>
+
+---
+
+Kneed is a drawing tool for computer and tablet. You draw with brushes that look like chrome, clay, glass or bone, and every stroke is a real 3D shape. Turn your drawing around, push and pull it like clay, and take it to Blender or a 3D printer.
+
+It runs in your browser, in English and Dutch. You don't install anything and it works offline.
 
 ## Get started
 
