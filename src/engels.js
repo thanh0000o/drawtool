@@ -72,7 +72,13 @@ Sneltoetsen en gebaren|Shortcuts and gestures
 Taal|Language
 Gereedschap|Tool
 Tik een deel aan. Dan kun je het verplaatsen, draaien of een andere kleur geven.|Tap a part. Then you can move it, turn it or give it another color.
-Wat sleep je|What you drag
+Wat kies je|What you pick
+Tik op een streek die je al getekend hebt. Je kunt ze dikker maken, een andere kleur of een ander penseel geven.|Tap a stroke you already drew. You can make it thicker or give it another color or brush.
+Verwijder deze streek|Delete this stroke
+Kies links een andere dikte, kleur of penseel, of sleep de streek.|Pick another thickness, color or brush on the left, or drag the stroke.
+Tik een streek aan.|Tap a stroke.
+Dit is tekst. Kies bovenaan Tekst om ze aan te passen.|This is text. Choose Text at the top to change it.
+Dit deel kent zijn streken niet meer, het komt uit een oudere tekening. Je kunt het wel als deel aanpassen.|This part no longer knows its strokes, it comes from an older drawing. You can still change it as a part.
 Deel|Part
 Laag|Layer
 Groep|Group

@@ -51,7 +51,7 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 
 Kneed is nog in ontwikkeling. Het is niet gemaakt voor gsm en nog niet getest op een echte iPad.
 
-Een streek kun je achteraf niet hertekenen, wel nog kneden, verplaatsen, draaien en kleuren.
+Een getekende streek kun je achteraf dikker maken, verplaatsen of een andere kleur of een ander penseel geven. De lijn zelf hertekenen kan niet. Bij tekeningen van voor deze versie kan dat alleen per deel.
 
 ## Code
 

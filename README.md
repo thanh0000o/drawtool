@@ -51,7 +51,7 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 
 Kneed is still in development. It isn't made for phones and hasn't been tested on a real iPad yet.
 
-You can't redraw a stroke afterwards, but you can still sculpt, move, turn and recolor it.
+You can make a stroke thicker, move it, or give it another color or brush after you drew it. You can't redraw the line itself. In drawings made before this version, this only works per part.
 
 ## Code
 

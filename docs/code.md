@@ -7,7 +7,7 @@
 3. Streken smelten samen in dat raster. Alleen het geraakte stuk verandert.
 4. Daaruit komt een net van vierhoeken. Elk punt schuift nog precies op het oppervlak.
 
-Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intussen een voorproefje. Zodra je stilzit, stapelt het tot 28 beelden met een licht verschoven lamp, voor zachte schaduwen en gladde randen.
+Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intussen een voorproefje. Elk deel onthoudt uit welke streken het gemaakt is. Verander je later een streek, dan speelt de werker die stappen opnieuw af vanaf dat punt. Zodra je stilzit, stapelt het tot 28 beelden met een licht verschoven lamp, voor zachte schaduwen en gladde randen.
 
 ## Bestanden
 
@@ -37,6 +37,7 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `test/net.js` | kijkt of elk penseel een gesloten net geeft |
 | `test/instellingen.js` | zet alle creatieve schuiven op uiterste standen en kijkt of het net gesloten blijft |
 | `test/werker.js` | tekent op alle kanten en kijkt of terug en opnieuw exact kloppen |
+| `test/streek.js` | verandert streken achteraf: zonder wijziging komt er precies hetzelfde uit, en wat erop ligt gaat mee |
 | `test/lagen.js` | lagen en groepen: volgorde, samenvoegen, kopie, weg, terug |
 | `test/kneden.js` | elk kneedgereedschap: vorm klopt, net blijft gesloten, terug is exact |
 | `test/vol.js` | vult elk penseel een vorm echt op |
