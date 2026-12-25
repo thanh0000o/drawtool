@@ -1,6 +1,6 @@
 // Een penseel mag zijn eigen rand niet uitwissen, bij geen enkele maat van het raster, en de spuitbus mengt verf zonder de vorm eronder te raken.
 const fs=require('fs'),src=['engine.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
-const uit=[],zelf={postMessage:m=>uit.push(m)},M=new Function('zelf',src+'\nreturn { K, BR, bouw, parts: () => parts }')(zelf),zend=(t,d={})=>zelf.onmessage({data:{t,...d}}),E1={a:1,b:0,c:0,d:1,x:0,y:0};let fout=0;const eis=(ok,naam,w='')=>{if(!ok)fout++;console.log((ok?'goed ':'FOUT ')+naam,w)};
+const uit=[],zelf={postMessage:m=>uit.push(m)},M=new Function('zelf',src+'\nreturn { K, BR, bouw, merge, parts: () => parts }')(zelf),zend=(t,d={})=>zelf.onmessage({data:{t,...d}}),E1={a:1,b:0,c:0,d:1,x:0,y:0};let fout=0;const eis=(ok,naam,w='')=>{if(!ok)fout++;console.log((ok?'goed ':'FOUT ')+naam,w)};
 const lijn=(a,b)=>Array.from({length:40},(_,i)=>[a[0]+(b[0]-a[0])*i/39,a[1]+(b[1]-a[1])*i/39,0,1]),o=(pen,a,b,x={})=>{const B=M.BR[pen];return{pen,vul:'lijn',stapel:'samen',pts:lijn(a,b),dicht:false,vast:false,kleur:B.kleur,kleur2:B.kleur2||'#ffffff',seed:3,leg:true,laag:1,...x,set:{...B.set,begin:'rond',einde:'rond'}}};
 const A=[[-.5,-.2],[.5,.2]],C=[[-.5,.2],[.5,-.2]],links=(p,wel)=>{let n=0;const c=M.K.cell;for(let i=0;i<p.f.length;i++)if(p.f[i]<0&&(p.o[0]+i%p.n[0])*c<-.25&&(p.o[1]+Math.floor(i/p.n[0])%p.n[1])*c<0&&wel(M.K.sw[p.c[i]]))n++;return n};
 for(const cell of [.0045,.0075,.008])for(const pen of ['omlijn','marker','trap']){M.K.cell=cell;const z=s=>s.hex==M.BR[pen][pen=='trap'?'kleur':'kleur2'],een=links(M.bouw([o(pen,...A)])[0],z),twee=links(M.bouw([o(pen,...A),o(pen,...C)])[0],z);eis(een>50&&twee>=een*(pen=='trap'?.85:.98),`${pen} houdt zijn rand bij ${cell}`,een+' '+twee)}
@@ -8,4 +8,8 @@ M.K.cell=.008;const S=M.bouw([o('spuit',...A,{kleur:'#ff0000'}),o('spuit',...C,{
 zend('nieuw',{cell:.008});zend('streek',{o:o('klei',[-.5,0],[.5,0]),Ts:[E1]});const som=p=>p.f.reduce((a,v)=>a+v,0),voor=som(M.parts()[0]);zend('streek',{o:o('spuit',[0,-.4],[0,.4]),Ts:[E1]});const D=M.parts(),k=D.find(p=>M.BR[M.K.sw[p.kop].br].naam=='Klei');
 eis(D.length==2&&Math.abs(som(k)-voor)<1e-3,'spuiten laat de vorm heel');eis(k.vk&&k.vk.some(v=>v>>>24>200),'en kleurt de klei');
 zend('terug');eis(M.parts().length==1&&!M.parts()[0].vk,'terug haalt de verf weg');
+// Een bobbelig materiaal tegen een glad: de grens is bijna een rechte lijn van 60 cellen en volgt niet elk bobbeltje. En een kleurverloop over zichzelf krijgt een zachte naad.
+{const n=[60,60,12],h=M.K.cell,vak=(kleur,f)=>{const N=n[0]*n[1]*n[2];return{o:[0,0,0],n,mg:16*h,f:Float32Array.from({length:N},(_,i)=>f(i%60,(i/60|0)%60)*h),c:new Uint8Array(N).fill(kleur),c2:new Uint8Array(N).fill(kleur),cm:new Uint8Array(N).fill(255)}},r=M.merge(vak(0,(x,y)=>y-30+5*Math.sin(x*1.3)*Math.cos(y*1.1+x*.4)),vak(1,(x,y)=>30-y),0,0,null,-1,0,null,8*h);
+let lengte=0;for(let y=8;y<52;y++)for(let x=0;x<59;x++){const i=(6*60+y)*60+x;lengte+=(r.c[i]!=r.c[i+1])+(r.c[i]!=r.c[i+60])}eis(lengte>=59&&lengte<75,'gladde grens tussen twee materialen',lengte)}
+const mm=M.bouw([o('marmer',...A),o('marmer',...C,{kleur:'#e0531f'})])[0];eis(mm.vk&&mm.vk.some(v=>v>>>24>200),'marmer over marmer loopt zacht over');
 console.log(fout?fout+' fouten':'alles goed');process.exitCode=fout?1:0;

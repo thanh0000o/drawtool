@@ -15,8 +15,7 @@ const GEREI = {
 }, KD = { g: 'trek', r: 35, k: 50, z: 70, om: false, ...LS.get('kneed', {}) }; if (!GEREI[KD.g]) KD.g = 'trek';
 const KR = [], uKneed = { uKr: { value: Array.from({ length: 48 }, () => new THREE.Vector4) }, uKa: { value: Array.from({ length: 32 }, () => new THREE.Vector4) }, uKb: { value: Array.from({ length: 32 }, () => new THREE.Vector4) }, uKg: { value: new THREE.Vector4 }, uKv: { value: new THREE.Vector4(0, 2, 1, 0) }, uKi: { value: new Int32Array(4) } }; // KR = de grepen die nog niet helemaal uitgerekend zijn, de eerste staat op het scherm
 const KNEED_GL = `
-#ifdef KNEED
-uniform vec4 uKr[48],uKa[32],uKb[32],uKg,uKv;uniform ivec4 uKi;
+uniform int uKn;uniform vec4 uKr[48],uKa[32],uKb[32],uKg,uKv;uniform ivec4 uKi;
 float kS(vec3 x,float R,out vec3 g){float r=length(x),t=(r/R-uKv.x)/(1.-uKv.x);g=vec3(0.);if(t>=1.)return 0.;if(t<=0.)return 1.;float b=1.-t*t;g=x*(-2.*uKv.y*t*pow(b,uKv.y-1.)/(R*(1.-uKv.x)*max(r,1e-6)));return pow(b,uKv.y);}
 vec3 kH(vec3 n,vec3 u,vec3 g){return (1.+dot(u,g))*n-g*dot(u,n);}
 void kneed(inout vec3 p,inout vec3 no){vec3 w=p+modelMatrix[3].xyz,pl=vec3(1.,1.,float(uKi.w));
@@ -29,11 +28,10 @@ else if(uKi.z==3){m=normalize(m);s=kS((q+m*d.x*s-c)*pl,uKa[i].w,g);q+=m*d.x*s;m-
 else if(uKi.z==4){float h=dot(q,d)-uKb[i].w;if(h>0.){s=min(1.,s*uKv.z);q-=d*h*s;m=normalize(mix(normalize(m),d,s));}}
 else if(uKi.z==6){float L=length(d);vec3 e=d/max(L,1e-6);float h=dot(e,q-c);m=kH(m,e,L*(s*e+h*g));q+=e*L*h*s;}}
 m=normalize(m);no=A.xyz*m.x+B.xyz*m.y+C.xyz*m.z;w=A.xyz*(q.x+A.w)+B.xyz*(q.y+B.w)+C.xyz*(q.z+C.w);}
-p=w-modelMatrix[3].xyz;}
-#endif`;
-const kstof = stof.clone(); kstof.onBeforeCompile = stof.onBeforeCompile; // zelfde materiaal, met het vervormen erbij; de gewone tekening betaalt er niets voor
+p=w-modelMatrix[3].xyz;}`;
+const kstof = stof.clone(); kstof.onBeforeCompile = s => { stof.onBeforeCompile(s); s.uniforms.uKn = { value: 1 } }; kstof.customProgramCacheKey = stof.customProgramCacheKey = () => 'kneed'; // zelfde materiaal en zelfde programma op de videokaart, alleen staat het vervormen hier aan
 function kneedToon() {
-  const aan = T.modus == 'kneed' || KR.length, G = KR[0]; if (aan) { const v = stof.version; THREE.MeshPhysicalMaterial.prototype.copy.call(kstof, stof); kstof.defines.KNEED = ''; if (kstof.van != v) { kstof.van = v; kstof.needsUpdate = true } }
+  const aan = T.modus == 'kneed' || KR.length, G = KR[0]; if (aan) { const v = stof.version; THREE.MeshPhysicalMaterial.prototype.copy.call(kstof, stof); if (kstof.van != v) { kstof.van = v; kstof.needsUpdate = true } }
   for (const p of delen) { const m = aan && (!G || p.laag == G.laag) ? kstof : stof; for (const t of deelG.get(p.id)?.children || []) if (t.material != m && !vorst) t.material = m }
   const i = uKneed.uKi.value; vuil = true; if (!G) { i[0] = i[1] = 0; return } const S = [...G.weg.flatMap(w => w.S), ...G.wacht].slice(0, 32), g = uKneed.uKg.value; i[0] = G.t == 5 ? 0 : Math.min(16, G.Ts.length); i[1] = S.length; i[2] = G.t; i[3] = G.m.kant ? 0 : 1; if (!S.length) return;
   G.Ts.slice(0, 16).forEach((T, k) => { const A = T.as || G.m.as || G.as, [a, b, c] = [0, 1, 2].map(n => uKneed.uKr.value[k * 3 + n]); a.set(...[0, 1, 2].map(j => T.a * A[0][j] + T.b * A[1][j]), T.a * T.x + T.b * T.y); b.set(...[0, 1, 2].map(j => T.c * A[0][j] + T.d * A[1][j]), T.c * T.x + T.d * T.y); c.set(...A[2], T.z || 0) });

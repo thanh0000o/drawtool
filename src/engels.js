@@ -45,14 +45,14 @@ Stijgen|Rise
 Sterkte|Strength
 Links of rechts groter|Left or right bigger
 Boven of onder breder|Top or bottom wider
-1. Typ je woord|1. Type your word
+1. Typ je tekst|1. Type your text
 2. Kies een stijl|2. Pick a style
 3. Kies een lettertype|3. Pick a font
 Dit lettertype heeft alleen hoofdletters.|This font only has capitals.
 4. Buig het woord|4. Bend the word
 5. Werk de letters af|5. Finish the letters
 Zet de vorm terug|Reset the shape
-Tik een letter aan, hier of op het vel, om alleen die te veranderen.|Tap a letter, here or on the sheet, to change only that one.
+Tik een letter aan op het vel om alleen die te veranderen.|Tap a letter on the sheet to change only that one.
 Wat wil je doen|What do you want to do
 Teken|Draw
 Kneden|Sculpt
@@ -94,7 +94,14 @@ Diepte|Depth
 Andersom|Reverse
 Woord|Word
 Typ een woord|Type a word
-Nieuw woord|New word
+Nieuwe tekst erbij|Add another text
+Typ je tekst. Enter begint een nieuwe regel.|Type your text. Enter starts a new line.
+Je tekst|Your text
+Uitlijnen|Align
+Midden|Center
+Gewone tekst|Plain text
+Ruimte tussen regels|Line spacing
+Recht|Straight
 Letters|Letters
 Stijl|Style
 Verras me|Surprise me
@@ -223,6 +230,25 @@ Links|Left
 Boven|Top
 Onder|Bottom
 Lijn klaar|Finish line
+Strak|Clean
+Strak: maakt je lijnen recht en je vormen zuiver (R)|Clean: makes your lines straight and your shapes pure (R)
+Help mij strak tekenen|Help me draw clean
+Teken los uit de hand. Een lijn wordt recht, een cirkel rond, en alles klikt netjes aan elkaar.|Draw loosely by hand. A line becomes straight, a circle round, and everything snaps together.
+Strak tekenen aan of uit|Clean drawing on or off
+Je laatste vorm|Your last shape
+Punten verslepen|Move points
+Klaar|Done
+Maak rond|Make round
+Maak hoekig|Make angular
+Toch mijn eigen lijn|Keep my own line
+Zet je eigen lijn terug, zoals je ze tekende|Bring back your own line, the way you drew it
+Boog|Arc
+Vloeiende lijn|Smooth line
+Hoekige lijn|Angular line
+Driehoek|Triangle
+Veelhoek|Polygon
+Ovaal|Oval
+Sleep een punt om je vorm aan te passen. Teken ernaast om verder te gaan.|Drag a point to adjust your shape. Draw next to it to continue.
 Uitzoomen|Zoom out
 Inzoomen|Zoom in
 Alles tonen|Show all
@@ -369,7 +395,7 @@ Tik een deel aan.|Tap a part.
 Tik op je tekening om penseel en kleur over te nemen.|Tap your drawing to pick up brush and color.
 Kies een licht en een achtergrond. Sleep om te schuiven.|Choose a light and a background. Drag to pan.
 Sleep aan je letters. Zet Trekken uit om het woord te verplaatsen.|Drag your letters. Turn off pulling to move the word.
-Typ een woord en tik een stijl aan.|Type a word and tap a style.
+Typ je tekst. Hou hem gewoon, of tik een stijl aan.|Type your text. Keep it plain, or tap a style.
 Tik een letter aan om alleen die te veranderen. Sleep om te verplaatsen.|Tap a letter to change only that one. Drag to move.
 Kies een vorm. Daarna sleep je ze op zijn plek.|Choose a shape. Then drag it into place.
 Tik voor elk punt. Tik nog eens op het laatste punt om te stoppen, of op het eerste om te sluiten.|Tap for each point. Tap the last point again to stop, or the first one to close.

@@ -24,3 +24,8 @@ console.log(fout?fout+' FOUT':'alles klopt');process.exitCode=fout?1:0;
   for(let y=20;y<130;y++)for(let x=20;x<130;x++)if(x<50||x>=100||y<50||y>=100)A[y*w+x]=255;for(let y=0;y<20;y++)for(let x=60;x<90;x++)A[(y+1)*w+x]=255;
   const V=L.oksels(A,w,h,14),n=a=>a.reduce((s,v)=>s+(v>127),0),ok=L.contouren(V,w,h).length==2&&V[75*w+75]<128&&V[55*w+55]<128&&n(V)>n(A)&&L.hoeken(L.contouren(A,w,h),150,15).length>=4;console.log(ok?'goed oksels en hoeken':'FOUT oksels en hoeken');if(!ok)process.exitCode=1;
 }
+{ // de rand van gewone tekst: een knikkerige cirkel wordt rond, een vierkant houdt scherpe hoeken
+  const {rondGlad}=new Function('hyp',require('fs').readFileSync(__dirname+'/../src/letters.js','utf8').replace(/\nif \(typeof module.*\n?$/,'\n')+'\nreturn {rondGlad}')(Math.hypot),r=p=>Math.hypot(...p),af=L=>Math.max(...L.map(r))-Math.min(...L.map(r));
+  const C=Array.from({length:200},(_,i)=>{const s=50+(i%2?.12:-.12);return[s*Math.cos(i*.031416),s*Math.sin(i*.031416)]}),V=[];for(const [a,b] of [[[0,0],[40,0]],[[40,0],[40,40]],[[40,40],[0,40]],[[0,40],[0,0]]])for(let i=0;i<40;i++)V.push([a[0]+(b[0]-a[0])*i/40,a[1]+(b[1]-a[1])*i/40]);
+  const c=af(rondGlad(C)),W=rondGlad(V),h=[0,40,80,120].every(i=>r([W[i][0]-V[i][0],W[i][1]-V[i][1]])<1e-9),ok=af(C)>.2&&c<.02&&h;console.log(ok?'goed gladde ronding, scherpe hoek':'FOUT gladde ronding',c.toFixed(3),h);if(!ok)process.exitCode=1;
+}

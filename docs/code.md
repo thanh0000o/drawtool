@@ -17,7 +17,8 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `src/werker.js` | houdt de tekening bij op de achtergrond: tegels, lagen, terug en opnieuw, bewaren |
 | `src/letters.js` | van letters naar omtrek en hartlijn, en meten of je ze nog leest |
 | `src/app.js` | beeld, invoer, knoppen |
-| `src/tekst.js` | tabblad Tekst: woorden, stijlen, lettertypes |
+| `src/strak.js` | herkent een lijn, cirkel, driehoek of vierkant in wat je tekent en maakt die recht |
+| `src/tekst.js` | tabblad Tekst: gewone tekst, stijlen, lettertypes. Gewone tekst komt op het scherm als scherpe letterranden, het raster eronder blijft nodig om te kneden |
 | `src/alfabet.js` | het eigen alfabet van Kneed |
 | `src/kneden.js` | tabblad Kneden: gereedschap en het directe voorproefje |
 | `src/vervorm.js` | het rekenwerk achter het kneden |
@@ -40,7 +41,8 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `test/vol.js` | vult elk penseel een vorm echt op |
 | `test/taal.js` | heeft elke tekst een Engelse vertaling |
 | `test/groot.js` | heel dikke, grote streken worden nooit geweigerd |
-| `test/naden.js` | een penseel mag zijn eigen rand niet uitwissen |
+| `test/naden.js` | een penseel mag zijn eigen rand niet uitwissen, en de grens tussen twee materialen blijft glad |
+| `test/strak.js` | herkent Strak de juiste vorm, en blijft een losse krabbel met rust |
 | `test/vloei.js` | bij "Loopt over" gaan kleur en glans zonder sprong in elkaar over |
 | `test/leggen.js` | rij, krans, kader en patroon blijven netjes liggen, met elke vorm |
 | `test/effect.js` | gloed, rand en schaduw rekenen juist |

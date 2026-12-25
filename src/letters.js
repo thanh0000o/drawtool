@@ -18,6 +18,10 @@ function contouren(A, w, h) { // gesloten omtrekken, buitenom en gaten draaien t
     for (const k of { 1: ['wn'], 2: ['no'], 3: ['wo'], 4: ['oz'], 5: ['wn', 'oz'], 6: ['nz'], 7: ['wz'], 8: ['zw'], 9: ['zn'], 10: ['no', 'zw'], 11: ['zo'], 12: ['ow'], 13: ['on'], 14: ['nw'] }[m]) nx.set(P[k[0]][2], [P[k[0]], P[k[1]]]) }
   while (nx.size) { let [k] = nx.keys(); const l = []; while (nx.has(k)) { const [p, q] = nx.get(k); nx.delete(k); l.push([p[0], p[1]]); k = q[2] } if (l.length > 8) L.push(l) } return L;
 }
+function rondGlad(l, keer = 6) { // strijkt de kleine knikjes uit een ronding, een echte hoek blijft scherp
+  const n = l.length, q = (i, L = l) => L[(i + n * 4) % n]; if (n < 12) return l; const vrij = l.map((p, i) => { const a = q(i - 4), b = q(i + 4), u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]]; return (u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v) || 1) > .85 });
+  for (; keer--;) { const o = l; l = o.map((p, i) => vrij[i] ? [0, 1].map(k => (q(i - 1, o)[k] + 2 * p[k] + q(i + 1, o)[k]) / 4) : p) } return l;
+}
 function geraamte(A, w, h) { // de hartlijn van elke letter, met op elk punt de halve dikte. Zo schrijft een penseel de letter na
   const N = w * h, M = new Uint8Array(N), D = new Float32Array(N); let P = []; for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (A[i] > 127) { M[i] = 1; P.push(i) } }
   for (const i of P) D[i] = Math.min(D[i - 1] + 1, D[i - w] + 1, D[i - w - 1] + 1.414, D[i - w + 1] + 1.414); for (let k = P.length; k--;) { const i = P[k]; D[i] = Math.min(D[i], D[i + 1] + 1, D[i + w] + 1, D[i + w + 1] + 1.414, D[i + w - 1] + 1.414) }
@@ -78,4 +82,4 @@ const WARP = {
 function warp(s, x, y, w, h, k, dx = 0, dy = 0) { // dx: links of rechts groter, dy: boven of onder breder
   const e = v => Math.max(-1, Math.min(1, v)); x *= 1 - .45 * dy * e(y / h); y *= 1 + .6 * dx * e(x / w); return WARP[s] && k ? WARP[s][1](x, y, w, h, k, e(x / w), e(y / h)) : [x, y];
 }
-if (typeof module != 'undefined') module.exports = { WARP, warp, hoeken, oksels, vervaag, vloeien, contouren, geraamte, masker, leesScore, leest, letterStreken, hoeVul, sier };
+if (typeof module != 'undefined') module.exports = { WARP, warp, hoeken, oksels, vervaag, vloeien, contouren, rondGlad, geraamte, masker, leesScore, leest, letterStreken, hoeVul, sier };
