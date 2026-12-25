@@ -1,6 +1,58 @@
 // ---------- Engels: elke tekst op het scherm staat hier als Nederlands|Engels ----------
 // De rest van de code blijft Nederlands. Een waarnemer vertaalt wat er op het scherm verschijnt; wat iemand zelf typt blijft staan (translate="no").
 const EN = new Map(`Menu|Menu
+Warp|Warp
+Effecten|Effects
+Rand|Outline
+Schaduw|Shadow
+Afstand|Distance
+Zachtheid|Softness
+Richting|Direction
+Dekking|Opacity
+Mengen met de achtergrond|Blend with the background
+Gewoon|Normal
+Donkerder|Darken
+Lichter|Lighten
+Meer contrast|More contrast
+Kleur van achter|Color from behind
+Omgekeerd|Inverted
+Voor je hele tekening. Ze staan ook op je beeld en je postkaart.|For your whole drawing. They also show on your image and your postcard.
+Wit in je tekening verdwijnt. Mooi op een lichte achtergrond.|White in your drawing disappears. Nice on a light background.
+Zwart in je tekening verdwijnt. Mooi op een donkere achtergrond, op wit zie je niets.|Black in your drawing disappears. Nice on a dark background, on white you see nothing.
+Je tekening neemt de kleur van de achtergrond mee.|Your drawing picks up the color of the background.
+Alleen licht en donker blijven, de kleur komt van de achtergrond.|Only light and dark stay, the color comes from the background.
+De kleuren keren om waar de achtergrond licht is.|Colors invert where the background is light.
+Rij|Row
+Krans|Wreath
+Kader|Frame
+In mijn penseel en kleur|In my brush and colour
+Eén vorm. Sleep hem daarna op zijn plek.|One shape. Then drag it into place.
+Een slinger onder je tekening of je woord.|A garland under your drawing or your word.
+Rond je tekening of je woord. Leuk voor een geboortekaartje, een naambordje of een embleem.|Around your drawing or your word. Nice for a birth card, a name plate or an emblem.
+Een rand langs je vel of rond je tekening. Voor een postkaart of een uitnodiging.|A border along your sheet or around your drawing. For a postcard or an invitation.
+Je hele vel vol, achter je tekening. Voor inpakpapier, stof of een achtergrond.|Your whole sheet full, behind your drawing. For wrapping paper, fabric or a background.
+Meer|More
+Kring|Circle
+Brug|Arch
+Boven bol|Arc upper
+Onder bol|Arc lower
+Schelp op|Shell upper
+Schelp af|Shell lower
+Vlag|Flag
+Golf|Wave
+Vis|Fish
+Stijgen|Rise
+Sterkte|Strength
+Links of rechts groter|Left or right bigger
+Boven of onder breder|Top or bottom wider
+1. Typ je woord|1. Type your word
+2. Kies een stijl|2. Pick a style
+3. Kies een lettertype|3. Pick a font
+Dit lettertype heeft alleen hoofdletters.|This font only has capitals.
+4. Buig het woord|4. Bend the word
+5. Werk de letters af|5. Finish the letters
+Zet de vorm terug|Reset the shape
+Tik een letter aan, hier of op het vel, om alleen die te veranderen.|Tap a letter, here or on the sheet, to change only that one.
 Wat wil je doen|What do you want to do
 Teken|Draw
 Kneden|Sculpt
@@ -124,9 +176,6 @@ HDRI-foto|HDRI photo
 Eigen achtergrond|Your own background
 Onscherp|Blurry
 Schaduw op het blad|Shadow on the sheet
-Gloed rond je tekening|Glow around your drawing
-Kleur van de gloed|Glow color
-Sterkte van de gloed|Glow strength
 Vel|Sheet
 Formaat|Format
 Fijnheid|Detail
@@ -329,6 +378,10 @@ Teken iets, of kies bovenaan Vormen.|Draw something, or choose Shapes at the top
 Veeg over wat weg mag. Kies een penseel om weer te tekenen.|Wipe over what can go. Choose a brush to draw again.
 Teken een omtrek, die blaast op.|Draw an outline and it inflates.
 Teken een omtrek, die wordt een dik blok.|Draw an outline and it becomes a thick block.
+Scherpe naad|Sharp edge
+Loopt over|Blend
+Naad tussen twee penselen|Edge between two brushes
+Je streek smelt vast en de materialen lopen in elkaar over.|Your stroke melts on and the materials flow into each other.
 Raakt je streek iets, dan smelten ze aan elkaar.|If your stroke touches something, they melt together.
 Je streek komt er als los deel bovenop.|Your stroke lands on top as a separate part.
 Je streek laat een groef achter.|Your stroke leaves a groove.
@@ -505,6 +558,31 @@ Alu|Aluminium
 Doorns|Thorns
 Druipers|Drips
 Airbrush|Airbrush
+Spuitlak|Spray lacquer
+Zachte spuit|Soft spray
+Spuithaar|Hairy spray
+Viltstift|Felt pen
+Potlood|Pencil
+Krulpen|Curl pen
+Koord|Cord
+Trap|Steps
+Pixelbol|Pixel ball
+Pixelster|Pixel star
+Doelwit|Target
+Staven|Bars
+Gaas|Mesh
+Draadmodel|Wireframe
+Zweep|Whip
+Piercing|Piercing
+Parelsnoer|Pearl string
+Kant|Lace
+Goudblad|Gold leaf
+Verbrand|Burnt
+Wolkenlucht|Cloudy sky
+Tubeverf|Tube paint
+Popcorn|Popcorn
+Gaatjes|Holes
+Glaslint|Glass ribbon
 Contour|Contour
 Camouflage|Camouflage
 Gloed|Glow
@@ -567,6 +645,7 @@ Logo|Logo
 Echt|Real
 Pop|Pop
 Kunst|Art
+Spuit|Spray
 Huid|Skin
 Wild|Wild
 Krul|Curl
@@ -600,7 +679,7 @@ Eigen kleur|Your own color`.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
 const EN_R = [ // teksten met een getal of naam erin
   [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^Dikte (\d+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
   [/^(\d+) keer$/, a => a + ' times'], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
-  [/^Ik teken (.+) voor je\.$/, a => 'Drawing it for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
+  [/^Ik leg (\d+) keer (.+) voor je klaar\.$/, (n, a) => 'Placing ' + n + ' times ' + naarEN(a) + '.'], [/^Ik teken (.+) voor je\.$/, a => 'Drawing it for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
   [/^Het lettertype (.+) staat niet op dit toestel\. Pas je het woord aan, dan verandert de vorm\.$/, a => `The font ${a} is not on this device. If you edit the word, its shape changes.`], [/^Je tekening is al echt 3D: (.+) (?:deel|delen) en (.+) vierhoeken, met kleuren en materialen\.$/, (a, b) => `Your drawing is already real 3D: ${a} part${a == 1 ? '' : 's'} and ${b.replace(/\./g, ',')} quads, with colors and materials.`],
   [/^Let op: je tekening bestaat uit (\d+) stukken die elkaar niet raken\. Die komen ook los uit de printer\.$/, a => `Note: your drawing has ${a} pieces that do not touch. They will come out of the printer separately.`], [/^Maat: (.+)$/, a => 'Size: ' + a.replace(/,/g, '.')],
 ];

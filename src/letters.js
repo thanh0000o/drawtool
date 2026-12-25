@@ -6,6 +6,12 @@ function vervaag(A, w, h, r) { // twee keer een schuivend gemiddelde, werkt in e
   for (let k = 0; k < 2; k++) { veeg(w, h, 1, w); veeg(h, w, w, 1) } return S;
 }
 function vloeien(A, w, h, r) { const V = vervaag(A, w, h, r); return A.map((a, i) => Math.max(a, Math.min(255, V[i] * 1.7))) } // oksels lopen vol, dunne lijnen blijven staan
+function oksels(A, w, h, r) { // vloeien, maar gaten en smalle spleten blijven open, zodat a, e, o en NH leesbaar zijn
+  const g = Math.max(1, Math.round(h / 75)), Z = vervaag(A, w, h, g), B = new Uint8Array(w * h), V = vloeien(A, w, h, r); let Q = [0]; B[0] = 1; const buren = i => { const x = i % w; return [x ? i - 1 : i, x < w - 1 ? i + 1 : i, i - w, i + w].filter(j => j >= 0 && j < w * h && !B[j] && A[j] < 128) };
+  for (const i of Q) for (const j of buren(i)) if (Z[j] < 60) { B[j] = 1; Q.push(j) } for (let k = 2 * g; k--;) { const N = []; for (const i of Q) for (const j of buren(i)) { B[j] = 1; N.push(j) } Q = N }
+  const C = B.slice(); for (let s = 0; s < w * h; s++) if (!B[s] && A[s] < 128) { const R = [s]; B[s] = 1; for (const i of R) for (const j of buren(i)) { B[j] = 1; R.push(j) } if (R.length < g * g * 14) for (const i of R) C[i] = 1 } // piepkleine restjes mogen wel dicht
+  return V.map((v, i) => C[i] ? v : A[i]);
+}
 function contouren(A, w, h) { // gesloten omtrekken, buitenom en gaten draaien tegengesteld
   const T = 128, a = (i, j) => A[j * w + i], nx = new Map(), L = [];
   for (let j = 0; j < h - 1; j++) for (let i = 0; i < w - 1; i++) { const p = a(i, j), q = a(i + 1, j), r = a(i + 1, j + 1), s = a(i, j + 1), m = (p > T) | (q > T) << 1 | (r > T) << 2 | (s > T) << 3; if (!m || m == 15) continue; const t = (u, v) => (T - u) / (v - u), P = { n: [i + t(p, q), j, 'h' + i + ',' + j], o: [i + 1, j + t(q, r), 'v' + (i + 1) + ',' + j], z: [i + t(s, r), j + 1, 'h' + i + ',' + (j + 1)], w: [i, j + t(p, s), 'v' + i + ',' + j] };
@@ -33,6 +39,11 @@ function geraamte(A, w, h) { // de hartlijn van elke letter, met op elk punt de 
     if (!t.dicht && u.length > 1) for (const [v, e, q] of [[t.a, u[0], u[Math.min(u.length - 1, 3)]], [t.b, u[u.length - 1], u[Math.max(0, u.length - 4)]]]) if (v == -1) { const l = hyp(e[0] - q[0], e[1] - q[1]) || 1; einden.push([e[0], e[1], Math.max(e[2], q[2] * .8), (e[0] - q[0]) / l, (e[1] - q[1]) / l]) }
     return { p: u, dicht: !!t.dicht, open: [t.a == -1, t.b == -1] } }); return { lijnen, einden };
 }
+function hoeken(L, H, dik) { // scherpe buitenhoeken van dikke letters: [punt, richting naar buiten, begin en einde van de voet]
+  if (dik < H * .055) return []; const m = Math.round(H * .045), U = [], opp = l => l.reduce((s, q, i) => { const o = l[(i || l.length) - 1]; return s + o[0] * q[1] - q[0] * o[1] }, 0);
+  for (const l of L) { const n = l.length; if (n < m * 6) continue; const s = Math.sign(opp(l)), g = l.map((b, i) => { const a = l[(i + n - m) % n], c = l[(i + m) % n], ux = b[0] - a[0], uy = b[1] - a[1], vx = c[0] - b[0], vy = c[1] - b[1]; return Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy) * s });
+    g.forEach((h, i) => { if (h < .9) return; for (let k = 1; k <= m; k++) if (g[(i + k) % n] > h || g[(i + n - k) % n] >= h) return; const b = l[i], a = l[(i + n - m) % n], c = l[(i + m) % n], x = 2 * b[0] - a[0] - c[0], y = 2 * b[1] - a[1] - c[1], d = hyp(x, y) || 1; U.push([b[0], b[1], x / d, y / d, a[0], a[1], c[0], c[1]]) }) } return U;
+}
 function masker(loops, c, ruim = 0) { // omtrekken naar een raster met vakjes van c; ruim = extra vakjes rondom
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const l of loops) for (const p of l) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]) } const o = [Math.floor(x0 / c) - 2 - ruim, Math.floor(y0 / c) - 2 - ruim], w = Math.ceil(x1 / c) + 3 + ruim - o[0], h = Math.ceil(y1 / c) + 3 + ruim - o[1], m = new Uint8Array(w * h);
   for (let j = 0; j < h; j++) { const y = (o[1] + j) * c, X = []; for (const l of loops) for (let i = 0, k = l.length - 1; i < l.length; k = i++) { const a = l[k], b = l[i]; if (a[1] <= y != b[1] <= y) X.push([a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0]), b[1] > a[1] ? 1 : -1]) } X.sort((a, b) => a[0] - b[0]); let n = 0; X.forEach((q, k) => { n += q[1]; if (n && k + 1 < X.length) for (let i = Math.max(0, Math.ceil(q[0] / c) - o[0]); i < w && (o[0] + i) * c <= X[k + 1][0]; i++) m[j * w + i] = 1 }) } return { o, w, h, m };
@@ -44,7 +55,7 @@ function leesScore(R, L, w, h) { // R = wat je ziet, L = de letters: [dekking, g
 const leest = s => s[0] > .8 && s[1] < .3 && s[2] > .4;
 // ---------- van letter naar streek ----------
 const sier = b => !!(b.werk || b.twijg || b.web || b.stekel || b.koraal), hoeVul = pen => { const b = BR[pen]; return /^(slijm|teer)$/.test(pen) ? 'vol' : sier(b) || b.noppen || b.bubbel || b.stempel || b.ketting || b.dik || /touw|las|tent|room|snoep|boog|lint|schub|brei/.test(b.pat) ? 'pen' : 'vol' }; // versierde penselen schrijven de letter, gladde vullen haar
-const BIJ_ = { bubbel: [1.08, .6], noppen: [1.25, .8], ketting: [1.35, 1], stempel: [1.6, .5], orb: [1.3, .75] }; // losse bolletjes en sterren iets groter en dichter bij elkaar
+const BIJ_ = { bubbel: [1.08, .6], noppen: [1.25, .8], ketting: [1.35, 1], stempel: [1.6, .5], orb: [1.3, .75], staaf: [1.25, .8], straal: [1.45, .25], gaas: [.72, 1], zweep: [1.07, 1] }; // losse bolletjes en sterren iets groter en dichter bij elkaar
 function letterStreken({ loops, lijnen }, st) { // st = { pen, kleur, kleur2, doe, set, stempel, om }
   const s = { ...NEUTRAAL, ...st.set }, doe = st.doe || hoeVul(st.pen), o = { pen: st.pen, vorm: 'tekst', stapel: 'samen', vast: true, kleur: st.kleur, kleur2: st.kleur2, stempel: st.stempel, seed: 4 }, U = [];
   if (st.om > 0) for (const l of loops) U.push({ ...o, pen: 'stift', kleur: st.kleur2, vul: 'lijn', pts: l, dicht: true, set: { ...NEUTRAAL, ...BR.stift.set, size: st.om, chaos: 0, rand: 0, begin: 'rond', einde: 'rond' } });
@@ -53,4 +64,18 @@ function letterStreken({ loops, lijnen }, st) { // st = { pen, kleur, kleur2, do
   else { const R = lijnen.flatMap(l => l.p.map(p => p[3])).sort((a, b) => a - b), m = Math.max(.008, R[R.length >> 1] || .02), [gr, di] = BIJ_[st.pen] || [1, 1]; lijnen.forEach((l, i) => U.push({ ...o, seed: 4 + i, vul: 'lijn', pts: l.p.map(p => [p[0], p[1], 0, p[3] / m]), dicht: l.dicht, set: { ...s, size: m * gr, tussen: s.tussen * di, kern: 1, chaos: s.chaos * .4, rand: s.rand * .5, golf: s.golf * .4, ritme: s.ritme * .6, begin: l.dun?.[0] ? 'spits' : 'rond', einde: l.dun?.[1] ? 'spits' : 'rond' } })) }
   return U;
 }
-if (typeof module != 'undefined') module.exports = { vervaag, vloeien, contouren, geraamte, masker, leesScore, leest, letterStreken, hoeVul, sier };
+// ---------- warp: het hele woord in een vorm duwen, zoals Illustrator ----------
+// x en y vanuit het midden, w en h de halve breedte en hoogte, k de sterkte van -1 tot 1; u en v zijn x en y van -1 tot 1. Niets vouwt dubbel, dat bewaakt test/letters.js.
+const warpBoog = (x, y, w, h, fi) => { if (Math.abs(fi) < .01) return [x, y]; const R = 2 * w / fi, r = R + y, q = x / R; return [r * Math.sin(q), r * Math.cos(q) - R + R * (1 - Math.cos(Math.min(3.14, Math.abs(fi) / 2))) / 2] };
+const WARP = {
+  boog: ['Boog', (x, y, w, h, k) => warpBoog(x, y, w, h, k * Math.min(2.8, .9 * w / h))], kring: ['Kring', (x, y, w, h, k) => warpBoog(x, y, w, h, k * Math.min(5.9, .9 * w / h))],
+  brug: ['Brug', (x, y, w, h, k, u) => [x, y + k * 1.5 * h * (.5 - u * u)]], boven: ['Boven bol', (x, y, w, h, k, u, v) => [x, y + k * 1.3 * h * (1 - u * u) * (1 + v) / 2]], onder: ['Onder bol', (x, y, w, h, k, u, v) => [x, y - k * 1.3 * h * (1 - u * u) * (1 - v) / 2]],
+  bol: ['Bol', (x, y, w, h, k, u) => [x, y * (1 + k * (k > 0 ? 1.2 : .62) * (1 - u * u))]], schelpb: ['Schelp op', (x, y, w, h, k, u, v) => [x * (1 + .35 * k * (1 + v) / 2), y + k * .6 * h * (1 - u * u) * (1 + v) / 2]], schelpo: ['Schelp af', (x, y, w, h, k, u, v) => [x * (1 + .35 * k * (1 - v) / 2), y - k * .6 * h * (1 - u * u) * (1 - v) / 2]],
+  vlag: ['Vlag', (x, y, w, h, k, u) => [x, y + k * .9 * h * Math.sin(Math.PI * u)]], golf: ['Golf', (x, y, w, h, k, u) => [x, y + k * .75 * h * Math.sin(2 * Math.PI * u)]], vis: ['Vis', (x, y, w, h, k, u) => [x, y * (1 - .62 * k * Math.sin(Math.PI * u))]], stijg: ['Stijgen', (x, y, w, h, k, u) => [x, y + k * 1.4 * h * (1.5 * u - .5 * u * u * u)]],
+  blaas: ['Opblazen', (x, y, w, h, k, u, v) => [x * (1 + .18 * k * (1 - v * v)), y * (1 + k * (k > 0 ? .9 : .55) * (1 - u * u))]], knijp: ['Knijpen', (x, y, w, h, k, u, v) => [x * (1 - .22 * k * (1 - v * v)), y * (1 - k * (k > 0 ? .55 : .9) * (1 - u * u))]],
+  draai: ['Draaien', (x, y, w, h, k, u) => { const a = 1.1 * k * Math.min(1, w / h / 2) * Math.exp(-2.2 * u * u), c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c] }],
+};
+function warp(s, x, y, w, h, k, dx = 0, dy = 0) { // dx: links of rechts groter, dy: boven of onder breder
+  const e = v => Math.max(-1, Math.min(1, v)); x *= 1 - .45 * dy * e(y / h); y *= 1 + .6 * dx * e(x / w); return WARP[s] && k ? WARP[s][1](x, y, w, h, k, e(x / w), e(y / h)) : [x, y];
+}
+if (typeof module != 'undefined') module.exports = { WARP, warp, hoeken, oksels, vervaag, vloeien, contouren, geraamte, masker, leesScore, leest, letterStreken, hoeVul, sier };

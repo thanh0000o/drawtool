@@ -42,11 +42,14 @@ Kneed is a drawing tool for computer and tablet. You draw with brushes that look
 
 | | |
 |---|---|
-| **Draw** | 91 brushes in ten families. Strokes melt together, lie on top, carve a groove or cut a hole. Every brush has its own sliders. |
+| **Draw** | 116 brushes in eleven families. Strokes melt together, lie on top, carve a groove or cut a hole. Every brush has its own sliders. |
 | **Sculpt** | Ten tools: grab, hook, push, stretch, twist, pinch, inflate, groove, smooth and flatten. |
 | **Text** | Type a word, tap a style, done. Twelve styles, a built-in alphabet, and your own fonts. Pull on letters to make spikes and swashes. |
+| **Warp** | Fifteen shapes such as arc, wave and fish, for words and for drawings. |
+| **Shapes** | One tap gives a row, a wreath, a frame or a pattern, in your own brush and color. |
 | **Mirror** | Left and right, four sides, all around, or as a repeating pattern. Works for drawing and sculpting. |
 | **Light** | Studio lamps, eight HDRI photos or your own. The background is separate: any color, or the photo itself. |
+| **Effects** | Glow, outline, shadow, blending and opacity for the whole drawing. |
 | **Layers** | Show, hide, group, merge and rename. Everything can be undone. |
 | **Export** | OBJ and GLB for Blender, STL for printing, PNG, and postcards as PDF. |
 
@@ -74,11 +77,14 @@ Kneed is een tekentool voor computer en tablet. Je tekent met penselen die eruit
 
 | | |
 |---|---|
-| **Teken** | 91 penselen in tien groepen. Streken smelten samen, liggen erop, maken een groef of snijden een gat. Elk penseel heeft eigen schuiven. |
+| **Teken** | 116 penselen in elf groepen. Streken smelten samen, liggen erop, maken een groef of snijden een gat. Elk penseel heeft eigen schuiven. |
 | **Kneden** | Tien gereedschappen: trekken, haak, duwen, rekken, draaien, knijpen, opblazen, groef, glad en plat. |
 | **Tekst** | Typ een woord, tik een stijl aan, klaar. Twaalf stijlen, een eigen alfabet en je eigen lettertypes. Trek aan letters voor punten en zwier. |
+| **Warp** | Vijftien vormen zoals boog, golf en vis, voor woorden en voor tekeningen. |
+| **Vormen** | In één tik een rij, krans, kader of patroon, in je eigen penseel en kleur. |
 | **Spiegel** | Links en rechts, vier kanten, rondom, of als patroon. Ook bij het kneden. |
 | **Licht** | Studiolampen, acht HDRI-foto's of je eigen. De achtergrond staat daar los van: een kleur, of de foto zelf. |
+| **Effecten** | Gloed, rand, schaduw, mengen en dekking voor je hele tekening. |
 | **Lagen** | Tonen, verbergen, groeperen, samenvoegen en hernoemen. Alles kan terug. |
 | **Export** | OBJ en GLB voor Blender, STL om te printen, PNG, en postkaarten als PDF. |
 

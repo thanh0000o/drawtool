@@ -14,3 +14,13 @@ console.log(fout?fout+' FOUT':'alles klopt');process.exitCode=fout?1:0;
   const fs=require('fs'),src=['engine.js','letters.js','vervorm.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n'),M=new Function('zelf',src+'\nreturn{K,zonderKruimels}')({postMessage(){}});M.K.cell=.01;const n=[120,60,3],f=new Float32Array(n[0]*n[1]*n[2]).fill(.05),vul=(x0,y0,w,h)=>{for(let z=0;z<3;z++)for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)f[(z*n[1]+y)*n[0]+x]=-.02};vul(10,10,50,40);vul(80,20,12,12);vul(105,30,2,3);
   const p=M.zonderKruimels({f,n}),in_=(x,y)=>p.f[(n[1]+y)*n[0]+x]<0,ok=in_(20,20)&&in_(85,25)&&!in_(105,31);console.log(ok?'goed kruimels':'FOUT kruimels');if(!ok)process.exitCode=1;
 }
+{ // geen enkele warp-vorm vouwt letters dubbel, en sterkte nul doet niets
+  const fs=require('fs'),{WARP,warp}=new Function('hyp',fs.readFileSync(__dirname+'/../src/letters.js','utf8').replace(/\nif \(typeof module.*\n?$/,'\n')+'\nreturn {WARP,warp}')(Math.hypot);let ok=1;
+  for(const s of ['',...Object.keys(WARP)])for(const w of [.35,1,1.6])for(const k of [-1,-.5,.5,1])for(const [dx,dy] of [[0,0],[1,-1],[-1,1]])for(let i=-19;i<20;i++)for(let j=-19;j<20;j++){const h=.3,x=i/20*w,y=j/20*h,e=1e-5,p=warp(s,x,y,w,h,k,dx,dy),a=warp(s,x+e,y,w,h,k,dx,dy),b=warp(s,x,y+e,w,h,k,dx,dy),d=((a[0]-p[0])*(b[1]-p[1])-(a[1]-p[1])*(b[0]-p[0]))/e/e;if(!(d>.05)){if(ok)console.log('vouwt:',s,w,k,dx,dy,i,j,d.toFixed(2));ok=0;break}const q=warp(s,x,y,w,h,0);if(q[0]!=x||q[1]!=y)ok=0}
+  console.log(ok?'goed warp vouwt nergens dubbel':'FOUT warp');if(!ok)process.exitCode=1;
+}
+{ // oksels vullen laat gaten open, en doornen vinden de hoeken van een blok
+  const fs=require('fs'),L=new Function('hyp',fs.readFileSync(__dirname+'/../src/letters.js','utf8').replace(/\nif \(typeof module.*\n?$/,'\n')+'\nreturn {oksels,contouren,hoeken}')(Math.hypot),w=150,h=150,A=new Float32Array(w*h);
+  for(let y=20;y<130;y++)for(let x=20;x<130;x++)if(x<50||x>=100||y<50||y>=100)A[y*w+x]=255;for(let y=0;y<20;y++)for(let x=60;x<90;x++)A[(y+1)*w+x]=255;
+  const V=L.oksels(A,w,h,14),n=a=>a.reduce((s,v)=>s+(v>127),0),ok=L.contouren(V,w,h).length==2&&V[75*w+75]<128&&V[55*w+55]<128&&n(V)>n(A)&&L.hoeken(L.contouren(A,w,h),150,15).length>=4;console.log(ok?'goed oksels en hoeken':'FOUT oksels en hoeken');if(!ok)process.exitCode=1;
+}

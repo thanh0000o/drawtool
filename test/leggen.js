@@ -1,0 +1,8 @@
+// Klare vormen vaker neerleggen: blijft een krans buiten je woord, een kader op je vel en een patroon binnen de grenzen? Met elke vorm.
+const fs=require('fs'),lees=f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8'),{BR,rgb}=require('../src/engine.js'),VORM=new Function(lees('app.js').match(/^const VORM = [\s\S]*?\n};/m)[0]+'\nreturn VORM')();
+const {BIB,LEG,legVorm}=new Function('BR','rgb','VORM',lees('voorbeelden.js')+'\nreturn {BIB,LEG,legVorm}')(BR,rgb,VORM);let fout=0;const eis=(ok,t)=>{if(!ok){fout++;console.log('FOUT '+t)}},g={w:2.4,h:.8},vel={w:4.2,h:2.98};
+for(const k of Object.keys(BIB))for(const hoe of Object.keys(LEG))for(const [G,v] of [[null,undefined],[g,undefined],[g,vel]]){const r=legVorm(hoe,BIB[k][2](),G,v,k=='hoek'),P=r.stappen.flatMap(o=>o.pts),wat=k+' '+hoe+(G?' om woord':'')+(v?' op kaart':'');
+  eis(P.length&&P.every(p=>p.every(Number.isFinite)),wat+': kapotte punten');eis(hoe=='een'||r.n>=2,wat+': te weinig');eis(r.stappen.length<=620,wat+': te veel streken '+r.stappen.length);
+  if(hoe=='krans'&&G)eis(P.every(p=>Math.abs(p[0])>g.w/2||Math.abs(p[1])>g.h/2),wat+': ligt op je woord');if(hoe=='kader'&&v)eis(P.every(p=>Math.abs(p[0])<=v.w/2+.02&&Math.abs(p[1])<=v.h/2+.02),wat+': valt van je vel')}
+{const M=legVorm('krans',BIB.ster[2](),{w:2.4,h:.5}).stappen.map(o=>[0,1].map(a=>o.pts.reduce((s,p)=>s+p[a],0)/o.pts.length)),D=M.map((p,i)=>Math.hypot(p[0]-M[(i+1)%M.length][0],p[1]-M[(i+1)%M.length][1]));eis(Math.max(...D)<Math.min(...D)*1.25,'krans: ongelijke afstand '+Math.min(...D).toFixed(2)+' tot '+Math.max(...D).toFixed(2))}
+console.log(fout?fout+' FOUT':'alles klopt '+Object.keys(BIB).length);process.exitCode=fout?1:0;

@@ -1,6 +1,6 @@
 // Doet elk kneedgereedschap wat het belooft, blijft de vorm dicht, en brengt terug alles precies terug?
 const fs=require('fs'),src=['engine.js','letters.js','vervorm.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
-const UIT=[],M=new Function('zelf',src+'\nreturn { K, BR, NEUTRAAL, BIJ, mesh, deel: () => parts, undo: () => undoL.length }')({postMessage:m=>UIT.push(m)});let fout=0;const goed=(n,ok,x='')=>{if(!ok){fout++;console.log('FOUT',n,x)}else console.log('goed',n,x)};
+const UIT=[],M=new Function('zelf',src+'\nreturn { WARP, K, BR, NEUTRAAL, BIJ, mesh, deel: () => parts, undo: () => undoL.length }')({postMessage:m=>UIT.push(m)});let fout=0;const goed=(n,ok,x='')=>{if(!ok){fout++;console.log('FOUT',n,x)}else console.log('goed',n,x)};
 M.K.cell=+process.argv[4]||.012;const o={pen:'klei',vul:'lijn',vorm:'vrij',stapel:'samen',kleur:'#dd3311',kleur2:'#ffffff',seed:1,kant:'voor',laag:1,leg:true,set:{...M.NEUTRAAL,...M.BR.klei.set,size:.15,chaos:0,rand:0,deuk:0},pts:Array.from({length:41},(_,i)=>[-1+i*.05,0,0,1])};
 const EEN={a:1,b:0,c:0,d:1,x:0,y:0},SP={a:-1,b:0,c:0,d:1,x:0,y:0},maat=()=>{const p=M.deel()[0];let v=0,s=0;for(let i=0;i<p.f.length;i++){if(p.f[i]<0)v++;s=(s*31+(p.f[i]*1e4|0)+p.c[i])|0}return{lo:p.lo.map(x=>+x.toFixed(2)),hi:p.hi.map(x=>+x.toFixed(2)),v,s,p}};
 const dicht=p=>{const e=new Map(),m=M.mesh(p),k=(a,b)=>a<b?a+'_'+b:b+'_'+a,Q=m.Q;for(let i=0;i<m.nq;i++)for(let j=0;j<4;j++){const s=k(Q[i*4+j],Q[i*4+(j+1)%4]);e.set(s,(e.get(s)||0)+1)}let los=0;for(const n of e.values())if(n%2)los++;return los};
@@ -18,4 +18,5 @@ proef('trekken gespiegeld',[[{t:7,c:[.6,.05,0],R:.25,d:[.1,.5,0]}]],(a,b)=>{cons
 proef('trekken van boven',[[{t:7,c:[0,0,0],R:.3,d:[0,.5,0]}]],(a,b)=>b.lo[2]<a.lo[2]-.35,{kant:'boven'});
 const q=Math.SQRT1_2;proef('trekken in 3D',[[{t:7,c:[0,0,.1],R:.3,d:[.4,0,0]}]],(a,b)=>b.hi[2]>a.hi[2]+.1||b.lo[2]<a.lo[2]-.1,{as:[[q,0,-q],[0,1,0],[q,0,q]]});
 M.BIJ.nieuw({});M.BIJ.streek({o,Ts:[EEN]});const n0=M.undo();M.BIJ.kneed({S:[{...S,t:7,c:[5,5,0],R:.2,d:[.1,0,0]}],m:{kant:'voor'},Ts:[EEN],laag:1,kneed:99,beurt:9});goed('mis is geen stap',M.undo()==n0&&UIT[UIT.length-1].kneed==99);
+for(const s of Object.keys(M.WARP)){M.BIJ.nieuw({});M.BIJ.streek({o,Ts:[EEN]});const a=maat();M.BIJ.deel({id:a.p.id,wat:'warp',s,k:.6,kant:'voor'});const b=maat(),los=dicht(b.p);M.BIJ.terug({});const c=maat();goed('warp '+s,M.deel().length==1&&b.s!=a.s&&b.v>a.v*.5&&b.v<a.v*2&&!los&&c.s==a.s,`volume ${a.v} > ${b.v}, open randen ${los}`)}
 console.log(fout?fout+' FOUT':'kneden goed');process.exit(fout?1:0);
