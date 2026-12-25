@@ -136,6 +136,16 @@ const BR = {
   lucht: { naam: 'Wolkenlucht', vorm: 'rond', mat: [0, .2, 0, 28], kleur: '#3f76bd', set: { size: .1, bol: 1, chaos: .25, rand: 0, deuk: .15, k: .05 } },
   tube: { naam: 'Tubeverf', vorm: 'rond', kreuk: .2, mat: [.05, .3, .7, 4], kleur: '#1f5fae', set: { size: .08, bol: .8, chaos: .35, rand: .15, deuk: .5, k: .006, pschaal: 1.5 } },
   popcorn: { naam: 'Popcorn', vorm: 'rond', bubbel: 1, mat: [0, .55, .2, 23], kleur: '#e6dccf', set: { size: .075, bol: 1, chaos: .2, rand: 0, deuk: .15, k: .018, tussen: .8 } },
+  // de basis: zuivere lijnen zonder wiebel of deuk, om logo's, poppetjes en gewone tekeningen mee te maken
+  rondlijn: { naam: 'Ronde lijn', vorm: 'rond', mat: [0, .55, 0, 0], kleur: '#3b6ff0', set: { size: .06, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .02 } },
+  glanslijn: { naam: 'Glanslijn', vorm: 'rond', mat: [0, .12, 0, 0], kleur: '#f0402f', set: { size: .06, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .02 } },
+  dikdun: { naam: 'Dik en dun', vorm: 'rond', mat: [0, .4, 0, 0], kleur: '#17171b', set: { size: .075, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .02, begin: 'spits', einde: 'spits', punt: 2 } },
+  platlijn: { naam: 'Platte lijn', vorm: 'rond', plak: .3, mat: [0, .42, 0, 0], kleur: '#f7b500', set: { size: .08, bol: .7, chaos: 0, rand: 0, deuk: 0, k: .005 } },
+  hoeklijn: { naam: 'Hoekige lijn', vorm: 'beitel', mat: [0, .42, 0, 0], kleur: '#12a67c', set: { size: .075, bol: .8, chaos: 0, rand: 0, deuk: 0, k: .004 } },
+  fijnlijn: { naam: 'Fijnliner', vorm: 'rond', vlak: 1, mat: [0, 1, 0, 12], kleur: '#0c0c0e', set: { size: .016, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .002 } },
+  egaal: { naam: 'Egale stift', vorm: 'rond', vlak: 1, mat: [0, 1, 0, 12], kleur: '#ff5c9a', set: { size: .07, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .004 } },
+  stip: { naam: 'Stippen', vorm: 'rond', noppen: 1, mat: [0, .4, 0, 0], kleur: '#7a4cff', set: { size: .05, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .002, tussen: 1.15 } },
+  streep: { naam: 'Streepjes', vorm: 'rond', noppen: 1, streep: 1, mat: [0, .4, 0, 0], kleur: '#ff7a1a', set: { size: .04, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .002, tussen: 1 } },
   gaatjes: { naam: 'Gaatjes', vorm: 'rond', plak: .3, gaten: 3, mat: [.2, .18, .1, 10], kleur: '#33544c', set: { size: .13, bol: .5, chaos: .2, rand: .1, deuk: .1, k: .03 } },
   glaslint: { naam: 'Glaslint', vorm: 'rond', pat: 'lint', twee: 1, kreuk: .1, mat: [0, .04, 0, 9], kleur: '#fbfeff', kleur2: '#e4f1f5', set: { size: .1, bol: 1, chaos: .15, rand: 0, deuk: .3, k: 0, pschaal: 2.6 } },
 };
@@ -225,7 +235,7 @@ function buildMaps(st, cell, quick) {
     if (b.druppel) r *= .72 + .3 * Math.abs(Math.sin(a * .95 + 2 * n3(a * .3, sd, 1)));
     if (line && s.ritme > 0) r *= 1 + s.ritme * .8 * Math.cos(6.2832 * S[i] * slag);
     if (s.kern) r = Math.max(r, r0 * .83); // bij tekst: de letter blijft leesbaar
-    for (const [e, q] of [[s.begin, S[i]], [s.einde, len - S[i]]]) { if (st.closed || !line) break; if (e == 'spits' && q < T) { const m = Math.min(r, cell * 1.35); r = m + (r - m) * (q / T) ** .72 } if (e == 'bol') r *= 1 + .75 * Math.exp(-((q / (sz * 1.3)) ** 2)) }
+    for (const [e, q] of [[s.begin, S[i]], [s.einde, len - S[i]]]) { if (st.closed || !line) break; if (e == 'spits' && q < T) { const m = Math.min(r, cell * 1.35); r = m + (r - m) * (1 - (1 - q / T) ** 1.8) /* loopt vlak uit, dus geen knik waar de lijn op haar dikst is */ } if (e == 'bol') r *= 1 + .75 * Math.exp(-((q / (sz * 1.3)) ** 2)) }
     return Math.max(r, cell * 1.4);
   });
   // patroonlengte: telt sneller waar de streek dun is, zodat ringen en schubben meekrimpen zonder te verspringen
@@ -240,7 +250,7 @@ function buildMaps(st, cell, quick) {
       else if (i & 1) segs.push([pt(-1.05, 0, .16), pt(1.05, 0, .16), r * .3, r * .3, 0, 0]);
       else { const K_ = []; for (let j = 0; j < 14; j++) { const h = j / 14 * 6.2832; K_.push(pt(Math.cos(h) * .62 + Math.sign(Math.cos(h)) * .5, Math.sin(h) * .72)) } K_.forEach((A, j) => segs.push([A, K_[(j + 1) % 14], r * .28, r * .28, 0, 0])) } }
   } else if (b.noppen || b.bubbel) { segs = []; circ = true; const bal = (x, y, z, r, s) => { const p = [x, y, z]; segs.push([p, p, r, r, s, s]) };
-    if (line) { if (b.noppen) { const n = Math.max(1, Math.round(len / (sz * 2.35 * s.tussen))); for (let i = 0; i <= n && !(st.closed && i == n); i++) { const [p, r] = op(i / n); bal(p[0], p[1], p[2], r, i) } }
+    if (line) { if (b.noppen) { const n = Math.max(1, Math.round(len / (sz * (b.streep ? 5 : 2.35) * s.tussen))); for (let i = 0; i <= n && !(st.closed && i == n); i++) { const [p, r] = op(i / n); if (b.streep) { const [v] = op(Math.max(0, i - .28) / n), [w] = op(Math.min(n, i + .28) / n); segs.push([v, w, r, r, i, i]) } else bal(p[0], p[1], p[2], r, i) } }
       else { const n = Math.min(500, Math.max(3, Math.round(len / (sz * .3 * s.tussen)))); for (let i = 0; i <= n; i++) { const [p, r] = op(i / n), a = rnd() * 6.283, d = Math.sqrt(rnd()) * r * .75, q = (.22 + .5 * rnd() ** 1.6) * r; bal(p[0] + Math.cos(a) * d, p[1] + Math.sin(a) * d, p[2] + (rnd() - .3) * r * .5, q, i) } } }
     else { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of P) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]) } const g = sz * (b.noppen ? 2.3 : .62) * s.tussen; let j = 0; for (let y = y0; y <= y1 && segs.length < 3000; y += g * .87, j++) for (let x = x0 + (j & 1) * g / 2; x <= x1; x += g) { const u = x + (b.noppen ? 0 : (rnd() - .5) * g), v = y + (b.noppen ? 0 : (rnd() - .5) * g); if (binnen(u, v)) bal(u, v, P[0][2] + (b.noppen ? 0 : (rnd() - .3) * sz * .5), b.noppen ? sz : (.22 + .5 * rnd() ** 1.6) * sz, j) } if (!segs.length) bal((x0 + x1) / 2, (y0 + y1) / 2, P[0][2], sz, 0) }
   } else if (line) { segs = []; const kern = s.kern ?? b.kern ?? 1, n = kern === 0 ? 0 : st.closed ? P.length : P.length - 1, m = b.stekel && !s.kern ? .5 : kern; for (let q = 0; q < n; q++) { const k = (q + 1) % P.length; segs.push([P[q], P[k], Rr[q] * m, Rr[k] * m, b.pat == 'lint' ? lintH[q] : Sp[q], b.pat == 'lint' ? lintH[k] : k ? Sp[k] : lenP + 1e-3]) } }
@@ -298,11 +308,11 @@ function buildMaps(st, cell, quick) {
     for (let i = 0; i < O.length; i += 2) if (O[i + 1] > E[O[i]]) { E[O[i]] = O[i + 1]; R[O[i]] = mx; Z[O[i]] = g.z } };
   const over = (a, b) => { const d = Math.abs(a - b); return Math.min(d, st.closed ? lenP - d : d) > sz * 5 };
   const streep = () => { for (const g of segs) { if (g.poly) { stempel(g); continue } const [A, B, ra, rb, sa, sb] = g;
-    const m = Math.max(ra, rb) + M, dx = B[0] - A[0], dy = B[1] - A[1], l2 = dx * dx + dy * dy || 1e-12, l1 = Math.sqrt(l2);
+    const m = Math.max(ra, rb) + M, dx = B[0] - A[0], dy = B[1] - A[1], l2 = dx * dx + dy * dy || 1e-12, l1 = Math.sqrt(l2), hel = (rb - ra) / l1, kr = Math.abs(hel) < .995 ? hel / Math.sqrt(1 - hel * hel) / l2 : hel * 1e9; // wordt de lijn dikker, dan raakt het oppervlak een bol verderop: zo sluiten de stukken glad aan, zonder ribbels
     const x0 = Math.max(0, ((Math.min(A[0], B[0]) - m - u0) / cell) | 0), x1 = Math.min(w - 1, Math.ceil((Math.max(A[0], B[0]) + m - u0) / cell)), y0 = Math.max(0, ((Math.min(A[1], B[1]) - m - v0) / cell) | 0), y1 = Math.min(h - 1, Math.ceil((Math.max(A[1], B[1]) + m - v0) / cell));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const px = u0 + x * cell - A[0], py = v0 + y * cell - A[1]; let t = (px * dx + py * dy) / l2; const t0 = t; t = t < 0 ? 0 : t > 1 ? 1 : t;
-      const r = ra + (rb - ra) * t, af = hyp(px - dx * t, py - dy * t), D = r - af, i = y * w + x; if (D > E[i]) { E[i] = D; if (line || circ) { R[i] = r; Z[i] = A[2] + (B[2] - A[2]) * t } }
+      let q = t; if (kr) { q = t0 + Math.abs(dx * py - dy * px) * kr; q = q < 0 ? 0 : q > 1 ? 1 : q } const r = ra + (rb - ra) * q, af = hyp(px - dx * q, py - dy * q), D = r - af, i = y * w + x; if (D > E[i]) { E[i] = D; if (line || circ) { R[i] = r; Z[i] = A[2] + (B[2] - A[2]) * q } }
       if (pat && (af < dichtst[i] ? !(over(sa, W[i]) && sa < W[i] && dichtst[i] < R[i]) : af < r && over(sa, W[i]) && sa > W[i])) { dichtst[i] = af; W[i] = b.pat == 'lint' ? sa + (sb - sa) * t : sa + (sb - sa) * t + (sa == 0 && t0 < 0 || sb >= lenP - 1e-3 && t0 > 1 ? (t0 - t) * l1 : 0); L[i] = (dx * py - dy * px) / l1 }
     } } };
   if (!line && !circ) {
@@ -428,7 +438,7 @@ function makeField(st, m) {
       if (st.fill == 'blok' && !m.circ) { const bv = Math.min(sz * .3, .05); f = box(bv - e, az - sz + bv) - bv; if (vorm == 'ribbel') f += sz * .14 * (.5 + .5 * Math.cos(6.283 * e / (sz * .55))) }
       else if (b.plak) { const H = Math.min(sz, line ? r : sz) * .62 * c, bv = Math.min(sz * b.plak, H * .95); f = box(bv - e, az - H + bv) - bv } // vlakke plaat met ronde rand
       else if (b.spuit) f = box(-e, Math.abs(z + 2.6 * cell) - 1.3 * cell);
-      else if (b.vlak && !(s.vol > .5)) f = box(.008 - e, az - Math.min(sz * .3, .03) * c + .008) - .008;
+      else if (b.vlak && !(s.vol > .5)) f = box(.008 - e, az - Math.max(cell, Math.min(sz * .3, .03) * c) + .008) - .008; // dunner dan een cel geeft een kartelrand
       else if (b.plaat) { const ee = U ? (u_ > 0 ? u_ / Math.max(gu, sz * .2) : -Math.abs(e)) : e, H = sz * .62 * c, x = Math.max(0, Math.min(1, ee / (sz * .55))); f = ee > 0 ? (az - H * Math.sqrt(1 - (1 - x) ** 2)) * .75 : Math.max(-e, az * .5); if (ee > 0) f = Math.max(f, -ee) }
       else if (vorm == 'beitel') { const H = 1.1 * c; f = Math.max((az - H * e - 1.4 * cell) / Math.sqrt(1 + H * H), -e) } // een mesrand van nul dik geeft trapjes, dus er blijft een smal kantje
       else if (line && !m.web) { f = pat == 'lint' && !m.circ ? (() => { const k = (1 - Math.abs(t)) * 1.3 * Math.sign(t); const h = Math.max(1.8 * cell, Math.min(sz * .16, .08) * c), d = Math.min(.018, h * .9); return (box(d - e, Math.abs(z - l * r * k) - h + d) - d) / Math.sqrt(1 + k * k) })() : pat == 'boog' && !m.circ ? box(.018 - e, az - Math.min(sz * .45, .12) * c + .018) - .018 : (hyp(r - e, az / c) - r) * Math.min(1, c); if (vorm == 'ribbel') f += r * .13 * (.5 - .5 * Math.cos(Math.PI * 4 * (r - e) / r)) }

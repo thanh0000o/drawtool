@@ -18,12 +18,13 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `src/letters.js` | van letters naar omtrek en hartlijn, en meten of je ze nog leest |
 | `src/app.js` | beeld, invoer, knoppen |
 | `src/strak.js` | herkent een lijn, cirkel, driehoek of vierkant in wat je tekent en maakt die recht |
-| `src/tekst.js` | tabblad Tekst: gewone tekst, stijlen, lettertypes. Gewone tekst komt op het scherm als scherpe letterranden, het raster eronder blijft nodig om te kneden |
+| `src/logo.js` | maakt van een plaatje omtrekken per kleur. Daarna is een logo een woord waarvan elke kleur een letter is |
+| `src/tekst.js` | tabblad Tekst en logo: gewone tekst, stijlen, lettertypes, je eigen logo. Gewone tekst komt op het scherm als scherpe letterranden, het raster eronder blijft nodig om te kneden |
 | `src/alfabet.js` | het eigen alfabet van Kneed |
 | `src/kneden.js` | tabblad Kneden: gereedschap en het directe voorproefje |
 | `src/vervorm.js` | het rekenwerk achter het kneden |
 | `src/engels.js` | elke tekst als Nederlands\|Engels, en de taalknop |
-| `src/voorbeelden.js` | klare vormen en de voorbeelden |
+| `src/voorbeelden.js` | klare vormen, onderdelen voor personages (`opLijf` zet ze op hun plek, `poppetje` verzint er een) en de voorbeelden |
 | `src/index.html` | opmaak |
 | `src/hdri/` | de HDRI-foto's, omgezet naar kleine webp-bestanden |
 | `build.py` | maakt `dist/kneed.html` (alles in één) en `dist/web.html` (three.js via cdnjs) |
@@ -42,6 +43,8 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `test/taal.js` | heeft elke tekst een Engelse vertaling |
 | `test/groot.js` | heel dikke, grote streken worden nooit geweigerd |
 | `test/naden.js` | een penseel mag zijn eigen rand niet uitwissen, en de grens tussen twee materialen blijft glad |
+| `test/logo.js` | wordt een plaatje de juiste omtrekken, rond en op maat |
+| `test/poppetje.js` | zit elk onderdeel van een personage echt op het lijf |
 | `test/strak.js` | herkent Strak de juiste vorm, en blijft een losse krabbel met rust |
 | `test/vloei.js` | bij "Loopt over" gaan kleur en glans zonder sprong in elkaar over |
 | `test/leggen.js` | rij, krans, kader en patroon blijven netjes liggen, met elke vorm |

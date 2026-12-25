@@ -59,11 +59,11 @@ function leesScore(R, L, w, h) { // R = wat je ziet, L = de letters: [dekking, g
 const leest = s => s[0] > .8 && s[1] < .3 && s[2] > .4;
 // ---------- van letter naar streek ----------
 const sier = b => !!(b.werk || b.twijg || b.web || b.stekel || b.koraal), hoeVul = pen => { const b = BR[pen]; return /^(slijm|teer)$/.test(pen) ? 'vol' : sier(b) || b.noppen || b.bubbel || b.stempel || b.ketting || b.dik || /touw|las|tent|room|snoep|boog|lint|schub|brei/.test(b.pat) ? 'pen' : 'vol' }; // versierde penselen schrijven de letter, gladde vullen haar
-const BIJ_ = { bubbel: [1.08, .6], noppen: [1.25, .8], ketting: [1.35, 1], stempel: [1.6, .5], orb: [1.3, .75], staaf: [1.25, .8], straal: [1.45, .25], gaas: [.72, 1], zweep: [1.07, 1] }; // losse bolletjes en sterren iets groter en dichter bij elkaar
+const BIJ_ = { bubbel: [1.08, .6], noppen: [1.25, .8], stip: [1.25, .8], ketting: [1.35, 1], stempel: [1.6, .5], orb: [1.3, .75], staaf: [1.25, .8], straal: [1.45, .25], gaas: [.72, 1], zweep: [1.07, 1] }; // losse bolletjes en sterren iets groter en dichter bij elkaar
 function letterStreken({ loops, lijnen }, st) { // st = { pen, kleur, kleur2, doe, set, stempel, om }
   const s = { ...NEUTRAAL, ...st.set }, doe = st.doe || hoeVul(st.pen), o = { pen: st.pen, vorm: 'tekst', stapel: 'samen', vast: true, kleur: st.kleur, kleur2: st.kleur2, stempel: st.stempel, seed: 4 }, U = [];
   if (st.om > 0) for (const l of loops) U.push({ ...o, pen: 'stift', kleur: st.kleur2, vul: 'lijn', pts: l, dicht: true, set: { ...NEUTRAAL, ...BR.stift.set, size: st.om, chaos: 0, rand: 0, begin: 'rond', einde: 'rond' } });
-  if (doe == 'vol') { if (loops.length) U.push({ ...o, vul: st.blok ? 'blok' : 'kussen', pts: loops.flat(), loops, dicht: true, set: { ...s, size: Math.min(s.size, .09), rand: s.rand * .4 } }) }
+  if (doe == 'vol') { if (loops.length) U.push({ ...o, vul: st.blok ? 'blok' : 'kussen', pts: loops.flat(), loops, dicht: true, set: { ...s, size: Math.min(s.size, st.blok ? .25 : .09), rand: s.rand * .4 } }) }
   else if (doe == 'rand') for (const l of loops) U.push({ ...o, vul: 'lijn', pts: l, dicht: true, set: { ...s, size: Math.max(.01, Math.min(.05, s.size * .3)), kern: 1, chaos: s.chaos * .5, rand: s.rand * .5 } });
   else { const R = lijnen.flatMap(l => l.p.map(p => p[3])).sort((a, b) => a - b), m = Math.max(.008, R[R.length >> 1] || .02), [gr, di] = BIJ_[st.pen] || [1, 1]; lijnen.forEach((l, i) => U.push({ ...o, seed: 4 + i, vul: 'lijn', pts: l.p.map(p => [p[0], p[1], 0, p[3] / m]), dicht: l.dicht, set: { ...s, size: m * gr, tussen: s.tussen * di, kern: 1, chaos: s.chaos * .4, rand: s.rand * .5, golf: s.golf * .4, ritme: s.ritme * .6, begin: l.dun?.[0] ? 'spits' : 'rond', einde: l.dun?.[1] ? 'spits' : 'rond' } })) }
   return U;

@@ -34,10 +34,13 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 
 ## What you can do
 
-- Draw with 116 brushes, each with its own sliders
+- Draw with 125 brushes, from a plain round line to chrome and slime, each with its own sliders
+- Sketch a line, circle or triangle by hand and Kneed straightens it for you
+- Build a character: start with a ball, tap eyes, ears and arms, or let Kneed make one up
+- Open your own logo (SVG or PNG) and see it in 3D in every style
 - Melt strokes together, stack them, carve grooves or cut holes
 - Sculpt what you drew: grab, push, twist, inflate, smooth
-- Turn a word into 3D in twelve styles, also with your own fonts
+- Turn a word into 3D in fourteen styles, also with your own fonts, or set plain text for a poster
 - Bend words and drawings with fifteen warp shapes
 - Work with layers and mirrors
 - Add a glow, outline or shadow

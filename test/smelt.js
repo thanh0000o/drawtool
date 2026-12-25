@@ -11,5 +11,6 @@ let fout=0,n=0;Object.keys(M.BR).forEach((b,i)=>{if(i%van!=deel)return;const B=M
     zend('nieuw',{cell:.008});let voor=null;for(const [a,c] of L){if(M.parts().length&&B.tint=='omlijn')voor=rand(M.parts()[0]);if(c[1]=='rand'){const q=M.parts()[0],i=-q.o[0];let y=0;for(let j=0;j<q.n[1];j++)if(q.hm[j*q.n[0]+i]>-1e8)y=(q.o[1]+j)*M.K.cell;c[1]=y+s+.02}st(lijn(a,c))}n++;const p=M.parts(),d=p.length;let naad=0;
     if(B.vlak&&B.tint=='omlijn'&&!B.gaten&&!B.twijg&&!B.werk&&naam!='bijna'&&d==1){const q=p[0],c=M.K.cell;for(let x=-s*1.3;x<s*1.3;x+=c)for(let y=-s*.55;y<s*.55;y+=c){const i=Math.round(x/c)-q.o[0],j=Math.round(y/c)-q.o[1];if(M.K.sw[q.c[(-q.o[2]*q.n[1]+j)*q.n[0]+i]].hex==B.kleur2)naad++}}
     let gat=0;if(voor&&d==1){const na=rand(p[0]);for(const [k,v] of voor)if(v&&na.get(k)===false)gat++} // wat zwarte rand was en nog altijd buitenkant is, moet zwart blijven
-    if(!los&&d>1||naad||gat>4){fout++;console.log('FOUT',b,naam,'delen',d,'stukken',stukken(),'naad',naad,'gaten in rand',gat)}}});
+    if(!los&&d>1||naad||gat>(B.gaten==2?8:4)){ // een gerafeld penseel mag wat meer schuiven
+     fout++;console.log('FOUT',b,naam,'delen',d,'stukken',stukken(),'naad',naad,'gaten in rand',gat)}}});
 console.log(fout?fout+' fouten':'alles smelt',n);process.exitCode=fout?1:0;

@@ -510,6 +510,59 @@ Schuin|Slant
 Ruimte tussen letters|Letter spacing
 Breedte|Width
 Versiering|Decoration
+Basis|Basics
+Personage|Character
+Tekst en logo|Text and logo
+1. Typ je tekst of open je logo|1. Type your text or open your logo
+Open je logo (SVG of PNG)|Open your logo (SVG or PNG)
+Kleuren van je logo houden|Keep your logo's colors
+Toon het in elke stijl|Show it in every style
+Maak een poppetje|Make a character
+Of begin hiermee:|Or start with one of these:
+Open je logo|Open your logo
+Ronde lijn|Round line
+Glanslijn|Glossy line
+Dik en dun|Thick and thin
+Platte lijn|Flat line
+Fijnliner|Fineliner
+Egale stift|Flat marker
+Stippen|Dots
+Streepjes|Dashes
+Ei|Egg
+Kubus|Cube
+Capsule|Capsule
+Kegel|Cone
+Donut|Donut
+Munt|Coin
+Plaat|Slab
+Ogen|Eyes
+Kraaloogjes|Beady eyes
+Dichte oogjes|Closed eyes
+Eén oog|One eye
+Lach|Smile
+Open mond|Open mouth
+Tandjes|Teeth
+Neus|Nose
+Snuit|Snout
+Blosjes|Blush
+Ronde oren|Round ears
+Kattenoren|Cat ears
+Konijnenoren|Bunny ears
+Hoorns|Horns
+Voelsprieten|Antennae
+Kuif|Tuft
+Armen|Arms
+Armen omhoog|Arms up
+Benen|Legs
+Voetjes|Feet
+Stevige vormen om mee te bouwen. Leg ze tegen elkaar en smelt ze vast.|Solid shapes to build with. Place them against each other and melt them together.
+Tik ogen, oren en armen aan. Ze zoeken zelf hun plek op je grootste vorm. Sleep ze daarna waar je wil.|Tap eyes, ears and arms. They find their own place on your largest shape. Then drag them where you want.
+Krullen, bloemen en andere vormen. Leg er een neer, of meteen een rij of een krans.|Curls, flowers and other shapes. Place one, or a whole row or ring at once.
+Tik nog eens voor een ander poppetje.|Tap again for another character.
+Typ eerst een woord, of open je logo.|Type a word first, or open your logo.
+Ik vind geen vorm in dit plaatje. Een logo op een witte of doorzichtige achtergrond werkt het best.|I can't find a shape in this picture. A logo on a white or transparent background works best.
+Tik een kleur aan om alleen dat stuk van je logo te veranderen.|Tap a color to change only that part of your logo.
+Sleep een logo (svg of png) of een lettertype (ttf, otf, woff of woff2) in Kneed.|Drop a logo (svg or png) or a font (ttf, otf, woff or woff2) into Kneed.
 Penseel en kleur gelden nu alleen voor deze letters.|Brush and color now only apply to these letters.
 Tik letters aan om alleen die te veranderen.|Tap letters to change only those.
 De letters worden een dik blok.|The letters become a thick block.
