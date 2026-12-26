@@ -93,7 +93,6 @@ Naar voor|Forward
 Naar achter|Backward
 Platter|Flatter
 Dikker|Thicker
-Smelt vast|Melt together
 Verwijder|Delete
 Tekst aanpassen|Edit text
 Diepte|Depth
@@ -392,7 +391,19 @@ Deze laag staat uit. Zet ze aan om erop te tekenen.|This layer is hidden. Show i
 Teken eerst iets op deze laag, dan kun je er iets uit halen.|Draw something on this layer first, then you can cut into it.
 Sleep naast je vorm om te draaien.|Drag next to your shape to rotate.
 Shift strijkt glad.|Shift smooths.
-Sleep om te draaien. Kies een kant om erop te tekenen.|Drag to rotate. Choose a side to draw on it.
+Sleep om te draaien.|Drag to rotate.
+Veeg over je vorm om er een laagje af te halen. Sleep ernaast om te draaien.|Swipe over your shape to take off a thin layer. Drag beside it to rotate.
+Teken op je vorm. Sleep ernaast om te draaien.|Draw on your shape. Drag beside it to rotate.
+Teken iets. Daarna draai je het rond.|Draw something. Then you can turn it around.
+Zet vast|Attach
+Smelt je vorm vast aan wat ernaast of eronder ligt.|Melts your shape onto what is beside or below it.
+Legt je vorm er als los deel bovenop.|Puts your shape on top as a separate part.
+Drukt je vorm als een groef in wat eronder ligt.|Presses your shape as a groove into what is below it.
+Snijdt met je vorm een gat, helemaal erdoorheen.|Cuts a hole with your shape, all the way through.
+Er ligt nog niets anders op deze laag.|There is nothing else on this layer yet.
+Sleep je vorm op zijn plek en kies hoe hij vastzit.|Drag your shape into place and choose how it attaches.
+Sleep je vorm eerst op iets anders van deze laag.|First drag your shape onto something else on this layer.
+Sleep je vorm eerst tegen iets anders van deze laag.|First drag your shape against something else on this layer.
 Tik op je blad waar het midden moet komen.|Tap your sheet where the center should be.
 Sleep de hele laag op haar plek.|Drag the whole layer into place.
 Sleep de hele groep op haar plek.|Drag the whole group into place.

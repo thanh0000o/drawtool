@@ -1,5 +1,5 @@
 // Kun je een getekende streek achteraf veranderen? Bouwt elk deel opnieuw uit zijn recept: zonder wijziging moet er precies hetzelfde uitkomen.
-const fs=require('fs'),src=['engine.js','letters.js','vervorm.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
+const fs=require('fs'),src=['engine.js','letters.js','vervorm.js','huid.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
 const uit=[],zelf={postMessage:m=>uit.push(m)};const M=new Function('zelf',src+'\nruimte = 2e9; return { K, BR, rgb, mesh, speel, kaal: v => kaal = v, pack, laad, recKort, strekenIn, parts: () => parts, zet: L => parts = L, undoL: () => undoL, rels: () => rels }')(zelf);
 let fout=0;const eis=(ok,t)=>{if(!ok){fout++;console.log('FOUT',t)}};
 const zend=(t,d={})=>{uit.length=0;const a=performance.now();zelf.onmessage({data:{t,...d}});const f=uit.find(m=>m.t=='fout');eis(!f,t+': '+f?.tekst);return{ms:performance.now()-a,s:uit.find(m=>m.t=='stand'),d:uit.find(m=>m.t=='antwoord')?.d}};

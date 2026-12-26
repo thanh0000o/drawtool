@@ -1,0 +1,32 @@
+// ---------- tekenen in het 3D-beeld ----------
+// De streek blijft in de punten van je scherm staan, zoals plat. Van elk punt zoek ik waar het op de huid ligt.
+const in3D = () => doel3 > .5 && V.d3 == doel3;
+function straal3(D, x, y) { const w = D.t.map((v, i) => v + D.as[0][i] * (x - D.x) + D.as[1][i] * (y - D.y) - D.o[i]), l = Math.hypot(...w); return w.map(v => v / l) }
+function raak3(D, x, y) { // de huid onder dit punt van het scherm, of null
+  const k = x.toFixed(4) + ' ' + y.toFixed(4); let h = D.hit.get(k); if (h === undefined) D.hit.set(k, h = huidOp(D.o, straal3(D, x, y), D.laag == null ? zichtbaar() : zichtbaar().filter(p => p.laag == D.laag))); return h;
+}
+function kijk3() { zetCam(); const { R, U, N } = kijkAs(); return { as: [R, U, N], t: V.t.slice(), o: cam.position.toArray(), x: mx(), y: my(), hit: new Map() } }
+const vlakPunt = (D, x, y, c, N) => { const s = straal3(D, x, y), k = dot3(c.map((v, i) => v - D.o[i]), N) / dot3(s, N); return D.o.map((v, i) => v + s[i] * k) }; // waar de straal door het vlak door c gaat
+function paden3(D, pts, maat, lucht) { // punten van het scherm worden stukken pad op de huid. Naast de vorm loopt de streek door in de lucht, zo teken je ook haar of een hoorn
+  const N = D.as[2], uit = [[]], punt = (x, y, r, z) => { const h = raak3(D, x, y); if (h) return { x, y, r, p: h.p, n: h.n, z: dot3(h.p, N) }; const p = vlakPunt(D, x, y, N.map(v => v * z), N); return { x, y, r, p, n: N, z, mis: true } };
+  const bij = b => { if (b.mis && !lucht) { if (uit[uit.length - 1].length) uit.push([]) } else uit[uit.length - 1].push(b) }, tussen = (a, b) => { const v = Math.hypot(...a.p.map((k, i) => k - b.p[i])), s = Math.hypot(a.x - b.x, a.y - b.y); if (s > .04 || v > .06 && s > .005) { const m = punt((a.x + b.x) / 2, (a.y + b.y) / 2, (a.r + b.r) / 2, a.z); tussen(a, m); tussen(m, b) } else { if (v > .1 + maat && uit[uit.length - 1].length) uit.push([]); bij(b) } }; // een sprong in de diepte: daar begint een nieuw stuk
+  let a = punt(pts[0][0], pts[0][1], pts[0][3] ?? 1, D.z); bij(a); for (const q of pts.slice(1)) { const b = punt(q[0], q[1], q[3] ?? 1, a.z); tussen(a, b); a = b }
+  const lang = P => P.reduce((s, q, i) => i ? s + Math.hypot(...q.p.map((k, j) => k - P[i - 1].p[j])) : 0, 0), L = uit.filter(P => P.length).map(P => [P, lang(P)]), m = Math.max(...L.map(l => l[1])); return L.filter(l => l[1] >= Math.min(m, maat)).map(l => l[0]); // snippers bij een rand laat ik weg
+}
+function opHuid(o, D) { // van een streek op het scherm naar een streek op de vorm. De spiegel blijft staan waar hij plat ook staat
+  const gom = T.gom, dk = Math.min(.3, o.set.size), til = gom || o.stapel == 'samen' || o.stapel == 'verf' ? 0 : dk * (o.stapel == 'los' ? .3 : .35), vast = { ...o, leg: false, beide: false, kant: KT }, cam_ = D.as[2]; if (gom) vast.stapel = 'druk';
+  if (o.vul == 'lijn' && vast.stapel != 'snij') { const P = o.dicht ? [...o.pts, o.pts[0]] : o.pts, S = paden3(D, P, o.set.size, /samen|los/.test(vast.stapel)); return S.length ? { ...vast, til, pts: [[0, 0, 0, 1]], loops: undefined, vorm: 'vrij', dicht: false, vast: false, huid: S.map(L => L.map(q => [...q.p, ...q.n, q.r])) } : null }
+  const m = [0, 1].map(a => o.pts.reduce((s, p) => s + p[a], 0) / o.pts.length), st = Math.max(1, o.pts.length >> 4), H = []; for (let i = 0; i < o.pts.length; i += st) for (const t of o.vul == 'lijn' ? [0] : [0, .5, .85]) { const h = raak3(D, o.pts[i][0] + (m[0] - o.pts[i][0]) * t, o.pts[i][1] + (m[1] - o.pts[i][1]) * t); if (h) H.push(h) }
+  const gem3 = k => [0, 1, 2].map(a => H.reduce((s, h) => s + h[k][a], 0) / H.length), een = v => { const l = Math.hypot(...v) || 1; return v.map(k => k / l) }; let c = H.length ? gem3('p') : vlakPunt(D, ...m, cam_.map(v => v * D.z), cam_), N = cam_;
+  if (o.stapel == 'snij') N = een(D.o.map((v, i) => v - c[i])); else if (H.length) { N = een(gem3('n')); const k = dot3(N, cam_); if (k < .35) N = een(N.map((v, i) => v + cam_[i] * (.5 - k))) } // een vlak dat bijna van opzij staat, draai ik wat naar je toe
+  const k = dot3(D.as[1], N), U = een(D.as[1].map((v, i) => v - N[i] * k)), R = [U[1] * N[2] - U[2] * N[1], U[2] * N[0] - U[0] * N[2], U[0] * N[1] - U[1] * N[0]], naar = q => { const w = vlakPunt(D, q[0], q[1], c, N).map((v, i) => v - c[i]); return [dot3(w, R), dot3(w, U), 0, q[3] ?? 1] };
+  return { ...vast, pts: o.pts.map(naar), loops: o.loops?.map(L => L.map(naar)), vlak: { as: [R, U, N], c: c.map((v, i) => v + N[i] * til) } };
+}
+function begin3(e) { // geeft false als je naast je vorm drukt: dan draait het beeld
+  if (streek) return true; const q = plek(e), D = kijk3(), h = raak3(D, ...q); if (!h && zichtbaar().length) return false; D.z = h ? dot3(h.p, D.as[2]) : dot3(D.t, D.as[2]);
+  if (pipet || e.altKey) { if (h) pik(q, h.p); return true } if (T.gom && !delen.length) return meld('Er is nog niets om te gommen.'), true; if (!laagAan(T.laag)) return meld('Deze laag staat uit. Zet ze aan om erop te tekenen.'), true;
+  if (T.gom || /druk|snij/.test(T.stapel)) { if (h && h.laag != T.laag) return meld(`Dit ligt op ${T.lagen.find(l => l.id == h.laag)?.n}. Tik die laag aan om er iets uit te halen.`), true; D.laag = T.laag } return D;
+}
+let zweef3 = 0; function wijs3(e) { // laat vooraf zien of je tekent of draait
+  if (!in3D() || P.size || e.pointerType == 'touch' || T.modus != 'teken' && T.modus != 'kneed') return; const nu = performance.now(); if (nu - zweef3 < 30) return; zweef3 = nu; const raakt = !zichtbaar().length || raak3(kijk3(), ...plek(e)); doek.style.cursor = raakt ? pipet ? 'copy' : 'crosshair' : 'grab'; wijs3.mis = !raakt; if (!raakt) $('ring').style.display = 'none';
+}

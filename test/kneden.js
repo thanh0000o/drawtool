@@ -1,5 +1,5 @@
 // Doet elk kneedgereedschap wat het belooft, blijft de vorm dicht, en brengt terug alles precies terug?
-const fs=require('fs'),src=['engine.js','letters.js','vervorm.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
+const fs=require('fs'),src=['engine.js','letters.js','vervorm.js','huid.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
 const UIT=[],M=new Function('zelf',src+'\nreturn { WARP, K, BR, NEUTRAAL, BIJ, mesh, band, afstand, deel: () => parts, undo: () => undoL.length }')({postMessage:m=>UIT.push(m)});let fout=0;const goed=(n,ok,x='')=>{if(!ok){fout++;console.log('FOUT',n,x)}else console.log('goed',n,x)};
 M.K.cell=+process.argv[4]||.012;const o={pen:'klei',vul:'lijn',vorm:'vrij',stapel:'samen',kleur:'#dd3311',kleur2:'#ffffff',seed:1,kant:'voor',laag:1,leg:true,set:{...M.NEUTRAAL,...M.BR.klei.set,size:.15,chaos:0,rand:0,deuk:0},pts:Array.from({length:41},(_,i)=>[-1+i*.05,0,0,1])};
 const EEN={a:1,b:0,c:0,d:1,x:0,y:0},SP={a:-1,b:0,c:0,d:1,x:0,y:0},maat=()=>{const p=M.deel()[0];let v=0,s=0;for(let i=0;i<p.f.length;i++){if(p.f[i]<0)v++;s=(s*31+(p.f[i]*1e4|0)+p.c[i])|0}return{lo:p.lo.map(x=>+x.toFixed(2)),hi:p.hi.map(x=>+x.toFixed(2)),v,s,p}};

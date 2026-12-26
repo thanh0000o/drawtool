@@ -1,5 +1,5 @@
 // Een vloeiende naad: kleur en glans gaan zonder sprong in elkaar over, de penselen blijven verderop zuiver, en terug, bewaren, draaien en kneden houden ze heel.
-const fs=require('fs'),src=['engine.js','vervorm.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
+const fs=require('fs'),src=['engine.js','vervorm.js','huid.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
 const zelf={postMessage(){}},M=new Function('zelf',src+'\nruimte = 2e9; return { K, BR, mesh, pack, unpack, xform, grover, sample, parts: () => parts }')(zelf),zend=(t,d={})=>zelf.onmessage({data:{t,...d}});
 const E1={a:1,b:0,c:0,d:1,x:0,y:0},lijn=(a,b)=>Array.from({length:30},(_,i)=>[a[0]+(b[0]-a[0])*i/29,a[1]+(b[1]-a[1])*i/29,0,1]);let fout=0;const eis=(ok,naam,w='')=>{if(!ok)fout++;console.log((ok?'goed ':'FOUT ')+naam,w)};
 const streek=(pen,a,b,vloei,x={})=>zend('streek',{o:{pen,vul:'lijn',stapel:'samen',vloei,pts:lijn(a,b),dicht:false,vast:false,kleur:M.BR[pen].kleur,kleur2:M.BR[pen].kleur2||'#ffffff',seed:3,leg:true,laag:1,set:{...M.BR[pen].set,size:.13,chaos:0,deuk:0,begin:'rond',einde:'rond',...x}},Ts:[E1]});

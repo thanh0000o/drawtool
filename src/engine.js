@@ -499,7 +499,7 @@ function raster(st, m, Ts = [EEN]) { // alle spiegelkopieën in één keer
 function snij(p, st, m, Ts, r = { ...p, f: p.f.slice() }) { // een gat dwars door deel p
   const cell = K.cell, F = makeField(st, m), sl = p.n[0] * p.n[1]; let raak = null;
   for (const T of Ts) { let [x0, y0, x1, y1] = vlakken_(m, T, cell); x0 = Math.max(x0, p.o[0]); y0 = Math.max(y0, p.o[1]); x1 = Math.min(x1, p.o[0] + p.n[0] - 1); y1 = Math.min(y1, p.o[1] + p.n[1] - 1);
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x * cell - T.x, Y = y * cell - T.y; if (!F.kol(X * T.a + Y * T.b, X * T.c + Y * T.d)) continue; const e = Math.min(F.e, band()); let i = (y - p.o[1]) * p.n[0] + x - p.o[0]; for (let z = 0; z < p.n[2]; z++, i += sl) if (r.f[i] < e) { r.f[i] = e; raak ??= [x, y, x, y]; if (x < raak[0]) raak[0] = x; if (x > raak[2]) raak[2] = x; if (y < raak[1]) raak[1] = y; if (y > raak[3]) raak[3] = y } } } return raak ? [r, raak] : null;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const X = x * cell - T.x, Y = y * cell - T.y; if (!F.kol(X * T.a + Y * T.b, X * T.c + Y * T.d)) continue; const e = Math.min(F.e, band()); let i = (y - p.o[1]) * p.n[0] + x - p.o[0]; for (let z = 0; z < p.n[2]; z++, i += sl) { const v = snee(r.f[i], e); if (v <= r.f[i]) continue; r.f[i] = v; raak ??= [x, y, x, y]; if (x < raak[0]) raak[0] = x; if (x > raak[2]) raak[2] = x; if (y < raak[1]) raak[1] = y; if (y > raak[3]) raak[3] = y } } } return raak ? [r, raak] : null;
 }
 // ---------- vloeiend: rond een naad bewaart elke cel de mengkleur en hoe sterk die telt ----------
 // vk = kleur (wortel van lineair) en sterkte, 4 x 8 bits. vm = metaal 8, ruw 8, laklaag 5, plat 5 en eigen reliëf weg 6 bits. Alleen delen met zo'n naad hebben deze velden
@@ -562,7 +562,10 @@ function merge(p, q, k, op = 0, r = null, rnd = -1, vul = 0, zacht = null, naad 
     let m = a < b ? a : b; if (k > 0 && a < k && b < k) { const s = Math.max(k, m) - Math.sqrt((k - a) * (k - a) + (k - b) * (k - b)); if (s < m) m = s } F[i] = m < -B ? -B : m } }
   return r;
 }
-function cut(p, q, r = { ...p, f: p.f.slice() }) { const w = vak(p, q); if (!w) return null; const [o, t] = w, f = r.f, g = q.f; let hit = false; for (let z = o[2]; z < t[2]; z++) for (let y = o[1]; y < t[1]; y++) { let i = ((z - p.o[2]) * p.n[1] + y - p.o[1]) * p.n[0] + o[0] - p.o[0], j = ((z - q.o[2]) * q.n[1] + y - q.o[1]) * q.n[0] + o[0] - q.o[0]; for (const e = i + t[0] - o[0]; i < e; i++, j++) { const b = -g[j]; if (b > f[i]) { f[i] = b; hit = true } } } return hit ? r : null }
+function snee(a, b) { // de rand van een groef of gat een paar cellen afgerond: een scherpe punt past niet in het raster en wordt een zaagtand
+  const k = 4 * K.cell, m = a > b ? a : b, d = k - Math.abs(a - b); return d <= 0 || m < -2 * k ? m : m + d * d / (4 * k) * Math.min(1, m / k + 2);
+}
+function cut(p, q, r = { ...p, f: p.f.slice() }) { const w = vak(p, q); if (!w) return null; const [o, t] = w, f = r.f, g = q.f; let hit = false; for (let z = o[2]; z < t[2]; z++) for (let y = o[1]; y < t[1]; y++) { let i = ((z - p.o[2]) * p.n[1] + y - p.o[1]) * p.n[0] + o[0] - p.o[0], j = ((z - q.o[2]) * q.n[1] + y - q.o[1]) * q.n[0] + o[0] - q.o[0]; for (const e = i + t[0] - o[0]; i < e; i++, j++) { const b = snee(f[i], -g[j]); if (b > f[i]) { f[i] = b; hit = true } } } return hit ? r : null }
 const leeg = p => { for (let i = 0; i < p.f.length; i++) if (p.f[i] < 0) return false; return true };
 
 // ---------- net van vierhoeken (surface nets) ----------
