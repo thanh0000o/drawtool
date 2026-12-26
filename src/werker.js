@@ -7,11 +7,12 @@ function werkBij(p, basis, vuil) { // geef deel p zijn tegels en hoogtekaart; vu
   const cell = K.cell; p.bron = p.rec = null; p.off = basis ? basis.off : p.off || [0, 0, 0]; p.laag ||= basis?.laag || 1; p.id = ids++; p.hk = null; const g = p.o.map((v, a) => v - p.off[a]), [nx, ny, nz] = p.n, sl = nx * ny; p.t = new Map(vuil ? basis.t : []); p.hm = new Float32Array(sl).fill(-1e9);
   if (vuil) { const dx = basis.o[0] - p.o[0], dy = basis.o[1] - p.o[1]; for (let y = 0; y < basis.n[1]; y++) p.hm.set(basis.hm.subarray(y * basis.n[0], (y + 1) * basis.n[0]), (y + dy) * nx + dx) }
   const v = vuil ? [Math.max(0, vuil[0] - 3 - p.o[0]), Math.max(0, vuil[1] - 3 - p.o[1]), Math.min(nx, vuil[2] + 4 - p.o[0]), Math.min(ny, vuil[3] + 4 - p.o[1])] : [0, 0, nx, ny], f = p.f;
-  for (let y = v[1]; y < v[3]; y++) for (let x = v[0]; x < v[2]; x++) { let h = -1e9; for (let z = nz - 1, i = z * sl + y * nx + x; z >= 0; z--, i -= sl) if (f[i] < 0) { const a = f[i], b = z < nz - 1 ? f[i + sl] : 1; h = (p.o[2] + z + a / (a - b)) * cell; break } p.hm[y * nx + x] = h }
-  if (kaal) { p.t = new Map(); p.lo = [0, 0, 0]; p.hi = [0, 0, 0]; p.kop ??= basis?.kop ?? 0; p.nq = p.hm.some(h => h > -1e8) ? 1 : 0; return p }
+  const hoog = L => { for (let y = v[1]; y < v[3]; y++) { p.hm.fill(-1e9, y * nx + v[0], y * nx + v[2]); let nog = v[2] - v[0]; for (let z = nz - 1; z >= 0 && nog; z--) if (!L || L.has(g[2] + z >> 3)) for (let x = v[0], q = y * nx + x, i = z * sl + q; x < v[2]; x++, q++, i++) if (f[i] < 0 && p.hm[q] < -1e8) { const a = f[i], b = z < nz - 1 ? f[i + sl] : 1; p.hm[q] = (p.o[2] + z + a / (a - b)) * cell; nog-- } } };
+  if (kaal) { hoog(); p.t = new Map(); p.lo = [0, 0, 0]; p.hi = [0, 0, 0]; p.kop ??= basis?.kop ?? 0; p.nq = p.hm.some(h => h > -1e8) ? 1 : 0; return p }
+  const flip = vuil?.flip, L = new Set(); // flip = de plakjes waar iets van vol naar leeg ging of omgekeerd: daar en waar al huid zat moet ik kijken
   for (let ty = Math.floor((g[1] + v[1]) / TS), t1 = Math.floor((g[1] + v[3] - 1) / TS); ty <= t1; ty++) for (let tx = Math.floor((g[0] + v[0]) / TS), t2 = Math.floor((g[0] + v[2] - 1) / TS); tx <= t2; tx++) {
-    const x0 = tx * TS - g[0], y0 = ty * TS - g[1], m = mesh(p, [x0, y0, x0 + TS, y0 + TS], g), k = tx + ',' + ty; if (m.nq) p.t.set(k, { id: tids++, lo: m.lo, hi: m.hi, tel: m.telling, nq: m.nq, r: m.r }); else p.t.delete(k) }
-  const n = {}; p.lo = [1e9, 1e9, 1e9]; p.hi = [-1e9, -1e9, -1e9]; p.nq = 0; for (const t of p.t.values()) { p.nq += t.nq; for (const s in t.tel) n[s] = (n[s] || 0) + t.tel[s]; for (let a = 0; a < 3; a++) { p.lo[a] = Math.min(p.lo[a], t.lo[a] + p.off[a] * cell); p.hi[a] = Math.max(p.hi[a], t.hi[a] + p.off[a] * cell) } }
+    const x0 = tx * TS - g[0], y0 = ty * TS - g[1], k = tx + ',' + ty, was = basis?.t.get(k), m = mesh(p, [x0, y0, x0 + TS, y0 + TS], g, K.cell, K.sw, flip && new Set([...flip, ...was?.huid || []])); m.huid.forEach(l => L.add(l)); if (m.nq) p.t.set(k, { id: tids++, huid: m.huid, lo: m.lo, hi: m.hi, tel: m.telling, nq: m.nq, r: m.r }); else p.t.delete(k) }
+  hoog(L); const n = {}; p.lo = [1e9, 1e9, 1e9]; p.hi = [-1e9, -1e9, -1e9]; p.nq = 0; for (const t of p.t.values()) { p.nq += t.nq; for (const s in t.tel) n[s] = (n[s] || 0) + t.tel[s]; for (let a = 0; a < 3; a++) { p.lo[a] = Math.min(p.lo[a], t.lo[a] + p.off[a] * cell); p.hi[a] = Math.max(p.hi[a], t.hi[a] + p.off[a] * cell) } }
   const s = Object.keys(n).sort((a, b) => n[b] - n[a]); p.kop = +(s.find(i => !K.sw[i].plat) ?? s[0] ?? 0); return p;
 }
 // tijdens een bewerking houdt rels bij welk deel in welk overging; het oude deel geeft zijn geheugen door en bewaart alleen het stukje dat verandert
@@ -92,7 +93,7 @@ const OP = {
   schuif: (p, d) => schuif(p, d.map(v => Math.round(v / K.cell))), kant: (p, k) => werkBij({ ...naarWereld(p, k), off: null, laag: p.laag }), draai: (p, ...a) => werkBij({ ...xform(p, ...a), laag: p.laag }),
   warp(p, ...a) { if (kaal) { kaal = false; p = werkBij({ ...p }); kaal = true } return werkBij(warpDeel(p, ...a)) },
   verf(p, a, b) { const van = swatch(...a), naar = swatch(...b), c = p.c.slice(), c2 = p.c2.slice(); for (let i = 0; i < c.length; i++) { if (c[i] == van) c[i] = naar; if (c2[i] == van) c2[i] = naar } const q = { ...eigenKopie(p), c, c2, kop: p.kop == van ? naar : p.kop }; if (q.vk) verfZ({ ...q, c: p.c, c2: p.c2 }, van, naar); return werkBij(q) },
-  kneed(p, S, m, Ts) { const V = Ts.map(T => kneVak(p, S, m, T)).filter(Boolean); if (!V.length) return p; const mix = (k, f) => [0, 1, 2].map(a => f(...V.map(v => v[k][a]))), lo = mix('lo', Math.min), hi = mix('hi', Math.max), v = [lo[0], lo[1], hi[0], hi[1]], q = neemOver(p, lo, hi, v); if (!Ts.map(T => vervorm(q, S, m, T)).some(Boolean)) { geefTerug(); return p } return werkBij(q, p, v) },
+  kneed(p, S, m, Ts) { const V = Ts.map(T => kneVak(p, S, m, T)).filter(Boolean); if (!V.length) return p; const mix = (k, f) => [0, 1, 2].map(a => f(...V.map(v => v[k][a]))), lo = mix('lo', Math.min), hi = mix('hi', Math.max), v = [lo[0], lo[1], hi[0], hi[1]]; v.z = [lo[2], hi[2]]; v.flip = new Set(); const q = neemOver(p, lo, hi, v); if (!Ts.map(T => vervorm(q, S, m, T, v.flip)).some(Boolean)) { geefTerug(); return p } return werkBij(q, p, v) },
 };
 const doeOp = (p, w, ...a) => { const q = OP[w](p, ...a); if (w != 'schuif' && q != p) { if (kaal && w != 'verf') q.kop = p.kop; erbij(q, p.rec, { w, a }) } return q };
 // Ligt deel q op iets, dan onthoud ik waar en hoe hoog: [x, y, hoogte, kant]. L = de delen eronder, of hun hoogtekaarten per kant
@@ -146,17 +147,17 @@ function recLang(r, n) { // een bestand kan van een ander komen: klopt er iets n
 }
 // ---------- geschiedenis: van elk vorig deel blijft alleen het stukje over dat veranderde ----------
 function hap(p, vuil) { // het veranderde stuk uit deel p
-  const x0 = Math.max(0, vuil[0] - 1 - p.o[0]), y0 = Math.max(0, vuil[1] - 1 - p.o[1]), x1 = Math.min(p.n[0], vuil[2] + 2 - p.o[0]), y1 = Math.min(p.n[1], vuil[3] + 2 - p.o[1]), w = Math.max(0, x1 - x0), h = Math.max(0, y1 - y0), r = { x0, y0, w, h };
-  for (const k of velden(p)) { const A = p[k], B = r[k] = new A.constructor(w * h * p.n[2]); let j = 0; for (let z = 0; z < p.n[2]; z++) for (let y = 0; y < h; y++, j += w) { const i = (z * p.n[1] + y + y0) * p.n[0] + x0; B.set(A.subarray(i, i + w), j) } } r.b = zwaar(r); return r;
+  const x0 = Math.max(0, vuil[0] - 1 - p.o[0]), y0 = Math.max(0, vuil[1] - 1 - p.o[1]), x1 = Math.min(p.n[0], vuil[2] + 2 - p.o[0]), y1 = Math.min(p.n[1], vuil[3] + 2 - p.o[1]), w = Math.max(0, x1 - x0), h = Math.max(0, y1 - y0), z0 = vuil.z ? Math.max(0, vuil.z[0] - 1 - p.o[2]) : 0, z1 = vuil.z ? Math.min(p.n[2], vuil.z[1] + 2 - p.o[2]) : p.n[2], r = { x0, y0, z0, z1, w, h };
+  for (const k of velden(p)) { const A = p[k], B = r[k] = new A.constructor(w * h * Math.max(0, z1 - z0)); let j = 0; for (let z = z0; z < z1; z++) for (let y = 0; y < h; y++, j += w) { const i = (z * p.n[1] + y + y0) * p.n[0] + x0; B.set(A.subarray(i, i + w), j) } } r.b = zwaar(r); return r;
 }
 function wek(a, b, h) { // maak deel a weer heel vanuit deel b en de bewaarde hap
   if (!h) { for (const k of velden(b)) a[k] = b[k]; return } const zelfde = a.o.every((v, i) => v == b.o[i] && a.n[i] == b.n[i]), N = a.n[0] * a.n[1] * a.n[2], lo = a.o.map((v, i) => Math.max(v, b.o[i])), hi = a.o.map((v, i) => Math.min(v + a.n[i], b.o[i] + b.n[i])), w = hi[0] - lo[0];
   for (const k of velden(h)) { const B = b[k] || new Uint32Array(b.f.length); let A = B; if (!zelfde) { A = new B.constructor(N); if (k == 'f') A.fill(band()); if (k == 'cm') A.fill(255); for (let z = lo[2]; z < hi[2]; z++) for (let y = lo[1]; y < hi[1]; y++) { const i = ((z - b.o[2]) * b.n[1] + y - b.o[1]) * b.n[0] + lo[0] - b.o[0]; A.set(B.subarray(i, i + w), ((z - a.o[2]) * a.n[1] + y - a.o[1]) * a.n[0] + lo[0] - a.o[0]) } }
-    let j = 0; for (let z = 0; z < a.n[2]; z++) for (let y = 0; y < h.h; y++, j += h.w) A.set(h[k].subarray(j, j + h.w), (z * a.n[1] + y + h.y0) * a.n[0] + h.x0); a[k] = A }
+    let j = 0; for (let z = h.z0; z < h.z1; z++) for (let y = 0; y < h.h; y++, j += h.w) A.set(h[k].subarray(j, j + h.w), (z * a.n[1] + y + h.y0) * a.n[0] + h.x0); a[k] = A }
 }
 const slaap = p => { for (const k of velden(p)) p[k] = null }, zwaar = p => p.f.byteLength * (p.vk ? 3.75 : 1.75); // geheugen van een deel in bytes
 function terug_() { const e = undoL.pop(), c = K.cell; for (const r of [...e.rel].reverse()) { r.pb = r.pa && hap(r.b, r.vuil); wek(r.a, r.b, r.pa); slaap(r.b) } redoL.push({ L: parts, rel: e.rel, cell: c, x: lagen_ }); zetLagen(e.x); parts = e.L; K.cell = e.cell; if (c != K.cell) hoogteWeg.clear() }
-function opnieuw_() { const e = redoL.pop(), c = K.cell; for (const r of e.rel) { wek(r.b, r.a, r.pb); r.pb = null; slaap(r.a) } undoL.push({ L: parts, rel: e.rel, cell: c, x: lagen_ }); zetLagen(e.x); parts = e.L; K.cell = e.cell; if (c != K.cell) hoogteWeg.clear() }
+function opnieuw_() { const e = redoL.pop(), c = K.cell; K.cell = e.cell; /* eerst de maat: lege plekken krijgen de waarde die bij het nieuwe raster hoort */ for (const r of e.rel) { wek(r.b, r.a, r.pb); r.pb = null; slaap(r.a) } undoL.push({ L: parts, rel: e.rel, cell: c, x: lagen_ }); zetLagen(e.x); parts = e.L; if (c != K.cell) hoogteWeg.clear() }
 const zetLagen = x => { lagen_ = x; if (x) extra_ = { ...extra_, ...x } };
 let door_ = false; // true = hoort bij de vorige stap, zoals wanneer je een schuif van de tekst versleept
 let ruimte = 2.4e8; // hoeveel geheugen de geschiedenis mag gebruiken

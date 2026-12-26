@@ -283,10 +283,11 @@ const tegels = new Map(), deelG = new Map(), hoogtes = new Map();
 function groepVan(p) { // elk deel is een groepje tegels
   let G = deelG.get(p.id); if (!G) { G = new THREE.Group(); G.deel = p.id; for (const t of p.t) { const m = new THREE.Mesh(tegels.get(t), stof); m.castShadow = !(m.geometry.waas); m.receiveShadow = true; G.add(m) } deelG.set(p.id, G); G.position.set(...p.off.map(v => v * cel)); if (p.bron) gewoonDeel(G, p) } G.position.set(...p.off.map(v => v * cel)); return G;
 }
-function nieuweStand(m) {
+let opslagVast = false; function nieuweStand(m) {
   if (bezigT && !m.nr) bezigT--; if (m.tekst) proefWeg(); const was = vorst; if (was) ontdooi(); cel = m.cell; for (const t of m.nieuw) tegels.set(t.id, geom(t)); delen = m.delen; kanTerug = m.terug; kanOpnieuw = m.opnieuw; const ids = new Set(delen.map(p => p.id)); for (const p of delen) { if (p.hm) hoogtes.set(p.id, p.hm); else p.hm = hoogtes.get(p.id) } HK = m.kant;
   for (const [i, G] of deelG) if (!ids.has(i)) { wereld.remove(G); G.eigen?.dispose(); deelG.delete(i); hoogtes.delete(i) } const inBeeld = new Set(delen.flatMap(p => p.t)); for (const i of m.weg) { tegels.get(i)?.dispose(); tegels.delete(i) } for (const [i, g] of tegels) if (!inBeeld.has(i) && g.opKaart) { g.dispose(); g.opKaart = false } for (const i of inBeeld) tegels.get(i).opKaart = true;
   if (m.lagen) neemLagen(m.lagen); if (m.extra) neemExtra(m.extra); else if (m.geopend) { T.lagen = [{ id: 1, n: 'Laag 1', aan: true }]; T.laag = 1 } for (const p of delen) if (!T.lagen.some(l => l.id == p.laag)) T.lagen.push({ id: p.laag, n: 'Laag ' + p.laag, aan: true }); if (m.leeg) { T.lagen = [{ id: 1, n: 'Laag 1', aan: true }]; T.laag = 1; stuurExtra() }
+  if (delen.length && !opslagVast) { opslagVast = true; navigator.storage?.persist?.().catch(() => {}) } // vraag de browser om de tekening niet op te ruimen als de schijf vol raakt
   if (m.kies != null) sel = m.kies; streekStand(m); warpKlaar(); popKlaar(); if (m.nr) wisProef(m.nr); if (m.begin) klaar = true; if (m.begin || m.geopend) stuurExtra(); toonDelen(); if (m.begin) { passen(true); window.kneedKlaar = 2 } if (m.geopend || m.leeg) { if (doel3 > .5 || KT != 'voor') kijk('voor'); passen() } woordStand(m); if (laatst && m.nr != laatst.nr) strakWeg(); if (pasNa) { pasNa = false; passen() } kneedKlaar(m.kneed); if (was && (streek || sleep)) bevries();
 }
 function toonDelen() { for (const p of delen) { const G = groepVan(p); if (G.parent != wereld) wereld.add(G); G.visible = laagAan(p.laag) } zonVak(); vlakken(); hernieuw() }

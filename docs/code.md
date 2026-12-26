@@ -23,6 +23,7 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `src/alfabet.js` | het eigen alfabet van Kneed |
 | `src/kneden.js` | tabblad Kneden: gereedschap en het directe voorproefje |
 | `src/vervorm.js` | het rekenwerk achter het kneden |
+| `tools/proef.py` | opent Kneed op je eigen computer en bewaart elke tekening ook in de map `kopie` |
 | `src/engels.js` | elke tekst als Nederlands\|Engels, en de taalknop |
 | `src/voorbeelden.js` | klare vormen, onderdelen voor personages (`opLijf` zet ze op hun plek, `poppetje` verzint er een) en de voorbeelden |
 | `src/index.html` | opmaak |

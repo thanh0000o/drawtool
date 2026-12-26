@@ -582,10 +582,11 @@ function labels(p, X, Y, Z) {
     if (s > LS_[0]) { LS_[2] = LS_[1]; LL[2] = LL[1]; LS_[1] = LS_[0]; LL[1] = LL[0]; LS_[0] = s; LL[0] = l } else if (s > LS_[1]) { LS_[2] = LS_[1]; LL[2] = LL[1]; LS_[1] = s; LL[1] = l } else if (s > LS_[2]) { LS_[2] = s; LL[2] = l } }
 }
 let SCH = new Int32Array(0);
-function mesh(p, vak = null, org = p.o, cell = K.cell, sw = K.sw) { // vak = [x0, y0, x1, y1] in cellen: maak alleen dat stuk
+function mesh(p, vak = null, org = p.o, cell = K.cell, sw = K.sw, lagen = null) { // vak = [x0, y0, x1, y1] in cellen: maak alleen dat stuk. lagen = plakjes van 8 cellen diep waar huid kan zitten, de rest hoef ik niet te bekijken
   const [nx, ny, nz] = p.n, f = p.f, c = p.c, sl = nx * ny, X0 = vak ? Math.max(0, vak[0] - 2) : 0, Y0 = vak ? Math.max(0, vak[1] - 2) : 0, X1 = vak ? Math.min(nx - 1, vak[2] + 1) : nx - 1, Y1 = vak ? Math.min(ny - 1, vak[3] + 1) : ny - 1, buf = SCH.length >= sl * 2 ? SCH : SCH = new Int32Array(sl * 2), th = 7.9 * cell; let V = new Float32Array(30000), S = new Uint8Array(30000), SS = new Float32Array(30000), Q = new Uint32Array(40000), QI = new Uint8Array(10000), nv = 0, nq = 0;
   const off = [0, 1, nx, nx + 1, sl, sl + 1, sl + nx, sl + nx + 1], g = new Float64Array(8), ed = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
-  for (let z = 0; z < nz - 1; z++) { const cur = (z & 1) * sl, prv = sl - cur; for (let y = Y0; y < Y1; y++) { let i = (z * ny + y) * nx + X0; for (let x = X0; x < X1; x++, i++) {
+  const yn = Y1 - Y0 + 1, rij = new Uint8Array(nz * yn), huid = new Set(), mag = lagen && Array.from({ length: nz }, (_, z) => lagen.has(org[2] + z >> 3) || lagen.has(org[2] + z - 1 >> 3)); for (let z = 0, r = 0; z < nz; z++) if (mag && !mag[z]) { rij.fill(1, r, r + yn); r += yn } else for (let y = Y0; y <= Y1; y++, r++) { let i = (z * ny + y) * nx + X0, t = 0; for (const e = i + X1 - X0; i <= e; i++) if (f[i] < 0) t++; rij[r] = t == 0 ? 1 : t > X1 - X0 ? 2 : 0 } // 1 = hele rij leeg, 2 = helemaal vol: vier gelijke rijen samen hebben geen huid
+  for (let z = 0; z < nz - 1; z++) { if (mag && !lagen.has(org[2] + z >> 3)) continue; const nv0 = nv, cur = (z & 1) * sl, prv = sl - cur; for (let y = Y0; y < Y1; y++) { const r = z * yn + y - Y0, w = rij[r]; if (w && w == rij[r + 1] && w == rij[r + yn] && w == rij[r + yn + 1]) continue; let i = (z * ny + y) * nx + X0; for (let x = X0; x < X1; x++, i++) {
     const f0 = f[i]; if (f0 > th ? f[i + 1] >= 0 && f[i + nx] >= 0 && f[i + sl] >= 0 && f[i + sl + nx + 1] >= 0 && f[i + nx + 1] >= 0 && f[i + sl + 1] >= 0 && f[i + sl + nx] >= 0 : f0 < -th && f[i + 1] < 0 && f[i + nx] < 0 && f[i + sl] < 0 && f[i + sl + nx + 1] < 0 && f[i + nx + 1] < 0 && f[i + sl + 1] < 0 && f[i + sl + nx] < 0) continue; let m = 0; for (let k = 0; k < 8; k++) { g[k] = f[i + off[k]]; if (g[k] < 0) m |= 1 << k } if (m == 0 || m == 255) continue;
     let X = 0, Y = 0, Z = 0, n = 0; for (let e = 0; e < 12; e++) { const a = ed[e][0], b = ed[e][1]; if ((g[a] < 0) == (g[b] < 0)) continue; const t = g[a] / (g[a] - g[b]); X += (a & 1) + ((b & 1) - (a & 1)) * t; Y += (a >> 1 & 1) + ((b >> 1 & 1) - (a >> 1 & 1)) * t; Z += (a >> 2) + ((b >> 2) - (a >> 2)) * t; n++ }
     if (nv * 3 + 3 > V.length) { const W = new Float32Array(V.length * 2); W.set(V); V = W; const T = new Uint8Array(S.length * 2); T.set(S); S = T; const O = new Float32Array(SS.length * 2); O.set(SS); SS = O }
@@ -596,7 +597,7 @@ function mesh(p, vak = null, org = p.o, cell = K.cell, sw = K.sw) { // vak = [x0
     if (y > Y0 && z && s0 != g[1] < 0) q(me, buf[cur + b - nx], buf[prv + b - nx], buf[prv + b], !s0);
     if (x > X0 && z && s0 != g[2] < 0) q(me, buf[prv + b], buf[prv + b - 1], buf[cur + b - 1], !s0);
     if (x > X0 && y > Y0 && s0 != g[4] < 0) q(me, buf[cur + b - 1], buf[cur + b - nx - 1], buf[cur + b - nx], !s0);
-  } } }
+  } } if (nv > nv0) huid.add(org[2] + z >> 3) }
   V = V.slice(0, nv * 3); Q = Q.slice(0, nq * 4);
   let N = new Float32Array(nv * 3), I = new Uint32Array(nq * 6);
   for (let i = 0; i < nq; i++) { const o = i * 4, a = Q[o] * 3, b = Q[o + 1] * 3, c = Q[o + 2] * 3, d = Q[o + 3] * 3, x1 = V[c] - V[a], y1 = V[c + 1] - V[a + 1], z1 = V[c + 2] - V[a + 2], x2 = V[d] - V[b], y2 = V[d + 1] - V[b + 1], z2 = V[d + 2] - V[b + 2], X = y1 * z2 - z1 * y2, Y = z1 * x2 - x1 * z2, Z = x1 * y2 - y1 * x2; for (const v of [a, b, c, d]) { N[v] += X; N[v + 1] += Y; N[v + 2] += Z }
@@ -629,7 +630,7 @@ function mesh(p, vak = null, org = p.o, cell = K.cell, sw = K.sw) { // vak = [x0
   for (let i = 0; i < nv; i++) { const a = i * 3, b = i * 4; for (let k = 0; k < 3; k++) { rN[b + k] = N[a + k] * 32767; rC[b + k] = col[a + k] * 65535 } rC[b + 3] = 65535; for (let k = 0; k < 4; k++) rM[b + k] = aM[b + k] * 256 }
   if (ne) { for (const t of ran) { const v = [I[t * 3], I[t * 3 + 1], I[t * 3 + 2]], L = [...new Set(v.map(i => mid[i]))]; for (let j = 0; j < 3; j++) { const i = v[j], o = e_ * 4; rC[o + 3] = 65535; sf[o] = sfeer[i * 4]; sf[o + 1] = sfeer[i * 4 + 1]; if (ZK) { sf[o + 2] = sfeer[i * 4 + 2]; for (let k = 0; k < 4; k++) { zk[o + k] = ZK[i * 4 + k]; zm[o + k] = ZM[i * 4 + k] } } for (let k = 0; k < 3; k++) { rP[e_ * 3 + k] = V[i * 3 + k]; rN[o + k] = N[i * 3 + k] * 32767; rC[o + k] = K.mats[L[0]].lin[k] * 65535; k1[o + k] = K.mats[L[1]].lin[k] * 65535; k2[o + k] = K.mats[L[2] ?? L[1]].lin[k] * 65535; let q = -300; if (k < L.length) for (let z = 0; z < 3; z++) if (M3[i * 3 + z] == L[k]) { q = SS[i * 3 + z]; break } sc[o + k] = Math.max(-300, Math.min(300, q)) * 64 } for (let k = 0; k < 4; k++) { rM[o + k] = K.mats[L[0]].m[k] * 256; m1[o + k] = K.mats[L[1]].m[k] * 256; m2[o + k] = K.mats[L[2] ?? L[1]].m[k] * 256 } rI[t * 3 + j] = e_++ } } }
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < V.length; i++) { const a = i % 3; if (V[i] < lo[a]) lo[a] = V[i]; if (V[i] > hi[a]) hi[a] = V[i] }
-  return { V, N, Q, I, mid, nv, nq, lo, hi, telling, r: { P: rP, N: rN, C: rC, M: rM, k1, k2, m1, m2, sc, sf, zk, zm, I: rI, grens: ne > 0 } };
+  return { V, N, Q, I, mid, nv, nq, lo, hi, telling, huid, r: { P: rP, N: rN, C: rC, M: rM, k1, k2, m1, m2, sc, sf, zk, zm, I: rI, grens: ne > 0 } };
 }
 
 // ---------- kijken waar je het model raakt ----------
