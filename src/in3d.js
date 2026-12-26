@@ -1,6 +1,6 @@
 // ---------- tekenen in het 3D-beeld ----------
 // De streek blijft in de punten van je scherm staan, zoals plat. Van elk punt zoek ik waar het op de huid ligt.
-const in3D = () => doel3 > .5 && V.d3 == doel3;
+const opVorm = () => (doel3 > .5 || T.verf && T.modus == 'teken') && V.d3 == doel3; // inkleuren gaat ook plat langs de huid
 function straal3(D, x, y) { const w = D.t.map((v, i) => v + D.as[0][i] * (x - D.x) + D.as[1][i] * (y - D.y) - D.o[i]), l = Math.hypot(...w); return w.map(v => v / l) }
 function raak3(D, x, y) { // de huid onder dit punt van het scherm, of null
   const k = x.toFixed(4) + ' ' + y.toFixed(4); let h = D.hit.get(k); if (h === undefined) D.hit.set(k, h = huidOp(D.o, straal3(D, x, y), D.laag == null ? zichtbaar() : zichtbaar().filter(p => p.laag == D.laag))); return h;
@@ -23,10 +23,12 @@ function opHuid(o, D) { // van een streek op het scherm naar een streek op de vo
   return { ...vast, pts: o.pts.map(naar), loops: o.loops?.map(L => L.map(naar)), vlak: { as: [R, U, N], c: c.map((v, i) => v + N[i] * til) } };
 }
 function begin3(e) { // geeft false als je naast je vorm drukt: dan draait het beeld
-  if (streek) return true; const q = plek(e), D = kijk3(), h = raak3(D, ...q); if (!h && zichtbaar().length) return false; D.z = h ? dot3(h.p, D.as[2]) : dot3(D.t, D.as[2]);
-  if (pipet || e.altKey) { if (h) pik(q, h.p); return true } if (T.gom && !delen.length) return meld('Er is nog niets om te gommen.'), true; if (!laagAan(T.laag)) return meld('Deze laag staat uit. Zet ze aan om erop te tekenen.'), true;
+  if (streek) return true; const q = plek(e), D = kijk3(), h = raak3(D, ...q); if (!h && zichtbaar().length && !naastVorm()) return false; D.z = h ? dot3(h.p, D.as[2]) : dot3(D.t, D.as[2]);
+  if (pipet || e.altKey) { if (h) pik(q, h.p); return true } if (T.gom && !delen.length) return meld('Er is nog niets om te gommen.'), true; if (!T.verf && !laagAan(T.laag)) return meld('Deze laag staat uit. Zet ze aan om erop te tekenen.'), true;
+  if (T.verf) { if (T.verf == 'vul') return h ? (vulHier(h), true) : false; D.laag = h?.laag; return D }
   if (T.gom || /druk|snij/.test(T.stapel)) { if (h && h.laag != T.laag) return meld(`Dit ligt op ${T.lagen.find(l => l.id == h.laag)?.n}. Tik die laag aan om er iets uit te halen.`), true; D.laag = T.laag } return D;
 }
+const naastVorm = () => T.verf && T.verf != 'vul' && doel3 < .5; // plat mag je kwast naast je vorm beginnen, daar valt niets te draaien
 let zweef3 = 0; function wijs3(e) { // laat vooraf zien of je tekent of draait
-  if (!in3D() || P.size || e.pointerType == 'touch' || T.modus != 'teken' && T.modus != 'kneed') return; const nu = performance.now(); if (nu - zweef3 < 30) return; zweef3 = nu; const raakt = !zichtbaar().length || raak3(kijk3(), ...plek(e)); doek.style.cursor = raakt ? pipet ? 'copy' : 'crosshair' : 'grab'; wijs3.mis = !raakt; if (!raakt) $('ring').style.display = 'none';
+  if (!opVorm() || P.size || e.pointerType == 'touch' || T.modus != 'teken' && T.modus != 'kneed') return; const nu = performance.now(); if (nu - zweef3 < 30) return; zweef3 = nu; const raakt = !zichtbaar().length || naastVorm() || raak3(kijk3(), ...plek(e)); doek.style.cursor = raakt ? pipet ? 'copy' : 'crosshair' : doel3 > .5 ? 'grab' : 'default'; wijs3.mis = !raakt; if (!raakt) $('ring').style.display = 'none';
 }

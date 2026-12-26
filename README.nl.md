@@ -38,7 +38,9 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 - Een lijn, cirkel of driehoek uit de losse hand schetsen, Kneed trekt ze recht
 - Een personage maken: begin met een bol, tik ogen, oren en armen aan, of laat Kneed er een verzinnen
 - Je eigen logo openen (SVG of PNG) en het in 3D zien in elke stijl
-- Streken laten smelten, op elkaar leggen, groeven maken of gaten snijden
+- Rechtstreeks op je vorm tekenen in het 3D-beeld
+- Eerst boetseren in gewone klei en daarna inkleuren met verf, een kwast of een spuitbus
+- Streken en vormen laten smelten, op elkaar leggen, groeven maken of gaten snijden
 - Kneden wat je tekende: trekken, duwen, draaien, opblazen, gladmaken
 - Een woord in 3D zetten in veertien stijlen, ook met je eigen lettertypes, of gewone tekst voor een poster
 - Woorden en tekeningen buigen met vijftien warpvormen

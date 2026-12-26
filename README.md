@@ -38,7 +38,9 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 - Sketch a line, circle or triangle by hand and Kneed straightens it for you
 - Build a character: start with a ball, tap eyes, ears and arms, or let Kneed make one up
 - Open your own logo (SVG or PNG) and see it in 3D in every style
-- Melt strokes together, stack them, carve grooves or cut holes
+- Draw straight onto your shape in the 3D view
+- Sculpt in plain clay first, then color it in with fills, a brush or a spray can
+- Melt strokes and shapes together, stack them, carve grooves or cut holes
 - Sculpt what you drew: grab, push, twist, inflate, smooth
 - Turn a word into 3D in fourteen styles, also with your own fonts, or set plain text for a poster
 - Bend words and drawings with fifteen warp shapes

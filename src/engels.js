@@ -59,10 +59,11 @@ Kneden|Sculpt
 Tekst|Text
 Vormen|Shapes
 Schik|Arrange
-Licht en achtergrond|Light and background
 Alleen je tekening (Tab)|Only your drawing (Tab)
 Alleen je tekening|Only your drawing
-Exporteren|Export
+Bewaar|Save
+Patroon|Pattern
+Later verder tekenen?|Keep drawing later?
 Nieuw vel|New sheet
 Tekening openen|Open drawing
 Tekening bewaren als bestand|Save drawing as a file
@@ -77,7 +78,7 @@ Tik op een streek die je al getekend hebt. Je kunt ze dikker maken, een andere k
 Verwijder deze streek|Delete this stroke
 Kies links een andere dikte, kleur of penseel, of sleep de streek.|Pick another thickness, color or brush on the left, or drag the stroke.
 Tik een streek aan.|Tap a stroke.
-Dit is tekst. Kies bovenaan Tekst om ze aan te passen.|This is text. Choose Text at the top to change it.
+Dit is tekst. Kies links Tekst om ze aan te passen.|This is text. Choose Text on the left to change it.
 Dit deel kent zijn streken niet meer, het komt uit een oudere tekening. Je kunt het wel als deel aanpassen.|This part no longer knows its strokes, it comes from an older drawing. You can still change it as a part.
 Deel|Part
 Laag|Layer
@@ -396,6 +397,21 @@ Veeg over je vorm om er een laagje af te halen. Sleep ernaast om te draaien.|Swi
 Teken op je vorm. Sleep ernaast om te draaien.|Draw on your shape. Drag beside it to rotate.
 Teken iets. Daarna draai je het rond.|Draw something. Then you can turn it around.
 Zet vast|Attach
+Inkleuren|Color it in
+Alles|All
+Eerst in klei, later inkleuren|Clay first, color later
+Spuitbus|Spray can
+Kwast|Brush
+Vul|Fill
+Sleep ernaast om te draaien.|Drag beside it to rotate.
+Stuk|Piece
+Tik op je vorm. Ze krijgt de kleur en het materiaal dat je hieronder kiest.|Tap your shape. It gets the color and material you pick below.
+Schilder over je vorm. Elk penseel werkt, ook met een patroon.|Paint over your shape. Every brush works, also with a pattern.
+Zachte randen, zoals met een airbrush.|Soft edges, like an airbrush.
+Veegt de verf weg, tot op de klei.|Wipes the paint off, down to the clay.
+Alleen het stuk dat je aantikt, zoals een oor of een arm. Een woord is één stuk.|Only the piece you tap, like an ear or an arm. A word is one piece.
+Het hele deel in één keer.|The whole part at once.
+Je hele tekening in één keer.|Your whole drawing at once.
 Smelt je vorm vast aan wat ernaast of eronder ligt.|Melts your shape onto what is beside or below it.
 Legt je vorm er als los deel bovenop.|Puts your shape on top as a separate part.
 Drukt je vorm als een groef in wat eronder ligt.|Presses your shape as a groove into what is below it.
@@ -417,7 +433,7 @@ Tik een letter aan om alleen die te veranderen. Sleep om te verplaatsen.|Tap a l
 Kies een vorm. Daarna sleep je ze op zijn plek.|Choose a shape. Then drag it into place.
 Tik voor elk punt. Tik nog eens op het laatste punt om te stoppen, of op het eerste om te sluiten.|Tap for each point. Tap the last point again to stop, or the first one to close.
 Tik om te beginnen.|Tap to start.
-Teken iets, of kies bovenaan Vormen.|Draw something, or choose Shapes at the top.
+Teken iets, of kies links Vormen.|Draw something, or choose Shapes on the left.
 Veeg over wat weg mag. Kies een penseel om weer te tekenen.|Wipe over what can go. Choose a brush to draw again.
 Teken een omtrek, die blaast op.|Draw an outline and it inflates.
 Teken een omtrek, die wordt een dik blok.|Draw an outline and it becomes a thick block.
@@ -529,7 +545,6 @@ Breedte|Width
 Versiering|Decoration
 Basis|Basics
 Personage|Character
-Tekst en logo|Text and logo
 1. Typ je tekst of open je logo|1. Type your text or open your logo
 Open je logo (SVG of PNG)|Open your logo (SVG or PNG)
 Kleuren van je logo houden|Keep your logo's colors
@@ -773,7 +788,7 @@ Boek|Book
 Strak|Clean
 Eigen kleur|Your own color`.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
 const EN_R = [ // teksten met een getal of naam erin
-  [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^Dikte (\d+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
+  [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^Dikte (\d+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
   [/^(\d+) keer$/, a => a + ' times'], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
   [/^Ik leg (\d+) keer (.+) voor je klaar\.$/, (n, a) => 'Placing ' + n + ' times ' + naarEN(a) + '.'], [/^Ik teken (.+) voor je\.$/, a => 'Drawing it for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
   [/^Het lettertype (.+) staat niet op dit toestel\. Pas je het woord aan, dan verandert de vorm\.$/, a => `The font ${a} is not on this device. If you edit the word, its shape changes.`], [/^Je tekening is al echt 3D: (.+) (?:deel|delen) en (.+) vierhoeken, met kleuren en materialen\.$/, (a, b) => `Your drawing is already real 3D: ${a} part${a == 1 ? '' : 's'} and ${b.replace(/\./g, ',')} quads, with colors and materials.`],

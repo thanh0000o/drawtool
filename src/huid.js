@@ -31,11 +31,11 @@ function vanBoven(P) { // per plek op het lint: hoe ver van de rand (onder nul i
   const [a, b, c] = P.n, sl = a * b, D = new Float32Array(sl).fill(1e9), V = new Int32Array(sl); for (let q = 0; q < sl; q++) for (let z = c - 1, i = z * sl + q; z >= 0; z--, i -= sl) { const f = P.f[i]; if (f < 0 && D[q] >= 0) V[q] = i; if (f < D[q]) { if (D[q] >= 0) V[q] = i; D[q] = f } } return { D, V };
 }
 function dun(P) { // verf heeft geen dikte. Voor het voorproefje is ze een vliesje
-  const { D, V } = vanBoven(P), [a, b] = P.n, sl = a * b, n = [a, b, 8], N = sl * 8, r = { ...P, o: [P.o[0], P.o[1], -4], n, f: new Float32Array(N), c: new Uint8Array(N), c2: new Uint8Array(N), cm: new Uint8Array(N) }; for (let i = 0; i < N; i++) { const q = i % sl, v = V[q]; r.f[i] = Math.max(D[q], (Math.abs((i / sl | 0) - 4) - 1.6) * K.cell); r.c[i] = P.c[v]; r.c2[i] = P.c2[v]; r.cm[i] = P.cm[v] } return r;
+  const { D, V } = vanBoven(P), [a, b] = P.n, sl = a * b, n = [a, b, 8], N = sl * 8, r = { ...P, o: [P.o[0], P.o[1], -4], n, f: new Float32Array(N), c: new Uint8Array(N), c2: new Uint8Array(N), cm: new Uint8Array(N) }; for (let i = 0; i < N; i++) { const q = i % sl, v = V[q]; r.f[i] = Math.max(D[q], (Math.abs((i / sl | 0) - 4) - 1.2) * K.cell); r.c[i] = P.c[v]; r.c2[i] = P.c2[v]; r.cm[i] = P.cm[v] } return r;
 }
 function huidVorm(o, T) { // de streek als volume in de wereld
   if (o.vlak) { const st = streekUit(o), R = o.rand && o.vul != 'lijn' && randVan(o), Q = R && raster(R, kaarten(R)); let P = raster(st, kaarten(st)); P = P && Q ? merge(P, Q, .012, 0) : P || Q; if (!P) return null; const naar = spiegelW(T, o.kant || 'voor'), c = naar(o.vlak.c, 1); return xform({ ...P, o: P.o.map((v, a) => v + c[a] / K.cell) }, o.vlak.as.map(v => naar(v, 0)), 1, c) }
-  let A = null; for (const W of paden(o, T)) { const { P, R, RE } = recht(o, W) || {}; if (!P) continue; const Q = buig(o.stapel == 'verf' && !P.vk ? dun(P) : P, W, R, RE, o.til || 0, omgekeerd(T)); if (Q) A = A ? merge(A, Q, 0) : Q } return A;
+  let A = null; for (const W of paden(o, T)) { const { P, R, RE } = recht(o, W) || {}; if (!P) continue; const x = P.vk || o.stapel == 'verf' ? 6 * K.cell : 0, Q = buig(o.stapel == 'verf' && !P.vk ? dun(P) : P, W, R + x, RE + x, P.vk ? 5 * K.cell : o.stapel == 'verf' ? .2 * K.cell : o.til || 0, omgekeerd(T)); if (Q) A = A ? merge(A, Q, 0) : Q } return A;
 }
 function verfOp(L, o, Ts, laag, stap) { // verf op de huid, de vorm blijft precies zoals ze is
   const lint = Ts.flatMap(T => paden(o, T).map(W => ({ W, om: omgekeerd(T), ...recht(o, W) }))).filter(l => l.P).map(l => ({ ...l, ...vanBoven(l.P) })); if (!lint.length) return L; const cell = K.cell, q = 1 / cell, ms = 32 / cell;

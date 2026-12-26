@@ -9,6 +9,12 @@
 
 Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intussen een voorproefje. Elk deel onthoudt uit welke streken het gemaakt is. Verander je later een streek, dan speelt de werker die stappen opnieuw af vanaf dat punt. Zodra je stilzit, stapelt het tot 28 beelden met een licht verschoven lamp, voor zachte schaduwen en gladde randen.
 
+## De vier stappen
+
+Bovenaan staan Vorm, Kleur, Licht en Bewaar. In Vorm kies je links het gereedschap (`T.modus`): teken, kneed, tekst, vormen of schik. Kleur is dezelfde modus als teken, met `T.verf` erbij: vul, kwast, spuit of gom. Licht is `decor`.
+
+Werk je eerst in klei, dan krijgt elke streek `klei: 1`. De werker geeft ze een eigen nummer (`kn`), en dus een eigen tint die je niet ziet. Zo vindt Vul later elk stuk apart terug. Een kopie houdt dat nummer.
+
 ## Bestanden
 
 | Bestand | Wat |
@@ -19,9 +25,12 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `src/app.js` | beeld, invoer, knoppen |
 | `src/strak.js` | herkent een lijn, cirkel, driehoek of vierkant in wat je tekent en maakt die recht |
 | `src/logo.js` | maakt van een plaatje omtrekken per kleur. Daarna is een logo een woord waarvan elke kleur een letter is |
-| `src/tekst.js` | tabblad Tekst en logo: gewone tekst, stijlen, lettertypes, je eigen logo. Gewone tekst komt op het scherm als scherpe letterranden, het raster eronder blijft nodig om te kneden |
+| `src/tekst.js` | het gereedschap Tekst: gewone tekst, stijlen, lettertypes, je eigen logo. Gewone tekst komt op het scherm als scherpe letterranden, het raster eronder blijft nodig om te kneden |
 | `src/alfabet.js` | het eigen alfabet van Kneed |
-| `src/kneden.js` | tabblad Kneden: gereedschap en het directe voorproefje |
+| `src/kneden.js` | het gereedschap Kneden en het directe voorproefje |
+| `src/in3d.js` | tekenen in het 3D-beeld: van een streek op je scherm naar een pad op de vorm |
+| `src/huid.js` | het rekenwerk daarachter: buigt een streek langs de huid, en verft de huid zonder de vorm te veranderen |
+| `src/inkleur.js` | de stap Kleur (Vul, Kwast, Spuitbus, Gom) en de schakelaar voor klei |
 | `src/vervorm.js` | het rekenwerk achter het kneden |
 | `tools/proef.py` | opent Kneed op je eigen computer en bewaart elke tekening ook in de map `kopie` |
 | `src/engels.js` | elke tekst als Nederlands\|Engels, en de taalknop |
@@ -40,6 +49,7 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 | `test/werker.js` | tekent op alle kanten en kijkt of terug en opnieuw exact kloppen |
 | `test/streek.js` | verandert streken achteraf: zonder wijziging komt er precies hetzelfde uit, en wat erop ligt gaat mee |
 | `test/lagen.js` | lagen en groepen: volgorde, samenvoegen, kopie, weg, terug |
+| `test/huid.js` | een streek rond een bol is overal even dik, verf laat de vorm met rust, een vorm vastzetten, klei en Vul |
 | `test/kneden.js` | elk kneedgereedschap: vorm klopt, net blijft gesloten, terug is exact |
 | `test/vol.js` | vult elk penseel een vorm echt op |
 | `test/taal.js` | heeft elke tekst een Engelse vertaling |
