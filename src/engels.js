@@ -1,6 +1,52 @@
 // ---------- Engels: elke tekst op het scherm staat hier als Nederlands|Engels ----------
 // De rest van de code blijft Nederlands. Een waarnemer vertaalt wat er op het scherm verschijnt; wat iemand zelf typt blijft staan (translate="no").
 const EN = new Map(`Menu|Menu
+Ronder|Rounder
+Hoogte|Height
+Naar voor of achter|Forward or back
+Maak een monster|Make a monster
+Monster|Monster
+Landschap|Landscape
+Ander landschap|Another landscape
+Van het landschap|From the landscape
+Je tekening staat op de grond. Sleep ze omhoog met Schik en ze zweeft.|Your drawing stands on the ground. Drag it up with Arrange and it floats.
+Speelgoed|Toy world
+Snoepland|Candy land
+Bergmeer|Mountain lake
+Strand|Beach
+Sneeuw|Snow
+Planeet|Planet
+Tijd van de dag|Time of day
+Nevel in de verte|Haze in the distance
+Water|Water
+Bergen en heuvels|Mountains and hills
+Je tekening: klein of reus|Your drawing: small or giant
+Monsterhuid|Monster skin
+Reptiel|Reptile
+Spikkel|Speckle
+Gummi|Gummy
+Vacht|Fur
+Pluche|Plush
+Gloeilicht|Glow light
+Doorzichtig|See-through
+Lengte van het haar|Hair length
+Hoogte van de knobbels|Bump height
+Grootte van de knobbels|Bump size
+Gloed van neon en gloeilicht|Glow of neon and glow light
+Monsterkop|Monster head
+Spookje|Ghost
+Boontje|Bean
+Knoopogen|Button eyes
+Gloeiogen|Glowing eyes
+Koepelogen|Googly eyes
+Bolle wangen|Chubby cheeks
+Knobbelneus|Bump nose
+Blokjestanden|Block teeth
+Slagtanden|Fangs
+Knobbels|Bumps
+Krulstaart|Curly tail
+Sleep het deel op zijn plek. Trek aan een blokje om het te rekken.|Drag the part into place. Pull a handle to stretch it.
+Tik nog eens voor een ander monster.|Tap again for another monster.
 Warp|Warp
 Effecten|Effects
 Rand|Outline

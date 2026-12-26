@@ -28,14 +28,19 @@ Werk je eerst in klei, dan krijgt elke streek `klei: 1`. De werker geeft ze een 
 | `src/tekst.js` | het gereedschap Tekst: gewone tekst, stijlen, lettertypes, je eigen logo. Gewone tekst komt op het scherm als scherpe letterranden, het raster eronder blijft nodig om te kneden |
 | `src/alfabet.js` | het eigen alfabet van Kneed |
 | `src/kneden.js` | het gereedschap Kneden en het directe voorproefje |
+| `src/rekken.js` | de acht blokjes rond een gekozen deel, en de schuiven Breedte, Hoogte en Diepte |
+| `src/gloed.js` | wat gloeit: een zachte gloed eromheen, en tot acht lichtpunten die op de rest schijnen |
+| `src/vacht.js` | haartjes: dezelfde huid in een reeks laagjes, elk een stukje hoger, met alleen puntjes over. Het raster en de export blijven glad |
+| `src/landschap.js` | grond, lucht, water, wolken en planten rond je tekening |
 | `src/in3d.js` | tekenen in het 3D-beeld: van een streek op je scherm naar een pad op de vorm |
 | `src/huid.js` | het rekenwerk daarachter: buigt een streek langs de huid, en verft de huid zonder de vorm te veranderen |
 | `src/inkleur.js` | de stap Kleur (Vul, Kwast, Spuitbus, Gom) en de schakelaar voor klei |
 | `src/vervorm.js` | het rekenwerk achter het kneden |
 | `tools/proef.py` | opent Kneed op je eigen computer en bewaart elke tekening ook in de map `kopie` |
 | `src/engels.js` | elke tekst als Nederlands\|Engels, en de taalknop |
-| `src/voorbeelden.js` | klare vormen, onderdelen voor personages (`opLijf` zet ze op hun plek, `poppetje` verzint er een) en de voorbeelden |
+| `src/voorbeelden.js` | klare vormen, onderdelen voor personages (`opLijf` zet ze op hun plek, `poppetje` en `monstertje` verzinnen er een) en de voorbeelden |
 | `src/index.html` | opmaak |
+| `src/penselen.webp`, `src/landen.webp` | de fotootjes op de knoppen |
 | `src/hdri/` | de HDRI-foto's, omgezet naar kleine webp-bestanden |
 | `build.py` | maakt `dist/kneed.html` (alles in één) en `dist/web.html` (three.js via cdnjs) |
 | `test/smelt.js` | kijkt bij elk penseel of streken echt één geheel worden, zonder streep of gat in de rand |
@@ -50,6 +55,7 @@ Werk je eerst in klei, dan krijgt elke streek `klei: 1`. De werker geeft ze een 
 | `test/streek.js` | verandert streken achteraf: zonder wijziging komt er precies hetzelfde uit, en wat erop ligt gaat mee |
 | `test/lagen.js` | lagen en groepen: volgorde, samenvoegen, kopie, weg, terug |
 | `test/huid.js` | een streek rond een bol is overal even dik, verf laat de vorm met rust, een vorm vastzetten, klei en Vul |
+| `test/rek.js` | een gerekte vorm heeft de juiste maat, de overkant blijft staan, ze blijft scherp en terug is exact |
 | `test/kneden.js` | elk kneedgereedschap: vorm klopt, net blijft gesloten, terug is exact |
 | `test/vol.js` | vult elk penseel een vorm echt op |
 | `test/taal.js` | heeft elke tekst een Engelse vertaling |
