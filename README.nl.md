@@ -30,7 +30,8 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 
 ## Wat je ermee kunt
 
-- Tekenen met 133 penselen, van een gewone ronde lijn tot chroom, vacht en doorzichtig plastic, elk met eigen schuiven
+- Tekenen met 137 penselen, van een gewone ronde lijn tot chroom, vacht en doorzichtig plastic, elk met eigen schuiven
+- Het materiaal van een hele laag veranderen: glans, metaal, doorzichtig, gloed, fluweel en meer
 - Tekenen met licht: gloeiende ogen schijnen op de huid eromheen
 - Een lijn, cirkel of driehoek uit de losse hand schetsen, Kneed trekt ze recht
 - Een personage maken: begin met een bol, tik ogen, oren en slagtanden aan, of laat Kneed een monster voor je maken
