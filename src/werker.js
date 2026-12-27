@@ -1,17 +1,18 @@
 
 // ---------- de werker ----------
 // Bewaart de tekening als volume en rekent op de achtergrond, zodat het scherm nooit wacht.
-// Een deel bestaat uit tegels van TS bij TS cellen. Alleen tegels die een streek raakt worden opnieuw gemaakt.
+// Een deel bestaat uit blokken van TS bij TS bij TS cellen. Alleen blokken die een streek raakt worden opnieuw gemaakt.
 const TS = 48, stuur = (m, over) => zelf.postMessage(m, over || []); let kant_ = 'voor', parts = [], undoL = [], redoL = [], ids = 1, tids = 1, extra_ = {}, lagen_ = null; const verstuurd = new Set(), hoogteWeg = new Set();
-function werkBij(p, basis, vuil) { // geef deel p zijn tegels en hoogtekaart; vuil = [x0, y0, x1, y1] in rastercellen, of niets voor alles
+function werkBij(p, basis, vuil) { // geef deel p zijn tegels en hoogtekaart; vuil = [x0, y0, x1, y1] in rastercellen, met vuil.z = [z0, z1] als de diepte bekend is, of niets voor alles
   const cell = K.cell; p.bron = p.rec = null; p.off = basis ? basis.off : p.off || [0, 0, 0]; p.laag ||= basis?.laag || 1; p.id = ids++; p.hk = null; const g = p.o.map((v, a) => v - p.off[a]), [nx, ny, nz] = p.n, sl = nx * ny; p.t = new Map(vuil ? basis.t : []); p.hm = new Float32Array(sl).fill(-1e9);
   if (vuil) { const dx = basis.o[0] - p.o[0], dy = basis.o[1] - p.o[1]; for (let y = 0; y < basis.n[1]; y++) p.hm.set(basis.hm.subarray(y * basis.n[0], (y + 1) * basis.n[0]), (y + dy) * nx + dx) }
-  const v = vuil ? [Math.max(0, vuil[0] - 3 - p.o[0]), Math.max(0, vuil[1] - 3 - p.o[1]), Math.min(nx, vuil[2] + 4 - p.o[0]), Math.min(ny, vuil[3] + 4 - p.o[1])] : [0, 0, nx, ny], f = p.f;
+  const e = 3 - (vuil?.krap || 0), v = vuil ? [Math.max(0, vuil[0] - e - p.o[0]), Math.max(0, vuil[1] - e - p.o[1]), Math.min(nx, vuil[2] + e + 1 - p.o[0]), Math.min(ny, vuil[3] + e + 1 - p.o[1])] : [0, 0, nx, ny], f = p.f;
   const hoog = L => { for (let y = v[1]; y < v[3]; y++) { p.hm.fill(-1e9, y * nx + v[0], y * nx + v[2]); let nog = v[2] - v[0]; for (let z = nz - 1; z >= 0 && nog; z--) if (!L || L.has(g[2] + z >> 3)) for (let x = v[0], q = y * nx + x, i = z * sl + q; x < v[2]; x++, q++, i++) if (f[i] < 0 && p.hm[q] < -1e8) { const a = f[i], b = z < nz - 1 ? f[i + sl] : 1; p.hm[q] = (p.o[2] + z + a / (a - b)) * cell; nog-- } } };
   if (kaal) { hoog(); p.t = new Map(); p.lo = [0, 0, 0]; p.hi = [0, 0, 0]; p.kop ??= basis?.kop ?? 0; p.nq = p.hm.some(h => h > -1e8) ? 1 : 0; return p }
-  const flip = vuil?.flip, L = new Set(); // flip = de plakjes waar iets van vol naar leeg ging of omgekeerd: daar en waar al huid zat moet ik kijken
+  const diep = vuil?.z ? [Math.max(0, vuil.z[0] - e - p.o[2]), Math.min(nz, vuil.z[1] + e + 1 - p.o[2])] : [0, nz], flip = vuil?.flip, L = new Set(); // flip = de plakjes waar iets van vol naar leeg ging of omgekeerd: daar en waar al huid zat moet ik kijken
   for (let ty = Math.floor((g[1] + v[1]) / TS), t1 = Math.floor((g[1] + v[3] - 1) / TS); ty <= t1; ty++) for (let tx = Math.floor((g[0] + v[0]) / TS), t2 = Math.floor((g[0] + v[2] - 1) / TS); tx <= t2; tx++) {
-    const x0 = tx * TS - g[0], y0 = ty * TS - g[1], k = tx + ',' + ty, was = basis?.t.get(k), m = mesh(p, [x0, y0, x0 + TS, y0 + TS], g, K.cell, K.sw, flip && new Set([...flip, ...was?.huid || []])); m.huid.forEach(l => L.add(l)); if (m.nq) p.t.set(k, { id: tids++, huid: m.huid, lo: m.lo, hi: m.hi, tel: m.telling, nq: m.nq, r: m.r }); else p.t.delete(k) }
+    for (let tz = Math.floor((g[2] + diep[0]) / TS), t3 = Math.floor((g[2] + diep[1] - 1) / TS); tz <= t3; tz++) { const x0 = tx * TS - g[0], y0 = ty * TS - g[1], z0 = tz * TS - g[2], k = tx + ',' + ty + ',' + tz, was = basis?.t.get(k), m = mesh(p, [x0, y0, x0 + TS, y0 + TS, z0, z0 + TS], g, K.cell, K.sw, flip && new Set([...flip, ...was?.huid || []])); if (m.nq) p.t.set(k, { id: tids++, huid: m.huid, lo: m.lo, hi: m.hi, tel: m.telling, nq: m.nq, r: m.r }); else p.t.delete(k) }
+    for (let tz = Math.floor(g[2] / TS), t3 = Math.floor((g[2] + nz - 1) / TS); tz <= t3; tz++) p.t.get(tx + ',' + ty + ',' + tz)?.huid.forEach(l => L.add(l)) }
   hoog(L); const n = {}; p.lo = [1e9, 1e9, 1e9]; p.hi = [-1e9, -1e9, -1e9]; p.nq = 0; for (const t of p.t.values()) { p.nq += t.nq; for (const s in t.tel) n[s] = (n[s] || 0) + t.tel[s]; for (let a = 0; a < 3; a++) { p.lo[a] = Math.min(p.lo[a], t.lo[a] + p.off[a] * cell); p.hi[a] = Math.max(p.hi[a], t.hi[a] + p.off[a] * cell) } }
   const s = Object.keys(n).sort((a, b) => n[b] - n[a]); p.kop = +(s.find(i => !K.sw[i].plat) ?? s[0] ?? 0); return p;
 }
@@ -96,7 +97,7 @@ const OP = {
   warp(p, ...a) { if (kaal) { kaal = false; p = werkBij({ ...p }); kaal = true } return werkBij(warpDeel(p, ...a)) },
   rond: (p, r) => werkBij({ ...eigenKopie(p), f: vaag3(p, Math.max(1, Math.round(r / K.cell))) }), // hoeken en randen worden zachter
   verf(p, a, b) { const naar = swatch(...b); if (!a) { const q = { ...eigenKopie(p), kop: naar }; delete q.vk; delete q.vm; q.c.fill(naar); q.c2.fill(naar); return werkBij(q) } const van = swatch(...a), c = p.c.slice(), c2 = p.c2.slice(); for (let i = 0; i < c.length; i++) { if (c[i] == van) c[i] = naar; if (c2[i] == van) c2[i] = naar } const q = { ...eigenKopie(p), c, c2, kop: p.kop == van ? naar : p.kop }; if (q.vk) verfZ({ ...q, c: p.c, c2: p.c2 }, van, naar); return werkBij(q) },
-  kneed(p, S, m, Ts) { const V = Ts.map(T => kneVak(p, S, m, T)).filter(Boolean); if (!V.length) return p; const mix = (k, f) => [0, 1, 2].map(a => f(...V.map(v => v[k][a]))), lo = mix('lo', Math.min), hi = mix('hi', Math.max), v = [lo[0], lo[1], hi[0], hi[1]]; v.z = [lo[2], hi[2]]; v.flip = new Set(); const q = neemOver(p, lo, hi, v); if (!Ts.map(T => vervorm(q, S, m, T, v.flip)).some(Boolean)) { geefTerug(); return p } return werkBij(q, p, v) },
+  kneed(p, S, m, Ts) { const V = Ts.map(T => kneVak(p, S, m, T)).filter(Boolean); if (!V.length) return p; const mix = (k, f) => [0, 1, 2].map(a => f(...V.map(v => v[k][a]))), lo = mix('lo', Math.min), hi = mix('hi', Math.max), v = [lo[0], lo[1], hi[0], hi[1]]; v.z = [lo[2], hi[2]]; v.flip = new Set(); if (S.some(s => s.t > 2 && s.t < 6)) v.krap = 12; /* buiten het penseel veranderen alleen de afstanden, niet de huid: dat stuk net mag blijven */ const q = neemOver(p, lo, hi, v); if (!Ts.map(T => vervorm(q, S, m, T, v.flip)).some(Boolean)) { geefTerug(); return p } return werkBij(q, p, v) },
 };
 const doeOp = (p, w, ...a) => { const q = OP[w](p, ...a); if (w != 'schuif' && q != p) { if (kaal && w != 'verf') q.kop = p.kop; erbij(q, p.rec, { w, a }) } return q };
 // Rekken: x wordt S·x + d. Is er net ook al gerekt, dan begin ik opnieuw bij de vorm van daarvoor en doe ik beide in één keer, zo blijft ze scherp na tien keer trekken.
@@ -193,6 +194,12 @@ function doe(fn, extra, cell = K.cell, x) { // x = de nieuwe lijst met lagen, al
   klaar(extra); bewaarStraks(); if (grof && !extra?.leeg && !extra?.geopend && !extra?.fijn) stuur({ t: 'zeg', tekst: 'Je tekening is groot. Ik werk nu iets grover verder, zodat alles past. Met terug wordt ze weer fijn.' });
 }
 function vergrof(k) { const naar = K.cell * k, N = parts.map(p => ({ ...grover(p, naar), id: p.id })); K.cell = naar; parts = N.map((p, i) => { const id = p.id, q = werkBij(p); q.id = id; q.bron = parts[i].bron; q.rec = parts[i].rec; return q }); hoogteWeg.clear() }
+function scherper(p, van) { // meer detail: elke streek en elke kneedstap van dit deel opnieuw, nu op het fijnere raster. Zo worden randen echt scherper, in plaats van hetzelfde met meer punten. Lukt dat niet, dan blijft het omgerekende deel
+  if (!p.rec) return p; try { kaal = true; let L; try { L = speel(p.rec, o => o).L } finally { kaal = false } L = L.map(q => { const r = q.rec; q = werkBij({ ...q, off: null, laag: p.laag }); q.rec = r; return q }).filter(q => q.nq); if (!L.length || [0, 1, 2].some(a => Math.abs(Math.min(...L.map(q => q.lo[a])) - p.lo[a]) > 4 * van || Math.abs(Math.max(...L.map(q => q.hi[a])) - p.hi[a]) > 4 * van)) return p; if (L.length == 1) { L[0].id = p.id; L[0].bron = p.bron } return L } catch (e) { if (/groot|alloc|memory|length/i.test(e.message)) throw e; return p }
+}
+function tempo() { // hoe snel is deze computer? Een bol meten en er een net van maken, een paar keer
+  const c = K.cell; K.cell = .01; try { const N = 88, B = band(), p = { o: [0, 0, 0], n: [N, N, N], f: new Float32Array(N ** 3), c: new Uint8Array(N ** 3), c2: new Uint8Array(N ** 3), cm: new Uint8Array(N ** 3) }; let t = 0; for (let k = 0; k < 4; k++) { for (let z = 0, i = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++, i++) p.f[i] = Math.max(-B, Math.min(B, (Math.hypot(x - 44, y - 44, z - 44) - 30) * .01)); t = performance.now(); afstand(p, p.o, p.n) } return performance.now() - t } finally { K.cell = c }
+}
 // ---------- stand van zaken naar het scherm ----------
 const BUF = ['P', 'N', 'C', 'M', 'k1', 'k2', 'm1', 'm2', 'sc', 'sf', 'zk', 'zm', 'I'], buffers = r => BUF.map(k => r[k]).filter(a => a.byteLength).map(a => a.buffer);
 function meldStand(extra = {}) {
@@ -232,10 +239,10 @@ function pipet(L, x, y, kant, w) { // penseel en kleur van wat je op deze plek z
 const asM = (kant, R, U) => { const Kd = [vecK(kant, R), vecK(kant, U), vecK(kant, [0, 0, 1])]; return [0, 1, 2].map(a => { const e = naarK(kant, [0, 1, 2].map(i => +(i == a))); return [0, 1, 2].map(i => Kd[0][i] * e[0] + Kd[1][i] * e[1] + Kd[2][i] * e[2]) }) }; // waar de assen heen gaan als R en U van deze kant ergens anders terechtkomen
 let kies_ = 0; const metKies = () => ({ kies: kies_ });
 const BIJ = {
-  async start({ cell, geheugen }) { K.cell = cell || K.cell; ruimte = geheugen || ruimte; K.max = ruimte > 4e8 ? 6e7 : 3e7; const c0 = K.cell; let oud = null; try { const b = await bak(); if (b) oud = await laad(b) } catch { } try { parts = oud ? oud.delen : [] } catch { parts = [] } if (!parts.length) K.cell = c0; meldStand({ begin: 1, eerste: !oud, extra: oud?.extra }) },
+  async start({ cell, geheugen, meet }) { K.cell = cell || K.cell; ruimte = geheugen || ruimte; K.max = ruimte > 1e9 ? 1e8 : ruimte > 4e8 ? 6e7 : 3e7; const c0 = K.cell; let oud = null; try { const b = await bak(); if (b) oud = await laad(b) } catch { } try { parts = oud ? oud.delen : [] } catch { parts = [] } if (!parts.length) K.cell = c0; meldStand({ begin: 1, eerste: !oud, extra: oud?.extra, tempo: meet && tempo() }) },
   extra({ extra }) { extra_ = extra; lagen_ = { lagen: extra.lagen, laag: extra.laag }; bewaarStraks() }, bewaarnu() { if (klok) bewaarNu() },
-  cel({ cell }) { // fijnheid: een leeg vel neemt ze meteen over, een tekening wordt omgerekend zover het geheugen reikt
-    if (!parts.length) { K.cell = cell; return meldStand() } doe(() => { const N = parts.reduce((s, p) => s + p.n[0] * p.n[1] * p.n[2], 0), naar = Math.max(cell, K.cell * Math.cbrt(N / (K.max * .8))); if (Math.abs(naar / K.cell - 1) < .02) return null; vergrof(naar / K.cell); return parts }, { fijn: 1 });
+  cel({ cell }) { // detail: een leeg vel neemt het meteen over, een tekening wordt omgerekend zover het geheugen reikt
+    if (!parts.length) { K.cell = cell; return meldStand() } doe(() => { const N = parts.reduce((s, p) => s + p.n[0] * p.n[1] * p.n[2], 0), naar = Math.max(cell, K.cell * Math.cbrt(N / (K.max * .8))); if (Math.abs(naar / K.cell - 1) < .02) return null; const van = K.cell; vergrof(naar / van); return naar < van ? parts.flatMap(p => scherper(p, van)) : parts }, { fijn: 1 });
   },
   kant({ kant }) { kant_ = kant; hoogteWeg.clear(); meldStand() },
   streek({ o, Ts, nr, vervang }) { // vervang = in de plaats van de vorige streek, als één stap

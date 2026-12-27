@@ -256,10 +256,18 @@ Onscherp|Blurry
 Schaduw op het blad|Shadow on the sheet
 Vel|Sheet
 Formaat|Format
-Fijnheid|Detail
+Detail|Detail
 Vlot|Fast
-Heel fijn|Very fine
-Ultra, voor je eindbeeld|Ultra, for your final image
+Extra|Extra
+Ultra|Ultra
+Het lichtst. Goed om de grote vorm te zoeken, ook op een oudere computer.|The lightest. Good for finding the big shape, also on an older computer.
+Goed voor bijna alles.|Good for almost everything.
+Voor fijne groeven, rimpels en scherpe randen.|For fine grooves, wrinkles and sharp edges.
+Het scherpst. Voor je eindbeeld, op een sterke computer.|The sharpest. For your final image, on a strong computer.
+Je tekening is te groot voor dit detail. Ik neem het fijnste dat past.|Your drawing is too big for this detail. I use the finest that fits.
+Ik bouw je tekening opnieuw op met meer detail.|Rebuilding your drawing with more detail.
+Kneden gaat traag met zoveel detail. Zet Detail een stap lager om vlot te werken, en later weer hoger.|Sculpting is slow with this much detail. Set Detail one step lower to work smoothly, and higher again later.
+Voor zo een klein penseel is meer detail beter. Zet Detail een stap hoger.|More detail is better for such a small brush. Set Detail one step higher.
 Tekenvlak|Drawing area
 Teken hier|Draw here
 Of begin van een woord of een voorbeeld.|Or start from a word or an example.
@@ -862,7 +870,7 @@ Strak|Clean
 Eigen kleur|Your own color`.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
 const EN_R = [ // teksten met een getal of naam erin
   [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^Dikte (\d+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
-  [/^(\d+) keer$/, a => a + ' times'], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
+  [/^([\d.]+) vlakken$/, a => a.replace(/\./g, ',') + ' faces'], [/^(\d+) keer$/, a => a + ' times'], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
   [/^Ik leg (\d+) keer (.+) voor je klaar\.$/, (n, a) => 'Placing ' + n + ' times ' + naarEN(a) + '.'], [/^Ik teken (.+) voor je\.$/, a => 'Drawing it for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
   [/^Het lettertype (.+) staat niet op dit toestel\. Pas je het woord aan, dan verandert de vorm\.$/, a => `The font ${a} is not on this device. If you edit the word, its shape changes.`], [/^Je tekening is al echt 3D: (.+) (?:deel|delen) en (.+) vierhoeken, met kleuren en materialen\.$/, (a, b) => `Your drawing is already real 3D: ${a} part${a == 1 ? '' : 's'} and ${b.replace(/\./g, ',')} quads, with colors and materials.`],
   [/^Let op: je tekening bestaat uit (\d+) stukken die elkaar niet raken\. Die komen ook los uit de printer\.$/, a => `Note: your drawing has ${a} pieces that do not touch. They will come out of the printer separately.`], [/^Maat: (.+)$/, a => 'Size: ' + a.replace(/,/g, '.')],
