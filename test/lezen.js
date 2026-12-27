@@ -1,6 +1,6 @@
 // Blijft een woord leesbaar in elk penseel? Schrijft letters met alle penselen en meet van voren wat je ziet.
 // node test/lezen.js [deel] [aantal delen]
-const fs=require('fs'),src=['engine.js','letters.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
+const fs=require('fs'),src=['engine.js','letters.js','stempel.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
 const uit=[],zelf={postMessage:m=>uit.push(m)},M=new Function('zelf',src+'\nreturn { K, BR, NEUTRAAL, contouren, geraamte, letterStreken, hoeVul, leesbaar, inkorten, meetWoord, leest, parts: () => parts }')(zelf),[deel,van]=[+(process.argv[2]||0),+(process.argv[3]||1)];
 const w=560,h=150,boog=(x,y,r,a,b,n=18)=>Array.from({length:n},(_,i)=>{const p=a+(b-a)*i/n,q=a+(b-a)*(i+1)/n;return[x+r*Math.cos(p),y+r*Math.sin(p),x+r*Math.cos(q),y+r*Math.sin(q)]});
 const S=[[30,120,62,30],[62,30,94,120],[42,92,82,92], [130,30,130,120],[130,30,180,30],[130,74,170,74],[130,120,180,120], ...boog(250,75,43,0,6.2832), [330,30,330,120],...boog(345,54,24,-1.57,1.57),[330,30,345,30],[330,78,345,78],[350,78,385,120], ...boog(450,52,22,-.4,-4.4),...boog(450,96,23,-1.7,2.7)]; // A E O R S

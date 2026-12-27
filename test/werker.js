@@ -1,5 +1,5 @@
 // Draait de werker zonder browser: tekent, haalt terug, doet opnieuw en kijkt of alles klopt.
-const fs=require('fs'),src=['engine.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
+const fs=require('fs'),src=['engine.js','stempel.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
 const uit=[],zelf={postMessage:m=>uit.push(m)};const M=new Function('zelf',src+'\nruimte = 2e9; return { K, BR, mesh, parts: () => parts, undoL: () => undoL, sw: swatch }')(zelf);
 const zend=(t,d={})=>{uit.length=0;const a=performance.now();zelf.onmessage({data:{t,...d}});return{ms:performance.now()-a,s:uit.find(m=>m.t=='stand'),f:uit.find(m=>m.t=='fout')}};
 const som=()=>M.parts().map(p=>{let a=0,b=0;for(let i=0;i<p.f.length;i++){a+=p.f[i]*((i%97)+1);b+=p.c[i]*((i%31)+1)+p.cm[i]}return[p.n.join('x'),a.toFixed(2),b,p.nq].join()}).sort().join('|');

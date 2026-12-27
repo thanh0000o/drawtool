@@ -56,6 +56,9 @@ Verwijder (Delete)|Delete (Delete)
 Kies deze erbij|Add this one
 Heel deel|Whole part
 Lijnen|Lines
+Toon deze lijn|Show this line
+Verberg deze lijn|Hide this line
+Deze lijn staat uit. Tik op het oogje om ze weer te tonen.|This line is hidden. Tap the eye to show it again.
 Toon elke lijn|Show every line
 Verberg de lijnen|Hide the lines
 Kijk van deze kant|Look from this side
@@ -141,7 +144,6 @@ Tik een deel aan. Dan kun je het verplaatsen, draaien of een andere kleur geven.
 Wat kies je|What you pick
 Tik op een lijn die je al getekend hebt. Je kunt ze dikker maken, een andere kleur of een ander penseel geven. Met Shift of Ctrl kies je er meer.|Tap a line you already drew. You can make it thicker or give it another color or brush. Hold Shift or Ctrl to select more.
 Verwijder deze lijn|Delete this line
-Kies een andere dikte, kleur of penseel, of sleep de lijn.|Pick another thickness, color or brush, or drag the line.
 Tik een lijn aan.|Tap a line.
 Dit is tekst. Kies links Tekst om ze aan te passen.|This is text. Choose Text on the left to change it.
 Dit deel kent zijn streken niet meer, het komt uit een oudere tekening. Je kunt het wel als deel aanpassen.|This part no longer knows its strokes, it comes from an older drawing. You can still change it as a part.
@@ -504,7 +506,14 @@ Sleep je vorm eerst op iets anders van deze laag.|First drag your shape onto som
 Sleep je vorm eerst tegen iets anders van deze laag.|First drag your shape against something else on this layer.
 Tik op je blad waar het midden moet komen.|Tap your sheet where the center should be.
 Sleep de hele laag op haar plek.|Drag the whole layer into place.
-Sleep de hele groep op haar plek.|Drag the whole group into place.
+Sleep het hele figuur op zijn plek.|Drag the whole figure into place.
+Figuur|Figure
+Tik het aan bij de lagen om eraan verder te werken.|Tap it in the layers to keep working on it.
+Nieuw figuur|New figure
+Alleen dit|Only this one
+Zet dit figuur opzij en begin een nieuw. De spiegellijn doet altijd mee.|Set this figure aside and start a new one. The mirror line always comes along.
+Verberg alle andere figuren|Hide all other figures
+Teken eerst je figuur. Daarna zet deze knop het opzij.|Draw your figure first. After that this button sets it aside.
 Sleep het deel op zijn plek.|Drag the part into place.
 Tik een deel aan.|Tap a part.
 Tik op je tekening om penseel en kleur over te nemen.|Tap your drawing to pick up brush and color.
@@ -528,6 +537,11 @@ Je streek komt er als los deel bovenop.|Your stroke lands on top as a separate p
 Je streek laat een groef achter.|Your stroke leaves a groove.
 Je streek snijdt er helemaal doorheen.|Your stroke cuts all the way through.
 Sleep van het ene punt naar het andere.|Drag from one point to the other.
+Verbind|Join
+Maak er één lijn van (Ctrl+J)|Join into one line (Ctrl+J)
+Kies twee lijnen, of sleep een uiteinde op een ander uiteinde.|Pick two lines, or drag one end onto another end.
+Sleep een punt om te buigen of te verbinden.|Drag a point to bend or join.
+Sleep de lijn zelf om ze te verplaatsen.|Drag the line itself to move it.
 Tik een rij punten. Het penseel verbindt ze.|Tap a row of points. The brush connects them.
 Sleep vanuit het midden.|Drag from the center.
 Dikte|Thickness
@@ -857,7 +871,10 @@ Druppelvorm|Drop shape
 Oog|Eye
 Sterrenkring|Circle of stars
 Lachebek|Smiley
-Hek|Gate
+Spiegelei|Fried egg
+Pluisje|Fluffy
+Ufo|UFO
+Kersen|Cherries
 Doorn|Thorn
 Klauw|Claw
 Zwaard|Sword
@@ -928,16 +945,39 @@ Teken eerst iets, dan kun je het inkleuren.|Draw something first, then you can c
 Tik op je vorm. Ze krijgt de kleur die je hieronder kiest.|Tap your shape. It gets the color you pick below.
 Veegt de verf weg. Wat eronder zat komt terug.|Wipes the paint away. What was underneath comes back.
 Teken eerst iets, dan kun je het materiaal aanpassen.|Draw something first, then you can change the material.
-Eigen kleur|Your own color`.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
+Eigen kleur|Your own color
+Maak een penseel van iets dat je tekende, of van een plaatje. Daarna teken je ermee, plat of in 3D.|Make a brush from something you drew, or from a picture. Then draw with it, flat or in 3D.
+Van je tekening|From your drawing
+Van een plaatje|From a picture
+SVG of PNG|SVG or PNG
+Naam van je penseel|Name of your brush
+Hoe je penseel tekent|How your brush draws
+Rek uit|Stretch
+Eén keer|Once
+Draait mee met je lijn|Turns with your line
+Maak er een penseel van|Turn it into a brush
+Zet je penseel telkens opnieuw neer langs je lijn.|Places your brush again and again along your line.
+Rekt je penseel één keer uit over je hele lijn.|Stretches your brush once over your whole line.
+Zet je penseel één keer neer, waar je loslaat.|Places your brush once, where you let go.
+Door elkaar draaien|Random rotation
+Groot en klein door elkaar|Mix big and small
+Strooien|Scatter
+Zeker weten?|Are you sure?
+Ik maak je penseel…|Making your brush…
+Je penseel is klaar. Teken er meteen mee.|Your brush is ready. Start drawing with it.
+Teken eerst iets. Daarna maakt deze knop er een penseel van.|Draw something first. Then this button turns it into a brush.
+Hier kan ik geen penseel van maken. Een waas van spuitverf heeft geen vorm, en een plaatje heeft een duidelijke vorm nodig.|I can't make a brush from this. A haze of spray paint has no shape, and a picture needs a clear shape.
+Deze browser kan je penseel niet bewaren. In een tekening waarin je het gebruikt, gaat het wel mee.|This browser can't save your brush. It does stay in any drawing where you use it.
+Dit penseel is beschadigd. Maak het opnieuw.|This brush is damaged. Make it again.`.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
 const EN_R = [ // teksten met een getal of naam erin
-  [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^Dikte (\d+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
+  [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Figuur (\d+)$/i, a => 'Figure ' + a], [/^(.+) staat opzij\.$/, a => (naarEN(a) || a) + ' is set aside.'], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^(.+), (?:dikte|grootte) (\d+)(?:(, |\. )(.+))?$/, (a, b, c, d) => (naarEN(a) ?? a) + ', size ' + b + (d ? c + (naarEN(d) ?? d) : '')], [/^(?:Dikte|Grootte) (\d+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
   [/^([\d.]+) vlakken$/, a => a.replace(/\./g, ',') + ' faces'], [/^(\d+) keer$/, a => a + ' times'], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
-  [/^Ik leg (\d+) keer (.+) voor je klaar\.$/, (n, a) => 'Placing ' + n + ' times ' + naarEN(a) + '.'], [/^Ik teken (.+) voor je\.$/, a => 'Drawing it for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
+  [/^Ik leg (\d+) keer (.+) voor je klaar\.$/, (n, a) => 'Placing ' + n + ' times ' + naarEN(a) + '.'], [/^Ik maak dit voor je: (.+)\.$/, a => 'Making this for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
   [/^Het lettertype (.+) staat niet op dit toestel\. Pas je het woord aan, dan verandert de vorm\.$/, a => `The font ${a} is not on this device. If you edit the word, its shape changes.`], [/^Je tekening is al echt 3D: (.+) (?:deel|delen) en (.+) vierhoeken, met kleuren en materialen\.$/, (a, b) => `Your drawing is already real 3D: ${a} part${a == 1 ? '' : 's'} and ${b.replace(/\./g, ',')} quads, with colors and materials.`],
   [/^Let op: je tekening bestaat uit (\d+) stukken die elkaar niet raken\. Die komen ook los uit de printer\.$/, a => `Note: your drawing has ${a} pieces that do not touch. They will come out of the printer separately.`], [/^Maat: (.+)$/, a => 'Size: ' + a.replace(/,/g, '.')],
 ];
 function naarEN(s) { // geeft null als er geen vertaling is
-  const t = s.trim(); if (!/[a-z]{2}/i.test(t)) return s; const om = r => s.replace(t, () => r); if (EN.has(t)) return om(EN.get(t)); for (const [r, f] of EN_R) { const m = t.match(r); if (m) return om(f(...m.slice(1))) }
+  const t = s.trim(); if (!/[a-z]{2}/i.test(t)) return s; const om = r => s.replace(t, () => r); if (typeof BR == 'object' && Object.values(BR).some(b => b.eigen && b.naam == t)) return s; /* de naam die iemand aan een eigen penseel gaf */ if (EN.has(t)) return om(EN.get(t)); for (const [r, f] of EN_R) { const m = t.match(r); if (m) return om(f(...m.slice(1))) }
   const G = t[0].toUpperCase() + t.slice(1); if (G != t && EN.has(G)) return om(EN.get(G).toLowerCase()); for (const [d, k] of [[/, /, ', '], [/(?<=[.?]) /, ' ']]) { const L = t.split(d); if (L.length > 1) { const V = L.map(naarEN); if (V.every(v => v != null) || V[0] != null && /, dikte \d/.test(t)) return om(V.map((v, i) => v ?? L[i]).join(k)) } } return null;
 }
 const mist = new Set, vert = new WeakMap; let taal = LS.get('taal', 0) || ((navigator.languages || []).some(l => /^nl|-(BE|NL)$/i.test(l)) ? 'nl' : 'en');

@@ -19,6 +19,14 @@ Een laag heeft een eigen `m`, met alleen wat afwijkt van gewoon (`src/materiaal.
 
 Werk je eerst in klei, dan krijgt elke streek `klei: 1`. De werker geeft ze een eigen nummer (`kn`), en dus een eigen tint die je niet ziet. Zo vindt Vul later elk stuk apart terug. Een kopie houdt dat nummer.
 
+## Eigen penselen, figuren en oogjes
+
+Een eigen penseel is een stempel: een klein blokje volume (`src/stempel.js`). Langs je lijn komt het telkens opnieuw, of het wordt één keer uitgerekt. Het staat in de opslag van de browser en in elk bestand dat het gebruikt.
+
+Een figuur is een groep lagen met een eigen midden `sp`, voor haar spiegellijn. Figuren waar je niet aan werkt, rusten: hun raster staat dan klein ingepakt in het geheugen.
+
+Zet je een lijn uit met haar oogje, dan krijgt ze `uit: 1` in het recept en speelt de werker de vorm opnieuw af zonder die lijn. Staat alles van een deel uit, dan blijft zijn vorm bewaard en krijgt het deel zelf `uit: 1`.
+
 ## Bestanden
 
 | Bestand | Wat |
@@ -41,6 +49,10 @@ Werk je eerst in klei, dan krijgt elke streek `klei: 1`. De werker geeft ze een 
 | `src/inkleur.js` | de stap Inkleuren (Vul, Kwast, Spuitbus, Gom) en de schakelaar voor klei |
 | `src/detail.js` | de keuze Detail: van Vlot tot Ultra, en de berekening wat je toestel aankan |
 | `src/keuze.js` | lijnen kiezen in het lagenpaneel, de kiesbalk en de hulplijnen |
+| `src/punten.js` | ankerpunten verslepen, uiteinden vastklikken en lijnen verbinden |
+| `src/figuren.js` | meerdere figuren, elk met een eigen spiegellijn |
+| `src/stempel.js` | het rekenwerk achter eigen penselen |
+| `src/penmaken.js` | eigen penselen maken, bewaren en kiezen |
 | `src/kijken.js` | de kubus om van kant te wisselen en de spiegellijn die je versleept |
 | `src/materiaal.js` | het materiaal van een laag: twaalf klare materialen en de schuiven |
 | `src/vervorm.js` | het rekenwerk achter het kneden |
@@ -54,7 +66,7 @@ Werk je eerst in klei, dan krijgt elke streek `klei: 1`. De werker geeft ze een 
 | `test/smelt.js` | kijkt bij elk penseel of streken echt één geheel worden, zonder streep of gat in de rand |
 | `test/plaatjes.js` | kijkt of elk penseel en elke vorm een eigen plaatje heeft |
 | `tools/plaatjes.py` | bakt de plaatjes van penselen en voorbeelden (vraagt Playwright en Pillow) |
-| `test/alles.sh` | draait alle testen tegelijk, in ongeveer een halve minuut |
+| `test/alles.sh` | draait alle testen tegelijk, in ruim een minuut |
 | `test/lezen.js` | meet of een woord leesbaar blijft in elk penseel |
 | `test/letters.js` | rekent de omtrek en hartlijn van letters na |
 | `test/net.js` | kijkt of elk penseel een gesloten net geeft |
@@ -62,6 +74,12 @@ Werk je eerst in klei, dan krijgt elke streek `klei: 1`. De werker geeft ze een 
 | `test/werker.js` | tekent op alle kanten en kijkt of terug en opnieuw exact kloppen |
 | `test/streek.js` | verandert streken achteraf: zonder wijziging komt er precies hetzelfde uit, en wat erop ligt gaat mee |
 | `test/lagen.js` | lagen en groepen: volgorde, samenvoegen, kopie, weg, terug |
+| `test/oog.js` | een lijn uitzetten en weer aan geeft precies terug wat er was |
+| `test/oor.js` | een oor op een lijf krijgt geen dubbele lijn, en bewaren wacht niet tot je stopt met tekenen |
+| `test/punten.js` | ankerpunten en verbinden |
+| `test/figuren.js` | figuren schuiven met hun spiegellijn mee |
+| `test/stempel.js` | eigen penselen, van een tekening en van een plaatje |
+| `test/toeval.js` | willekeurige stappen door elkaar, na elke stap moet alles nog kloppen. `node test/toeval.js 0 10` doet tien reeksen |
 | `test/inkleur.js` | inkleuren houdt het materiaal, en de gom brengt terug wat eronder zat |
 | `test/materiaal.js` | materiaal per laag: veilig uit een bestand, en mee in OBJ en GLB |
 | `test/huid.js` | een streek rond een bol is overal even dik, verf laat de vorm met rust, een vorm vastzetten, klei en Vul |

@@ -1,6 +1,6 @@
 // Materiaal per laag: komt er uit elk bestand iets veiligs, klopt de kleur, en gaat het mee in OBJ en GLB?
 const fs = require('fs'), lees = f => fs.readFileSync(__dirname + '/../src/' + f, 'utf8'); let fout = 0; const goed = (n, ok, x = '') => { if (!ok) { fout++; console.log('FOUT', n, x) } else console.log('goed', n) };
-const K = new Function('zelf', ['engine.js', 'letters.js', 'vervorm.js', 'huid.js', 'werker.js'].map(f => lees(f).replace(/\nif \(typeof module.*\n?$/, '\n')).join('\n') + '\nreturn { K, kleurM, matId, laagMat, BIJ, mesh, toOBJ, toGLB, NEUTRAAL, BR, deel: () => parts }')({ postMessage() { } });
+const K = new Function('zelf', ['engine.js', 'letters.js', 'vervorm.js', 'huid.js', 'stempel.js', 'werker.js'].map(f => lees(f).replace(/\nif \(typeof module.*\n?$/, '\n')).join('\n') + '\nreturn { K, kleurM, matId, laagMat, BIJ, mesh, toOBJ, toGLB, NEUTRAAL, BR, deel: () => parts }')({ postMessage() { } });
 const { MT, MS, netM } = new Function('klem', lees('materiaal.js').split('function zetMu')[0] + '\nreturn { MT, MS, netM }')((v, a, b) => Math.max(a, Math.min(b, v)));
 goed('leeg blijft leeg', netM(undefined) === null && netM({}) === null && netM('x') === null && netM({ gl: 0, kk: 100, rg: 50 }) === null);
 goed('rommel uit een bestand', JSON.stringify(netM({ gl: 9999, me: 'abc', dz: '40', gd: NaN, xx: 5, ra: 10, rk: 'red;}', __proto__: { za: 1 } })) == '{"gl":100,"dz":40,"za":1,"ra":10}', JSON.stringify(netM({ gl: 9999, me: 'abc', dz: '40', gd: NaN, xx: 5, ra: 10, rk: 'red;}' })));

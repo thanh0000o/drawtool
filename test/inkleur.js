@@ -1,5 +1,5 @@
 // Blijft het materiaal staan als je alleen de kleur kiest? En brengt de verfgom terug wat er onder de verf zat, op elk penseel?
-const fs=require('fs'),src=['engine.js','letters.js','vervorm.js','huid.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
+const fs=require('fs'),src=['engine.js','letters.js','vervorm.js','huid.js','stempel.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
 const M=new Function('zelf',src+'\nreturn { K, BR, NEUTRAAL, BIJ, sample, labels, LL, deel: () => parts, laad, pack, recKort }')({postMessage(){}});let fout=0;const goed=(n,ok,x='')=>{if(!ok){fout++;console.log('FOUT',n,x)}else console.log('goed',n,x)};
 M.K.cell=.012;const EEN={a:1,b:0,c:0,d:1,x:0,y:0},deel=()=>M.deel()[0],basis={vul:'lijn',vorm:'vrij',kleur2:'#ffffff',seed:1,kant:'voor',laag:1},set=(p,s)=>({...M.NEUTRAAL,...M.BR[p].set,chaos:0,rand:0,deuk:0,...s});
 const raak=d=>{const l=Math.hypot(...d),n=d.map(v=>v/l);for(let r=1.2;r>0;r-=.002)if(M.sample(deel(),...n.map(v=>v*r))<0)return[...n.map(v=>v*r),...n,1]},boog=(a,b,n=40)=>Array.from({length:n+1},(_,i)=>{const t=a+(b-a)*i/n;return raak([Math.sin(t),.15,Math.cos(t)])});

@@ -31,9 +31,11 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 ## Wat je ermee kunt
 
 - Tekenen met 137 penselen, van een gewone ronde lijn tot chroom, vacht en doorzichtig plastic, elk met eigen schuiven
+- Je eigen penseel maken van iets dat je tekende of van een plaatje, in 2D of 3D
 - Het materiaal van een hele laag veranderen: glans, metaal, doorzichtig, gloed, fluweel en meer
 - Tekenen met licht: gloeiende ogen schijnen op de huid eromheen
 - Een lijn, cirkel of driehoek uit de losse hand schetsen, Kneed trekt ze recht
+- De ankerpunten van een lijn verslepen, en uiteinden aan elkaar klikken of verbinden
 - Een personage maken: begin met een bol, tik ogen, oren en slagtanden aan, of laat Kneed een monster voor je maken
 - Aan de blokjes van een vorm trekken om hem te rekken
 - Je eigen logo openen (SVG of PNG) en het in 3D zien in elke stijl
@@ -43,7 +45,8 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 - Kneden wat je tekende: trekken, duwen, draaien, opblazen, gladmaken
 - Een woord in 3D zetten in veertien stijlen, ook met je eigen lettertypes, of gewone tekst voor een poster
 - Woorden en tekeningen buigen met vijftien warpvormen
-- Werken met lagen en spiegels
+- Werken met lagen en spiegels, en elke laag of losse lijn even verbergen met haar oogje
+- Meerdere figuren in één tekening maken, elk met een eigen spiegellijn, en ze in hun geheel verplaatsen
 - Een gloed, rand of schaduw toevoegen
 - Je tekening belichten met studiolampen of een HDRI-foto, of ze in een eenvoudig landschap zetten
 - Exporteren naar OBJ, GLB, STL, PNG of een postkaart in PDF
@@ -52,7 +55,11 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 
 Kneed is nog in ontwikkeling. Het is niet gemaakt voor gsm en nog niet getest op een echte iPad.
 
-Een getekende streek kun je achteraf dikker maken, verplaatsen of een andere kleur of een ander penseel geven. De lijn zelf hertekenen kan niet. Bij tekeningen van voor deze versie kan dat alleen per deel.
+Een getekende lijn kun je achteraf dikker maken, verplaatsen, aan haar punten verslepen of een andere kleur of een ander penseel geven. Bij tekeningen uit oudere versies kan dat soms alleen per deel.
+
+Je eigen penselen blijven in de browser waarin je ze maakte. Ze gaan ook mee in elke tekening die ze gebruikt.
+
+Elk gedetailleerd figuur vraagt geheugen. Wordt je computer traag, zet Detail dan een stap lager of verberg de figuren waar je niet aan werkt.
 
 ## Code
 

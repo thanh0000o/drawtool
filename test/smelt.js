@@ -1,6 +1,6 @@
 // Smelt moet echt één geheel geven: kruisende, rakende en bijna rakende streken worden één deel, zonder zwarte naad dwars door een 2D-lijn.
 // node test/smelt.js [deel] [aantal delen]
-const fs=require('fs'),src=['engine.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
+const fs=require('fs'),src=['engine.js','stempel.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
 const uit=[],zelf={postMessage:m=>uit.push(m)},M=new Function('zelf',src+'\nreturn { K, BR, touches, parts: () => parts }')(zelf),zend=(t,d={})=>{uit.length=0;zelf.onmessage({data:{t,...d}})};
 const [deel,van]=[+(process.argv[2]||0),+(process.argv[3]||1)],E1={a:1,b:0,c:0,d:1,x:0,y:0},lijn=(a,b)=>Array.from({length:30},(_,i)=>[a[0]+(b[0]-a[0])*i/29,a[1]+(b[1]-a[1])*i/29,0,1]);
 const stukken=()=>{const Q=M.parts().slice();let n=0;while(Q.length){n++;const q=[Q.pop()];while(q.length){const a=q.pop();for(let i=Q.length;i--;)if(M.touches(Q[i],a))q.push(...Q.splice(i,1))}}return n};

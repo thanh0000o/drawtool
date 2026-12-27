@@ -47,7 +47,7 @@ function verfOp(L, o, Ts, laag, stap) { // verf op de huid, de vorm blijft preci
       if ((f[i + 1] - f[i - 1]) * n[0] + (f[i + a] - f[i - a]) * n[1] + (f[i + sl] - f[i - sl]) * n[2] < 0) return; const v = V[J * A + I]; // de achterkant van een dun stuk blijft schoon
       if (P.vk) { if (!P.vk[v] || gedaan[i]) return; gedaan[i] = 1; raak = true; return spuitMeng(r, i, P.vk[v], P.vm[v]) }
       const i0 = Math.min(A - 2, Math.max(0, Math.floor(X))), j0 = Math.min(B_ - 2, Math.max(0, Math.floor(Y))), fx = Math.max(0, Math.min(1, X - i0)), fy = Math.max(0, Math.min(1, Y - j0)), d0 = j0 * A + i0, d = (D[d0] * (1 - fx) + D[d0 + 1] * fx) * (1 - fy) + (D[d0 + A] * (1 - fx) + D[d0 + A + 1] * fx) * fy, m = Math.min(255, Math.abs(d) * ms), w = r.c[i], u0 = S && onder([x, y, z]), nw = u0 ? u0[0].c[u0[1]] : houd ? houd(w, P.c[v]) : P.c[v], n2 = u0 ? u0[0].c2[u0[1]] : houd ? houd(w, P.c2[v]) : P.c2[v], nm = u0 ? u0[0].cm[u0[1]] : P.cm[v];
-      if (d < 0) { raak = true; r.c[i] = nw; if (w != nw && m <= nm) { r.c2[i] = w; r.cm[i] = m } else { r.c2[i] = n2; r.cm[i] = nm } if (r.vk) { r.vk[i] = u0?.[0].vk?.[u0[1]] || 0; r.vm[i] = u0?.[0].vm?.[u0[1]] || 0 } } else if (w != nw && m < r.cm[i]) { r.c2[i] = nw; r.cm[i] = m } }) }
+      if (d < 0) { raak = true; r.c[i] = nw; if (w != nw && m <= nm) { r.c2[i] = w; r.cm[i] = m } else { r.c2[i] = n2; r.cm[i] = nm } if (r.vk) { r.vk[i] = u0 && u0[0].vk?.[u0[1]] || 0; r.vm[i] = u0 && u0[0].vm?.[u0[1]] || 0 } } else if (w != nw && m < r.cm[i]) { r.c2[i] = nw; r.cm[i] = m } }) }
     if (!raak) { geefTerug(); return mis() } return erbij(werkBij(r, p, box), p.rec, stap) });
 }
 function boor(p, o, Ts, stap) { // een gat dwars door deel p, in de richting waarin je keek

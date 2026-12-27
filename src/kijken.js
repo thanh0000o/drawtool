@@ -11,14 +11,14 @@ function kubus() { // een doosje van 2 × 19 pixels, met de naam op elke kant di
   K.addEventListener('pointerup', () => { const t = s; s = null; if (t && !t.los && t.w) naarKant(t.w) }); K.addEventListener('pointercancel', () => s = null) }
 $('weergave').addEventListener('click', e => { const { r, w } = e.target.closest('button')?.dataset || {}; if (r) naarKant(buur(r)); else if (w == '3d') { stopPunten(); zetMidden = false; if (doel3 < .5) kijk('3d') } else if (w) naarKant(TEGEN[kantNu()]) });
 let PIJL = null; const pijlKlaar = () => { const d = PIJL?.d; PIJL = null; if (d && (d[0] || d[1])) pijlSchuif(d) }; function pijlSchuif(d) { // tik je sneller dan er gerekend wordt, dan tel ik de stapjes op en stuur ik ze samen
-  if (PIJL) { PIJL.d = PIJL.d.map((v, i) => v + d[i]); return } const g = gekozen(); if (!g) return; PIJL = { d: [0, 0] }; werk({ t: 'schuif', id: g.id, ook: samenMet(g).map(p => p.id), d: vecK(KT, [...d, 0]) });
+  if (PIJL) { PIJL.d = PIJL.d.map((v, i) => v + d[i]); return } const g = gekozen(); if (!g) return; PIJL = { d: [0, 0] }; const w = vecK(KT, [...d, 0]), ook = samenMet(g).map(p => p.id); werk({ t: 'schuif', id: g.id, ook, d: w, x: figMee([g.id, ...ook], (v, a) => v + w[a] * cel) });
 }
 function pijlToets(k, e) { // pijltjes: verschuif wat je koos, draai in 3D, en ga anders naar de kant ernaast
   const r = { arrowup: 'u', arrowdown: 'd', arrowleft: 'l', arrowright: 'r' }[k], [x, y] = RICHT[r], g = gekozen(), n = e.shiftKey ? 10 : 2; e.preventDefault(); if (g && plat()) return inStreek() ? schuifStreek([x * n * cel, y * n * cel]) : pijlSchuif([x * n, y * n]); if (doel3 > .5) draai(-x * 32.7, y * 32.7); else naarKant(buur(r));
 }
 // ---------- de spiegellijn: verslepen, en nieuwe vormen er netjes op leggen ----------
 // SP.w is het midden van de spiegel in de ruimte. Zo blijft de lijn op haar plek als je naar een andere kant gaat.
-let spS = null; const spVan = () => { const n = KANT[KT].N[0], w = vecK(KT, [SP.x, SP.y, 0]); SP.w = SP.w.map((v, a) => a == n ? v : w[a]) }, spNaar = () => { [SP.x, SP.y] = naarK(KT, SP.w).map(v => v || 0) };
+let spS = null; const spVan = () => { const n = KANT[KT].N[0], w = vecK(KT, [SP.x, SP.y, 0]); SP.w = SP.w.map((v, a) => a == n ? v : w[a]); const f = klaar && figVan(figLaag()); if (f) { f.sp = SP.w.slice(); clearTimeout(spVan.t); spVan.t = setTimeout(stuurExtra, 200) } }, spNaar = () => { [SP.x, SP.y] = naarK(KT, SP.w).map(v => v || 0) };
 const spAssen = () => { const h = SP.hoek * Math.PI / 180, q = h + Math.PI / 2; return { x: [q], y: [h], xy: [q, h] }[SP.m] || [] }, spToon = () => SP.m != 'uit' && plat() && (SP.hulp || zetMidden || !!spS) && /^(teken|kneed|vormen|schik)$/.test(T.modus);
 function spGrepen() { // waar je de lijnen vastpakt op het scherm: { x, y, a }, a = de hoek van de lijn, of niets voor het midden
   const p = ppe(), x0 = (SP.x - mx()) * p + W_ / 2, y0 = H_ / 2 - (SP.y - my()) * p, rechts = $('lagenvak').offsetParent ? 252 : 12, L = SP.m == 'x' || SP.m == 'y' ? [] : [{ x: x0, y: y0 }];
@@ -35,4 +35,4 @@ const spGreepAs = () => spGrepen().map(g => `<g transform="translate(${g.x.toFix
 const opSpiegel = m => { // een nieuwe vorm landt op de spiegellijn, anders op plek m. mid = langs welke assen haar midden precies op de lijn moet
   if (SP.m == 'uit') return { m }; const A = spAssen(); if (A.length != 1) return { m: [SP.x, SP.y], mid: [1, 1] }; const c = Math.cos(A[0]), s = Math.sin(A[0]), k = (m[0] - SP.x) * c + (m[1] - SP.y) * s; return { m: [SP.x + c * k, SP.y + s * k], mid: SP.hoek ? null : [SP.m == 'x', SP.m == 'y'] };
 };
-function spVang(s) { if (SP.m == 'uit' || !SP.hulp || SP.hoek || !s.G) return; [SP.x, SP.y].forEach((v, i) => { if (SP.m == (i ? 'x' : 'y')) return; const c = (s.G.lo[i] + s.G.hi[i]) / 2; if (Math.abs(c + s.d[i] * cel - v) * ppe() < 7) s.d[i] = Math.round((v - c) / cel) }) } // sleep je een deel dicht bij de lijn, dan klikt het erop vast
+function spVang(s) { if (SP.m == 'uit' || T.pak == 'groep' || !SP.hulp || SP.hoek || !s.G) return; [SP.x, SP.y].forEach((v, i) => { if (SP.m == (i ? 'x' : 'y')) return; const c = (s.G.lo[i] + s.G.hi[i]) / 2; if (Math.abs(c + s.d[i] * cel - v) * ppe() < 7) s.d[i] = Math.round((v - c) / cel) }) } // sleep je een deel dicht bij de lijn, dan klikt het erop vast

@@ -1,6 +1,6 @@
 // Lagen en groepen: volgorde, samenvoegen, kopie, verwijderen, verzetten en terug, zonder browser.
 const fs=require('fs'),lees=f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8');
-const src=['engine.js','werker.js'].map(f=>lees(f).replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n'),uit=[];
+const src=['engine.js','stempel.js','werker.js'].map(f=>lees(f).replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n'),uit=[];
 const M=new Function('zelf',src+'\nK.cell=.012; return { K, BR, BIJ, parts: () => parts, pipet, bedekt }')({postMessage:m=>uit.push(m)});
 const app=lees('app.js'),a=app.indexOf('// Lagen staan in een platte lijst'),b=app.indexOf('function hernoem(id)');
 // het lagendeel van het scherm draait hier tegen de echte werker
