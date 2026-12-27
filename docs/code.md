@@ -68,12 +68,14 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `src/vacht.js` | haartjes: dezelfde huid in een reeks laagjes, elk een stukje hoger, met alleen puntjes over. Het raster en de export blijven glad |
 | `src/korrel.js` | de looks met korrel, drukwerk en een oud computerscherm |
 | `src/landschap.js` | grond, lucht, water, wolken en planten rond je tekening |
-| `src/in3d.js` | tekenen in het 3D-beeld: van een streek op je scherm naar een pad op de vorm |
+| `src/in3d.js` | tekenen in het 3D-beeld: van een streek op je scherm naar een pad op de vorm, en de ring op de huid |
 | `src/huid.js` | het rekenwerk daarachter: buigt een streek langs de huid, en verft de huid zonder de vorm te veranderen |
 | `src/inkleur.js` | de stap Inkleuren (Vul, Kwast, Spuitbus, Gom) en de schakelaar voor klei |
 | `src/detail.js` | de keuze Detail: van Vlot tot Ultra, en de berekening wat je toestel aankan |
-| `src/keuze.js` | lijnen kiezen in het lagenpaneel, stukken van een klare vorm kiezen met één tik, de kiesbalk en de hulplijnen |
-| `src/punten.js` | ankerpunten verslepen, uiteinden vastklikken en lijnen verbinden |
+| `src/keuze.js` | lijnen kiezen in het lagenpaneel, stukken van een klare vorm kiezen en apart bewerken, de kiesbalk en de hulplijnen |
+| `src/punten.js` | ankerpunten verslepen, ook die van een klare vorm (een hand gaat mee met haar arm), uiteinden vastklikken en lijnen verbinden |
+| `src/plakfoto.js` | een eigen foto uitknippen en op je figuur plakken |
+| `src/shots.js` | het voorbeeld en de camerastanden bij het opslaan |
 | `src/figuren.js` | meerdere figuren, elk met een eigen spiegellijn |
 | `src/stempel.js` | het rekenwerk achter eigen penselen |
 | `src/penmaken.js` | eigen penselen maken, bewaren en kiezen |
@@ -127,6 +129,8 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `test/vormmaat.js` | een hele klare vorm groter, kleiner, verslepen, kopiëren en vastzetten |
 | `test/strepen.js` | geen strepen in de zachte schaduw van een naad, ook niet na rekken |
 | `test/instellen.js` | hoe sterk een look is, en terug en opnieuw in de goede volgorde door tekenen en instellen heen |
+| `test/foto.js` | een geplakte foto blijft op haar plek, ook gespiegeld, en gaat mee in OBJ en GLB |
+| `test/gids.js` | de ring van je penseel ligt echt op de huid |
 | `test/hdri.js` | leest een nagemaakte HDRI en weigert kapotte bestanden |
 
 ## Bouwen en testen

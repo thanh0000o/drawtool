@@ -20,7 +20,7 @@ function laagM(id) { // de materialen van één laag, of niets als ze gewoon is
   const t = JSON.stringify(m); if (e.t != t) { e.t = t; zetMu(e.u, m) } return e;
 }
 const stofVan = (id, kn) => { const e = laagM(id); return e ? kn ? e.k : e.s : kn ? kstof : stof }, vachtVoor = id => laagM(id)?.v || vachtStof;
-function kleed(G, id, kn) { const s = stofVan(id, kn), h = vachtVoor(id); G.mt = laagMet(id)?.m; for (const t of G.children) { if (t.material != s) t.material = s; for (const q of t.children) q.material = h } }
+function kleed(G, id, kn) { const s = pfStof(G, stofVan(id, kn)), h = pfStof(G, vachtVoor(id)); G.mt = laagMet(id)?.m; for (const t of G.children) { if (t.material != s) t.material = s; for (const q of t.children) q.material = h } }
 
 // de knoppen
 const matL = () => keuze(), matNu = () => (matL()[0] || laagMet(T.laag))?.m || {}, matNaam = m => { const t = JSON.stringify(netM(m)); return Object.keys(MS).find(k => JSON.stringify(netM(MS[k][1])) == t) };

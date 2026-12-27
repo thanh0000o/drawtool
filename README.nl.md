@@ -30,7 +30,7 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 
 ## Wat je ermee kunt
 
-- Tekenen met 147 penselen, van een gewone ronde lijn tot chroom, vacht en doorzichtig plastic, elk met eigen schuiven
+- Tekenen met 148 penselen, van een gewone ronde lijn tot chroom, vacht en doorzichtig plastic, elk met eigen schuiven
 - Je eigen penseel maken van iets dat je tekende of van een plaatje, in 2D of 3D
 - Het materiaal van een hele laag veranderen: glans, metaal, doorzichtig, gloed, fluweel en meer
 - Tekenen met licht: gloeiende ogen schijnen op de huid eromheen
@@ -39,7 +39,10 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 - Een personage maken: begin met een bol, tik ogen, oren en slagtanden aan, of laat Kneed een monster voor je maken
 - Aan de blokjes van een vorm trekken om hem te rekken, met Shift vanuit het midden
 - Je vorm in 3D verschuiven met drie pijlen: X, Y en Z
-- Op de lippen van een klare mond tikken en alleen de lippen een andere kleur geven
+- Eén stuk van een klare vorm aantikken, zoals de lippen van een mond, en alleen dat stuk verplaatsen, groter maken of kleuren
+- Het uiteinde van een arm verslepen om hem te buigen, de hand gaat mee
+- Een kleur pakken van iets dat al in je tekening staat
+- Een foto op je figuur plakken, zoals een echt oog
 - Je eigen logo openen (SVG of PNG) en het in 3D zien in elke stijl
 - Rechtstreeks op je vorm tekenen in het 3D-beeld
 - Eerst boetseren in gewone klei en daarna inkleuren met verf, een kwast of een spuitbus
@@ -51,6 +54,7 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 - Meerdere figuren in één tekening maken, elk met een eigen spiegellijn, en ze in hun geheel verplaatsen
 - Een gloed, rand of schaduw toevoegen
 - Je tekening belichten met studiolampen of een HDRI-foto, ook een eigen, of ze in een eenvoudig landschap zetten
+- Je beeld eerst bekijken voor je het opslaat, met klare camerastanden of een eigen stand
 - Exporteren naar OBJ, GLB, STL, PNG of een postkaart in PDF
 
 ## Goed om te weten

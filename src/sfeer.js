@@ -48,7 +48,7 @@ $('looks').innerHTML = Object.entries(LOOK).map(([k, v]) => `<button data-l="${k
 // ---------- één tijdlijn voor terug: wat je tekent houdt de werker bij, wat je instelt staat hier ----------
 // Elke stap van de werker heeft een nummer dat altijd oploopt. bij = het nummer van de laatste stap toen je iets instelde, zo weet terug wat het laatst kwam.
 const STEL = { S: [], R: [], was: '', eig: null, top: 0, max: 0, stil: 0, neer: null, oud: null };
-const stelPlek = el => [T.pen, KD.g, el.closest('details')?.dataset.k].join(), isStand = el => !!el.closest('[data-als=decor],[data-k=fx]');
+const stelPlek = el => [T.pen, KD.g, PF.sl, el.closest('details')?.dataset.k].join(), isStand = el => !!el.closest('[data-als=decor],[data-k=fx]');
 function stelKnop() { $$('[data-doe=terug]').forEach(b => b.disabled = !kanTerug && !STEL.S.length); $$('[data-doe=opnieuw]').forEach(b => b.disabled = !kanOpnieuw && !STEL.R.length) }
 function stelBij(x) { STEL.S.push({ bij: STEL.top, ...x }); if (STEL.S.length > 100) STEL.S.shift(); STEL.R.length = 0; stelKnop() }
 function stelKijk() { // is er iets aan licht, look, effect of achtergrond veranderd sinds de vorige keer? Dan is dat één stap

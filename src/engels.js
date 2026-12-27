@@ -135,7 +135,10 @@ Een nieuwe lijn|A new line
 Deze lijnen|These lines
 Deze lijn|This line
 Dit deel|This part
-Kleur en penseel zijn nu voor dit stuk. Sleep om de hele vorm te verplaatsen.|Color and brush now apply to this piece. Drag to move the whole shape.
+Deze laag|This layer
+Dit figuur|This figure
+Je bewerkt nu alleen dit stuk. Kies Alles voor de hele vorm.|You are editing just this piece. Pick All for the whole shape.
+Je bewerkt nu alleen dit stuk. Sleep een punt om het te buigen.|You are editing just this piece. Drag a point to bend it.
 Lijnen|Lines
 Toon deze lijn|Show this line
 Verberg deze lijn|Hide this line
@@ -464,8 +467,21 @@ Een STL-bestand voor je printprogramma, zoals Cura, PrusaSlicer of Bambu Studio.
 Langste kant in millimeter|Longest side in millimeters
 Plat op de rug leggen|Lay flat on its back
 Download STL|Download STL
-Een PNG van wat je nu ziet, netjes bijgesneden.|A PNG of what you see now, neatly cropped.
-Precies mijn vel|Exactly my sheet
+Kies een shot, of sleep in het voorbeeld en maak er zelf een.|Pick a shot, or drag in the preview to make your own.
+Bewaar dit shot|Keep this shot
+Lens, van plat naar diep|Lens, from flat to deep
+Voorbeeld van je afbeelding|Preview of your image
+Voorbeeld van je postkaart|Preview of your postcard
+Slepen draait de camera, scrollen zoomt. Met Shift verschuif je het beeld.|Drag to turn the camera, scroll to zoom. Hold Shift to move the image.
+Passend|Fitted
+Mijn vel|My sheet
+Zoals nu|As it is now
+Schuin links|Left angle
+Schuin rechts|Right angle
+Opzij|Side
+Van onder|From below
+Van boven|From above
+Dichtbij|Close-up
 Breedte in pixels|Width in pixels
 Doorzichtige achtergrond|Transparent background
 Download PNG|Download PNG
@@ -587,6 +603,34 @@ Eigen|Custom
 Deze HDRI kon niet openen.|This HDRI could not be opened.
 Studiolamp|Studio lamp
 Foto|Photo
+Je foto met het stuk dat je uitknipt|Your photo with the part you are cutting out
+1. Kies een foto|1. Choose a photo
+Foto openen|Open photo
+Andere foto openen|Open another photo
+Of sleep een foto in Kneed. Ze blijft op je computer en zit in je tekening.|Or drag a photo into Kneed. It stays on your computer, inside your drawing.
+2. Knip uit wat je wilt|2. Cut out what you want
+Zelf|Freehand
+Sleep de cirkel op het stuk dat je wilt. Een hoek maakt ze groter.|Drag the circle over the part you want. A corner makes it bigger.
+Sleep de oogvorm op het stuk dat je wilt. Een hoek rekt ze uit.|Drag the eye shape over the part you want. A corner stretches it.
+Teken zelf een lijn rond het stuk dat je wilt.|Draw a line around the part you want.
+Je hele foto. Wat al doorzichtig is, blijft weg.|Your whole photo. Parts that are already transparent stay out.
+3. Plak ze op je figuur|3. Stick it on your figure
+Versmolten|Blended
+Oogbol|Eyeball
+Een scherpe rand, zoals een sticker.|A sharp edge, like a sticker.
+De rand loopt zacht over in de kleur van je figuur.|The edge fades softly into the color of your figure.
+Een echte oogbol met glans, half in je figuur. Je foto zit vooraan.|A real glossy eyeball, half inside your figure. Your photo sits at the front.
+Gekozen|Selected
+Foto weghalen|Remove photo
+Sleep je foto op haar plek. Een hoek maakt ze groter, het rondje draait ze.|Drag your photo into place. A corner makes it bigger, the circle turns it.
+Tik op je figuur om je foto te plakken.|Tap your figure to stick your photo on it.
+Open een foto, of sleep er een in Kneed.|Open a photo, or drag one into Kneed.
+Op dit stuk kan ik geen foto plakken. Teken het opnieuw, dan lukt het wel.|I can't stick a photo on this piece. Draw it again and it will work.
+Teken eerst iets of kies een klare vorm. Daar plak je je foto op.|Draw something first or pick a ready-made shape. That's what you stick your photo on.
+Open eerst een foto.|Open a photo first.
+Daar kan ik geen foto plakken. Tik op je figuur zelf.|I can't stick a photo there. Tap the figure itself.
+Kies dit knipsel|Choose this cut-out
+Verwijder dit knipsel|Delete this cut-out
 Uit|Off
 Links en rechts|Left and right
 Wat je links tekent, komt ook rechts.|What you draw on the left also appears on the right.
@@ -602,6 +646,9 @@ Vrij|Free
 Vierkant|Square
 Verhaal 9:16|Story 9:16
 Breed 16:9|Wide 16:9
+Pak een kleur uit je tekening|Pick a color from your drawing
+Pak een kleur uit je tekening (I, of Alt en tikken)|Pick a color from your drawing (I, or Alt and tap)
+Tik op iets in je tekening. Wat je koos, krijgt die kleur.|Tap something in your drawing. What you selected gets that color.
 Daar ligt niets. Tik met de pipet op je tekening.|There is nothing there. Tap your drawing with the eyedropper.
 Er is nog niets om te gommen.|There is nothing to erase yet.
 Deze laag staat uit. Zet ze aan om erop te tekenen.|This layer is hidden. Show it to draw on it.

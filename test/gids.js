@@ -1,0 +1,6 @@
+// De ring op de huid: ligt elk punt echt op een bol, ook aan de rand, en blijft een ring naast de vorm heel?
+const fs = require('fs'), t = fs.readFileSync(__dirname + '/../src/in3d.js', 'utf8'), i = t.indexOf('function gidsRing('), f = new Function('cel', t.slice(i, t.indexOf('function gidsNu()')) + 'return gidsRing')(.01);
+const P = [], R = .5, G = 160; for (let a = 0; a <= G; a++) for (let b = 0; b < 2 * G; b++) { const h = a / G * Math.PI, k = b / G * Math.PI; P.push(R * Math.sin(h) * Math.cos(k), R * Math.cos(h), R * Math.sin(h) * Math.sin(k)) }
+let fout = 0; const eis = (ok, m) => { if (!ok) { fout++; console.log('FOUT', m) } }, V = [[P, [1, 2, 3]]];
+for (const n of [[0, 0, 1], [0, 1, 0], [.6, 0, .8], [-.8, .6, 0]]) for (const r of [.05, .12, .3]) { const p = n.map((v, a) => v * R + a + 1), ring = f(p, n, r, 48, V); eis(ring.length == 48 && ring.every(q => Math.abs(Math.hypot(q[0] - 1, q[1] - 2, q[2] - 3) - R) < .012), `ring ${r} op ${n} ligt niet op de bol`); eis(f(p, n, r, 48, []).every(q => Math.abs(Math.hypot(...q.map((v, a) => v - p[a])) - r) < 1e-6), 'zonder huid blijft het een platte ring') }
+console.log(fout ? fout + ' FOUT' : 'gids goed'); process.exitCode = fout ? 1 : 0;

@@ -2,7 +2,7 @@
 // Dezelfde huid nog een paar keer, telkens een stukje hoger. In elk laagje blijven alleen puntjes over, samen zijn dat haren.
 // shortcut: haren krijgen geen slagschaduw en gaan niet mee naar Blender (daar komt de gladde huid aan), pas nodig als iemand daar met de vacht verder wil
 const VLAAG = zwak ? 8 : 14, vachtStof = new THREE.ShaderMaterial({
-  uniforms: { ...uLook, ...uKneed, ...MU0, uKn: { value: 1 }, uZon: zonV, uZk: { value: zon.color }, uZi: zonI },
+  uniforms: { ...uLook, ...uKneed, ...MU0, ...uPlakF, uFn: uFn0, uKn: { value: 1 }, uZon: zonV, uZk: { value: zon.color }, uZi: zonI },
   vertexShader: `${KNEED_GL}
 uniform float uZaad;attribute vec4 aM,sf;attribute float aS;attribute vec3 color;varying vec3 vW,vN,vK,vV;varying float vT,vA;
 float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
@@ -10,11 +10,13 @@ float ns(vec3 p){p+=100.;vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(m
 void main(){vec3 p=position,n=normalize(normal);vW=p;vT=min(1.,aS+uZaad/${VLAAG}.);float l=.012+aM.z/256.*.15;kneed(p,n);
 vec3 b=vec3(ns(position*7.),ns(position*7.+31.),ns(position*7.+67.))*2.-1.;b=b*.75+vec3(0.,-.45,0.);b-=n*dot(b,n); // plukjes: buurharen hangen samen een kant op, en alles een beetje naar beneden
 p+=(n*vT+b*vT*vT*.8)*l*(.75+.5*ns(position*4.+9.));vN=normalMatrix*normalize(n+b*vT*.55);vK=color;vA=sf.x;vec4 m=modelViewMatrix*vec4(p,1.);vV=-m.xyz;gl_Position=projectionMatrix*m;}`,
-  fragmentShader: `uniform vec3 uZon,uZk,uWarm;uniform vec4 uKijk;uniform float uZi,uGlo,uZaad;uniform vec4 uMa,uMb,uMr;uniform mat3 uMk;uniform int uGn;uniform vec4 uGp[8];uniform vec3 uGk[8];varying vec3 vW,vN,vK,vV;varying float vT,vA;
+  fragmentShader: `${FOTO_K}
+uniform vec3 uZon,uZk,uWarm;uniform vec4 uKijk;uniform float uZi,uGlo,uZaad;uniform vec4 uMa,uMb,uMr;uniform mat3 uMk;uniform int uGn;uniform vec4 uGp[8];uniform vec3 uGk[8];varying vec3 vW,vN,vK,vV;varying float vT,vA;
 vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
 const mat3 kr=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6);
 void main(){vec3 q=kr*vW*78.+100.,c=floor(q),r=h3(c),o=fract(q)-.5-(r-.5)*.6,g=normalize(cross(dFdx(q),dFdy(q)));o-=g*dot(o,g);
 if(length(o)>.62*(1.-vT*.9)||vT>.55+.5*r.x)discard;
+if(uFn.y>uFn.x&&fotoK(vW,normalize((vec4(vN,0.)*viewMatrix).xyz)).a>.5)discard; // onder een foto is de vacht weggeschoren
 if(uMa.z>0.&&uMa.z*.9>fract(h3(vec3(gl_FragCoord.xy,7.)).x+uZaad))discard;
 vec3 vk=max(vec3(0.),uMk*vK),n=normalize(vN),V=normalize(vV);float nl=dot(n,normalize((viewMatrix*vec4(uZon,0.)).xyz)),rk=pow(1.-max(dot(n,V),0.),2.5);
 if(uMb.z>0.)vk=mix(vk,vk*.35+.65*(.5+.5*cos(6.2832*(vec3(0.,.33,.67)+max(dot(n,V),0.)*1.15+n.y*.22))),uMb.z*.8);
