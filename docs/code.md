@@ -87,6 +87,7 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `src/voorbeelden.js` | klare vormen, onderdelen voor personages (`opLijf` zet ze op hun plek, `poppetje` en `monstertje` verzinnen er een) en de voorbeelden |
 | `src/index.html` | opmaak |
 | `src/penselen.webp`, `src/landen.webp` | de fotootjes op de knoppen |
+| `src/logo.webp`, `docs/logo.webp` | het logo, klein voor in Kneed en groot voor de README |
 | `src/hdri/` | de HDRI-foto's, omgezet naar kleine webp-bestanden |
 | `build.py` | maakt `dist/kneed.html` (alles in één) en `dist/web.html` (three.js via cdnjs) |
 | `test/smelt.js` | kijkt bij elk penseel of streken echt één geheel worden, zonder streep of gat in de rand |

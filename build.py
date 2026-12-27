@@ -6,7 +6,7 @@ plaat=lambda n:base64.b64encode((s/n).read_bytes()).decode() if (s/n).exists() e
 # de motor zit in één functie: het scherm leest er de penselen uit, en dezelfde tekst draait als werker op de achtergrond
 foto='<script>const HDRI_DATA={'+','.join('%s:"data:image/webp;base64,%s"'%(f.stem,plaat('hdri/'+f.name)) for f in sorted((s/'hdri').glob('*.webp')))+'}</script>\n'
 code=foto+'<script>const PLAATJES='+(s/'penselen.json').read_text(encoding='utf-8')+'</script>\n<script>\nfunction KneedMotor(zelf) {\n'+eng+werk+'\nreturn { leesHdr, meetLicht, WARP, warp, hoeken, oksels, leesScore, vloeien, contouren, vervaag, rondGlad, geraamte, letterStreken, hoeVul, BR, NEUTRAAL, BOOG, rgb, zip, toPDF, legOp, zetPen, penKop, penUit, penGz, ungz, db, KANT, vecK, naarK, kleurM };\n}\n</script>\n<script>\n{\n'+app+'\n}\n</script>'
-css='<style>'+''.join('.%s{background-image:url(data:image/webp;base64,%s)}'%(k,plaat(n)) for k,n in (('pl','penselen.webp'),('vb','voorbeelden.webp'),('hd','hdri.webp'),('ls','landen.webp'),('mt','stoffen.webp')))+'</style>\n'
+css='<style>'+''.join('.%s{background-image:url(data:image/webp;base64,%s)}'%(k,plaat(n)) for k,n in (('pl','penselen.webp'),('vb','voorbeelden.webp'),('hd','hdri.webp'),('ls','landen.webp'),('mt','stoffen.webp'),('lo','logo.webp')))+'</style>\n'
 three=(r/'vendor/three.min.js').read_text(encoding='utf-8').replace('</script','<\\/script')
 uit=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else r/'dist' # python build.py <map> bouwt een proefversie ergens anders
 uit.mkdir(exist_ok=True)
