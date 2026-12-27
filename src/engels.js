@@ -486,11 +486,12 @@ Kwast|Brush
 Vul|Fill
 Sleep ernaast om te draaien.|Drag beside it to rotate.
 Stuk|Piece
-Tik op je vorm. Ze krijgt de kleur en het materiaal dat je hieronder kiest.|Tap your shape. It gets the color and material you pick below.
-Schilder over je vorm. Elk penseel werkt, ook met een patroon.|Paint over your shape. Every brush works, also with a pattern.
+Schilder over je vorm.|Paint over your shape.
+Elk penseel werkt, ook met een patroon.|Every brush works, also with a pattern.
 Zachte randen, zoals met een airbrush.|Soft edges, like an airbrush.
 Veegt de verf weg, tot op de klei.|Wipes the paint off, down to the clay.
-Alleen het stuk dat je aantikt, zoals een oor of een arm. Een woord is één stuk.|Only the piece you tap, like an ear or an arm. A word is one piece.
+Alleen het stuk dat je aantikt, zoals een oor of een arm.|Only the piece you tap, like an ear or an arm.
+Een woord is één stuk.|A word is one piece.
 Het hele deel in één keer.|The whole part at once.
 Je hele tekening in één keer.|Your whole drawing at once.
 Smelt je vorm vast aan wat ernaast of eronder ligt.|Melts your shape onto what is beside or below it.
@@ -867,6 +868,66 @@ Sierlijk|Elegant
 Speels|Playful
 Boek|Book
 Strak|Clean
+Wat verandert er|What changes
+Kneden: duw en trek aan je vorm (K)|Sculpt: push and pull your shape (K)
+Inkleuren (P)|Color it in (P)
+Klaar? Ga inkleuren|Done? Go color it in
+Alleen kleur|Color only
+Ook materiaal|Material too
+Het materiaal blijft.|The material stays.
+Het materiaal eronder blijft.|The material underneath stays.
+Het krijgt de kleur en het materiaal dat je hieronder kiest.|It gets the color and material you pick below.
+Materiaal van de laag|Layer material
+Geldt voor alles op deze laag, welk penseel je ook gebruikte. Vacht en platte 2D-penselen volgen alleen Doorzichtig, Gloed en de kleur.|Applies to everything on this layer, whatever brush you used. Fur and flat 2D brushes only follow See-through, Glow and the color.
+Meer knoppen|More sliders
+Kleur van de lichte rand|Color of the light edge
+Zet terug zoals het was|Put it back the way it was
+Materiaal van deze laag|Material of this layer
+Kiezen, tekenen, kneden, inkleuren|Select, draw, sculpt, color in
+Mat of glanzend|Matte or glossy
+Laklaag|Lacquer coat
+Zacht als was of huid|Soft like wax or skin
+Parelmoer|Mother of pearl
+Lichte rand|Light edge
+Reliëf|Relief
+Grootte van het reliëf|Size of the relief
+Kleur verschuiven|Shift the color
+Glanzend|Glossy
+Gelakt|Lacquered
+Gehamerd|Hammered
+Olievlek|Oil slick
+Was|Wax
+Fluweel|Velvet
+Gloeiend|Glowing
+Sterretjes op de glans|Sparkles on the highlights
+Verloop|Gradient
+Kleurwissel|Color shift
+Worstrand|Tube edge
+Rimpelhuid|Wrinkled skin
+Maan|Moon
+Appel|Apple
+Wolk|Cloud
+Zon|Sun
+Worm|Worm
+Duim|Thumb
+Ringogen|Ring eyes
+Boogogen|Arched eyes
+Boze blik|Angry look
+Dikke lippen|Big lips
+Brede grijns|Wide grin
+Tong uit|Tongue out
+Oud gezicht|Old face
+Snorharen|Whiskers
+Flaporen|Big ears
+Steel en blad|Stem and leaf
+Handjes|Little hands
+Vuisten|Fists
+Sneakers|Sneakers
+Teken eerst iets, dan kun je het kneden.|Draw something first, then you can sculpt it.
+Teken eerst iets, dan kun je het inkleuren.|Draw something first, then you can color it in.
+Tik op je vorm. Ze krijgt de kleur die je hieronder kiest.|Tap your shape. It gets the color you pick below.
+Veegt de verf weg. Wat eronder zat komt terug.|Wipes the paint away. What was underneath comes back.
+Teken eerst iets, dan kun je het materiaal aanpassen.|Draw something first, then you can change the material.
 Eigen kleur|Your own color`.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
 const EN_R = [ // teksten met een getal of naam erin
   [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^Dikte (\d+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],

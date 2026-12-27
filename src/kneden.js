@@ -32,10 +32,10 @@ else if(ty==4){float h=dot(q,d)-b.w;if(h>0.){s=min(1.,s*kT(2,i).x);q-=d*h*s;m=no
 else if(ty==6){float l=length(d);vec3 e=d/max(l,1e-6);float h=dot(e,q-c);m=kH(m,e,l*(s*e+h*g));q+=e*l*h*s;}}
 m=normalize(m);no=A.xyz*m.x+B.xyz*m.y+C.xyz*m.z;w=A.xyz*(q.x+A.w)+B.xyz*(q.y+B.w)+C.xyz*(q.z+C.w);}}
 p=w-modelMatrix[3].xyz;}`;
-const kstof = stof.clone(); kstof.onBeforeCompile = s => { stof.onBeforeCompile(s); s.uniforms.uKn = { value: 1 } }; kstof.customProgramCacheKey = stof.customProgramCacheKey = () => 'kneed'; // zelfde materiaal en zelfde programma op de videokaart, alleen staat het vervormen hier aan
+const kstof = stof.clone(); kstof.onBeforeCompile = s => { stof.onBeforeCompile(s); s.uniforms.uKn = { value: 1 } }; stof.customProgramCacheKey = () => 'kneed'; volg(kstof); // zelfde materiaal en zelfde programma op de videokaart, alleen staat het vervormen hier aan
 function kneedToon() {
-  const aan = T.modus == 'kneed' || KR.length, G = KR[0]; if (aan) { const v = stof.version; THREE.MeshPhysicalMaterial.prototype.copy.call(kstof, stof); if (kstof.van != v) { kstof.van = v; kstof.needsUpdate = true } }
-  for (const p of delen) { const m = aan && (!G || p.laag == G.laag) ? kstof : stof; for (const t of deelG.get(p.id)?.children || []) if (t.material != m && !vorst) t.material = m }
+  const aan = T.modus == 'kneed' || KR.length, G = KR[0];
+  if (!vorst) for (const p of delen) { const g = deelG.get(p.id); if (g) kleed(g, p.laag, aan && (!G || p.laag == G.laag)) }
   vuil = true; let n = 0, r = 8; const zet = (x, y, ...v) => kData.set(v, (y * 4 + x) * 4); // glad staat er niet bij: dat kan het scherm niet voordoen, de werker is er snel genoeg mee
   if (G) for (const g of KR) { if (g.t == 5 || g.laag != G.laag || n == 8) continue; const Ts = g.Ts.slice(0, 16), S = [...g.weg.flatMap(w => w.S), ...g.wacht].slice(0, Math.max(0, KH - r - Ts.length)); if (!S.length) continue;
     const c = [0, 1, 2].map(a => S.reduce((t, s) => t + s.c[a], 0) / S.length); let R = 0; for (const s of S) R = Math.max(R, Math.hypot(...s.c.map((v, a) => v - c[a])) + s.R + (g.t == 0 || g.t == 7 ? Math.hypot(...s.d) : g.t == 6 ? s.R * 2 : 0));

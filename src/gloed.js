@@ -2,15 +2,15 @@
 // Twee dingen: een zachte kring in het beeld, en licht op de huid ernaast. Dat licht komt van hooguit acht punten, samengevat uit alles wat gloeit.
 // shortcut: het licht schijnt ook door iets heen dat ertussen staat, pas nodig als iemand een echte lamp in een kamer wil zetten
 const GN = 8; Object.assign(uLook, { uGlo: { value: 0 }, uGn: { value: 0 }, uGp: { value: Array.from({ length: GN }, () => new THREE.Vector4) }, uGk: { value: Array.from({ length: GN }, () => new THREE.Vector3) } });
-function gloeiPunten({ P, M, C, I }) { // van één tegel: [x, y, z, oppervlakte, r, g, b] per blokje dat gloeit
-  const st = v => M[v * 4 + 3] >> 8, B = new Map(); let er = false; for (let i = 3; i < M.length && !er; i += 4) er = M[i] >> 8 == 31 || M[i] >> 8 == 16; if (!er) return null;
+function gloeiPunten({ P, M, C, I }, alles) { // van één tegel: [x, y, z, oppervlakte, r, g, b] per blokje dat gloeit
+  const st = v => M[v * 4 + 3] >> 8, B = new Map(); let er = !!alles; for (let i = 3; i < M.length && !er; i += 4) er = M[i] >> 8 == 31 || M[i] >> 8 == 16; if (!er) return null;
   for (let i = 0; i < I.length; i += 3) {
-    const v = I[i], s = st(v); if (s != 16 && s != 31) continue; const [a, b, c] = [v, I[i + 1], I[i + 2]].map(k => [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]]), u = b.map((x, k) => x - a[k]), q = c.map((x, k) => x - a[k]), w = Math.hypot(u[1] * q[2] - u[2] * q[1], u[2] * q[0] - u[0] * q[2], u[0] * q[1] - u[1] * q[0]) / 2 * (s == 31 ? M[v * 4 + 2] / 256 : .3);
+    const v = I[i], s = st(v); if (!alles && s != 16 && s != 31) continue; const [a, b, c] = [v, I[i + 1], I[i + 2]].map(k => [P[k * 3], P[k * 3 + 1], P[k * 3 + 2]]), u = b.map((x, k) => x - a[k]), q = c.map((x, k) => x - a[k]), w = Math.hypot(u[1] * q[2] - u[2] * q[1], u[2] * q[0] - u[0] * q[2], u[0] * q[1] - u[1] * q[0]) / 2 * (alles ? .6 : s == 31 ? M[v * 4 + 2] / 256 : .3);
     const k = a.map(x => Math.floor(x / .16)).join(); let e = B.get(k); if (!e) B.set(k, e = [0, 0, 0, 0, 0, 0, 0]); e[3] += w; for (let n = 0; n < 3; n++) { e[n] += a[n] * w; e[4 + n] += C[v * 4 + n] / 65535 * w }
   } return [...B.values()].filter(b => b[3] > 0);
 }
 function gloedStel(L) { // zet de lichtpunten klaar voor de groepen L
-  const D = [], v = new THREE.Vector3; for (const g of L) g.traverseVisible(m => { const G = m.geometry?.gloei; if (!G) return; m.updateWorldMatrix(true, false); for (const b of G) { v.set(b[0], b[1], b[2]).divideScalar(b[3]).applyMatrix4(m.matrixWorld); D.push([v.x * b[3], v.y * b[3], v.z * b[3], b[3], b[4], b[5], b[6]]) } });
+  const D = [], v = new THREE.Vector3; for (const g of L) g.traverseVisible(m => { const g_ = m.geometry, f = (m.parent?.mt?.gd || 0) / 100, G = f ? g_.gloeiA ??= gloeiPunten({ P: g_.attributes.position.array, M: g_.attributes.aM.array, C: g_.attributes.color.array, I: g_.index.array }, 1) : g_?.gloei; if (!G) return; m.updateWorldMatrix(true, false); for (const b of G) { v.set(b[0], b[1], b[2]).divideScalar(b[3]).applyMatrix4(m.matrixWorld); D.push([v.x * b[3], v.y * b[3], v.z * b[3], ...b.slice(3)].map(x => x * (f || 1))) } });
   const af = (a, b) => Math.hypot(...[0, 1, 2].map(i => a[i] / a[3] - b[i] / b[3])); let Z = D; if (D.length > GN) { // te veel: kies er acht die ver uit elkaar liggen, en tel de rest op bij de dichtste
     Z = [D.reduce((a, b) => b[3] > a[3] ? b : a)]; const d = D.map(p => af(p, Z[0])); while (Z.length < GN) { let k = 0; d.forEach((x, i) => { if (x > d[k]) k = i }); Z.push(D[k]); D.forEach((p, i) => d[i] = Math.min(d[i], af(p, D[k]))) }
     const som = Z.map(() => [0, 0, 0, 0, 0, 0, 0]); for (const p of D) { let k = 0; Z.forEach((z, i) => { if (af(p, z) < af(p, Z[k])) k = i }); p.forEach((x, i) => som[k][i] += x) } Z = som }

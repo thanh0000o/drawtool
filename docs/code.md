@@ -11,7 +11,11 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 
 ## De vier stappen
 
-Bovenaan staan Vorm, Kleur, Licht en Bewaar. In Vorm kies je links het gereedschap (`T.modus`): teken, kneed, tekst, vormen of schik. Kleur is dezelfde modus als teken, met `T.verf` erbij: vul, kwast, spuit of gom. Licht is `decor`.
+Bovenaan staan Vorm, Inkleuren, Licht en Bewaar. In Vorm kies je links het gereedschap (`T.modus`): teken, kneed, tekst, vormen of schik. Inkleuren is dezelfde modus als teken, met `T.verf` erbij: vul, kwast, spuit of gom. Staat `T.houd` aan (Alleen kleur), dan houdt elk stukje huid zijn materiaal. De gom speelt de streken opnieuw af zonder verf en neemt daar de kleur van over.
+
+## Materiaal per laag
+
+Een laag heeft een eigen `m`, met alleen wat afwijkt van gewoon (`src/materiaal.js`). De vorm en de tegels blijven gelijk: zo'n laag krijgt een kopie van `stof` met eigen getallen (`uMa`, `uMb`, `uMr`, `uMk`) en hetzelfde programma op de videokaart. Daarom werkt elke schuif meteen, ook op een grote tekening. In OBJ en GLB gaan kleur, glans, metaal, doorzichtig, lak en gloed mee. Parelmoer, was, lichte rand en reliëf zie je alleen in Kneed. Licht is `decor`.
 
 Werk je eerst in klei, dan krijgt elke streek `klei: 1`. De werker geeft ze een eigen nummer (`kn`), en dus een eigen tint die je niet ziet. Zo vindt Vul later elk stuk apart terug. Een kopie houdt dat nummer.
 
@@ -34,7 +38,11 @@ Werk je eerst in klei, dan krijgt elke streek `klei: 1`. De werker geeft ze een 
 | `src/landschap.js` | grond, lucht, water, wolken en planten rond je tekening |
 | `src/in3d.js` | tekenen in het 3D-beeld: van een streek op je scherm naar een pad op de vorm |
 | `src/huid.js` | het rekenwerk daarachter: buigt een streek langs de huid, en verft de huid zonder de vorm te veranderen |
-| `src/inkleur.js` | de stap Kleur (Vul, Kwast, Spuitbus, Gom) en de schakelaar voor klei |
+| `src/inkleur.js` | de stap Inkleuren (Vul, Kwast, Spuitbus, Gom) en de schakelaar voor klei |
+| `src/detail.js` | de keuze Detail: van Vlot tot Ultra, en de berekening wat je toestel aankan |
+| `src/keuze.js` | lijnen kiezen in het lagenpaneel, de kiesbalk en de hulplijnen |
+| `src/kijken.js` | de kubus om van kant te wisselen en de spiegellijn die je versleept |
+| `src/materiaal.js` | het materiaal van een laag: twaalf klare materialen en de schuiven |
 | `src/vervorm.js` | het rekenwerk achter het kneden |
 | `tools/proef.py` | opent Kneed op je eigen computer en bewaart elke tekening ook in de map `kopie` |
 | `src/engels.js` | elke tekst als Nederlands\|Engels, en de taalknop |
@@ -54,6 +62,8 @@ Werk je eerst in klei, dan krijgt elke streek `klei: 1`. De werker geeft ze een 
 | `test/werker.js` | tekent op alle kanten en kijkt of terug en opnieuw exact kloppen |
 | `test/streek.js` | verandert streken achteraf: zonder wijziging komt er precies hetzelfde uit, en wat erop ligt gaat mee |
 | `test/lagen.js` | lagen en groepen: volgorde, samenvoegen, kopie, weg, terug |
+| `test/inkleur.js` | inkleuren houdt het materiaal, en de gom brengt terug wat eronder zat |
+| `test/materiaal.js` | materiaal per laag: veilig uit een bestand, en mee in OBJ en GLB |
 | `test/huid.js` | een streek rond een bol is overal even dik, verf laat de vorm met rust, een vorm vastzetten, klei en Vul |
 | `test/rek.js` | een gerekte vorm heeft de juiste maat, de overkant blijft staan, ze blijft scherp en terug is exact |
 | `test/kneden.js` | elk kneedgereedschap: vorm klopt, net blijft gesloten, terug is exact |

@@ -1,0 +1,17 @@
+// Blijft het materiaal staan als je alleen de kleur kiest? En brengt de verfgom terug wat er onder de verf zat, op elk penseel?
+const fs=require('fs'),src=['engine.js','letters.js','vervorm.js','huid.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
+const M=new Function('zelf',src+'\nreturn { K, BR, NEUTRAAL, BIJ, sample, labels, LL, deel: () => parts, laad, pack, recKort }')({postMessage(){}});let fout=0;const goed=(n,ok,x='')=>{if(!ok){fout++;console.log('FOUT',n,x)}else console.log('goed',n,x)};
+M.K.cell=.012;const EEN={a:1,b:0,c:0,d:1,x:0,y:0},deel=()=>M.deel()[0],basis={vul:'lijn',vorm:'vrij',kleur2:'#ffffff',seed:1,kant:'voor',laag:1},set=(p,s)=>({...M.NEUTRAAL,...M.BR[p].set,chaos:0,rand:0,deuk:0,...s});
+const raak=d=>{const l=Math.hypot(...d),n=d.map(v=>v/l);for(let r=1.2;r>0;r-=.002)if(M.sample(deel(),...n.map(v=>v*r))<0)return[...n.map(v=>v*r),...n,1]},boog=(a,b,n=40)=>Array.from({length:n+1},(_,i)=>{const t=a+(b-a)*i/n;return raak([Math.sin(t),.15,Math.cos(t)])});
+const staal=([x,y,z])=>{const p=deel(),c=M.K.cell;M.labels(p,x/c-p.o[0],y/c-p.o[1],z/c-p.o[2]);const s=M.K.sw[M.LL[0]];return[s.hex,s.m.join()]},los=p=>p.map(q=>[...q]),lab=()=>{const p=deel();let s=0;for(let i=0;i<p.c.length;i++)if(Math.abs(p.f[i])<2*M.K.cell)s=(s*31+p.c[i]*7+p.cm[i])|0;return s};
+for(const pen of ['rondlijn','chroom','vacht','monster','zebra','confetti']){
+  M.BIJ.nieuw({});M.BIJ.streek({o:{...basis,pen,stapel:'samen',kleur:'#888888',kleur2:'#222222',set:set(pen,{size:.4}),pts:[[0,0,0,1],[.001,0,0,1]]},Ts:[EEN]});const v=raak([0,.15,1]),a=raak([0,.15,-1]),van=staal(v),l0=lab(),mat=van[1],w=v.slice(0,3),vul=x=>M.BIJ.vul({w,pen:'rondlijn',kleur:'#2244dd',kleur2:'#ffffff',set:set('rondlijn',{}),houd:true,weg:[],...x});
+  vul({wat:'stuk'});let n=staal(v);goed(pen+' stuk, zelfde materiaal',n[0]=='#2244dd'&&(n[1]==mat),n.join(' '));M.BIJ.terug();vul({wat:'deel'});goed(pen+' heel deel',staal(v)[0]=='#2244dd'&&staal(a)[0]=='#2244dd'&&staal(v)[1]==mat);M.BIJ.terug();
+  vul({wat:'stuk',houd:false});goed(pen+' ander materiaal',staal(v)[1]==M.BR.rondlijn.mat.join());M.BIJ.terug();goed(pen+' terug',lab()==l0);
+  const streek=x=>M.BIJ.streek({o:{...basis,pen:'rondlijn',stapel:'verf',kleur:'#dd2222',til:0,pts:[[0,0,0,1]],huid:[boog(-.8,.8)],set:set('rondlijn',{size:.1}),...x},Ts:[EEN]});
+  streek({houd:1});n=staal(v);goed(pen+' kwast, zelfde materiaal',n[0]=='#dd2222'&&n[1]==mat&&staal(a)[0]!='#dd2222',n.join(' '));streek({klei:1,set:set('rondlijn',{size:.2}),huid:[boog(-1.2,1.2)]});goed(pen+' gom brengt alles terug',lab()==l0,staal(v).join(' '))}
+(async()=>{ // na kneden, bewaren en openen
+  M.BIJ.nieuw({});M.BIJ.streek({o:{...basis,pen:'chroom',stapel:'samen',kleur:'#888888',set:set('chroom',{size:.4}),pts:[[0,0,0,1],[.001,0,0,1]]},Ts:[EEN]});M.BIJ.vul({w:raak([0,.15,1]).slice(0,3),wat:'deel',pen:'rondlijn',kleur:'#2244dd',kleur2:'#ffffff',set:{},houd:true,weg:[]});
+  const b=await M.pack(M.deel(),{},M.recKort(M.deel())),r=await M.laad(b);goed('bewaard',r.delen[0].rec.at(-1).w=='verf');M.BIJ.nieuw({});M.deel().push(...r.delen);const v=raak([0,.15,1]);goed('geopend',staal(v)[0]=='#2244dd');
+  M.BIJ.streek({o:{...basis,pen:'rondlijn',stapel:'verf',klei:1,kleur:'#000000',til:0,pts:[[0,0,0,1]],huid:[boog(-.5,.5)],set:set('rondlijn',{size:.1})},Ts:[EEN]});goed('gom na openen',staal(v).join(' ')=='#888888 '+M.BR.chroom.mat.join(),staal(v).join(' '));
+  if(fout){console.log(fout+' FOUTEN');process.exit(1)}console.log('alles goed')})();
