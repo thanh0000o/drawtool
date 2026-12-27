@@ -11,7 +11,7 @@ Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intusse
 
 ## De vier stappen
 
-Bovenaan staan Vorm, Inkleuren, Licht en Bewaar. In Vorm kies je links het gereedschap (`T.modus`): teken, kneed, tekst, vormen of schik. Inkleuren is dezelfde modus als teken, met `T.verf` erbij: vul, kwast, spuit of gom. Staat `T.houd` aan (Alleen kleur), dan houdt elk stukje huid zijn materiaal. De gom speelt de streken opnieuw af zonder verf en neemt daar de kleur van over.
+Bovenaan staan Vorm, Inkleuren, Licht en Bewaar. In Vorm kies je links het gereedschap (`T.modus`): teken, kneed, tekst, vormen of schik. Inkleuren is dezelfde modus als teken, met `T.verf` erbij: vul, kwast, spuit of gom. Staat `T.houd` aan (Alleen kleur), dan houdt elk stukje huid zijn materiaal. Naast de penselen is er een gewone kwast (`KWAST`), die alleen kleur zet. De gom speelt de streken opnieuw af zonder verf en neemt daar de kleur van over.
 
 ## Materiaal per laag
 
@@ -31,6 +31,22 @@ Zet je een lijn uit met haar oogje, dan krijgt ze `uit: 1` in het recept en spee
 
 Een onderdeel in `BIB` is getekend op een bol van maat 1. `opLijf` zoekt zijn plek op het echte lijf. Een mond komt uit `mondje`: eerst een holte (`stapel: 'druk'`), dan een lip eromheen, een donkere bodem en de tanden erin. Een hand of voet klikt vast aan het einde van een lijn (`handAan`) en krijgt de dikte van die lijn. `bouw` maakt pas een net als alle streken er liggen.
 
+Golfarmen en toeters hebben geen eigen lijf: `rondom` zoekt de rand van je eigen vorm en zet ze daar neer. Een klare vorm staat in de lagen als één rij, met haar stukken eronder. Kies je die rij, dan gaan slepen, vergroten, Erop en Versmolten over de hele vorm (`vorm` in de werker). Heb je een vorm net neergezet, dan geldt een nieuw penseel of een nieuwe kleur nog voor die vorm, tot je iets anders tekent (`MEE`).
+
+Een kleur kiezen toont meteen op de vorm: het scherm verkleurt de tegels zelf (`kleurOm`), de werker rekent pas na als je loslaat.
+
+## Licht, look, effecten en achtergrond
+
+Alles van de stap Licht staat in `decorK` (de achtergrondkleur) en `DL` (de rest). Een HDRI is een foto of een licht dat Kneed zelf tekent (`LICHT` in `src/lichten.js`). Een eigen HDRI of achtergrondfoto zit in `EIG` en gaat mee in het bestand, niet in de opslag van de browser. De weerspiegeling schuift een beetje mee met de plek op de vorm. Zo krijgt een plat stuk metaal een verloop en geen egaal grijs.
+
+In het lagenpaneel krijgt elk van die dingen een rij (`src/sfeer.js`). Zet je er een uit, dan gaat haar instelling naar `DL.uit` en staat het gewone in de plaats. De rest van de code hoeft dus niet te weten dat er iets uit staat.
+
+Een look is `DL.w`, de waarden waar ze naartoe wil. Wat je ziet is `DL.r`: gewoon plus het verschil keer `DL.hoe`. Elke look in `LOOK` noemt ook de schuiven die erbij horen.
+
+## Terug en opnieuw
+
+De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van alle instellingen per stap. Elke stap van de werker heeft een nummer dat altijd oploopt, en een instelling onthoudt na welk nummer ze kwam. Zo weet Ctrl+Z welke van de twee het laatst was.
+
 ## Bestanden
 
 | Bestand | Wat |
@@ -45,6 +61,9 @@ Een onderdeel in `BIB` is getekend op een bol van maat 1. `opLijf` zoekt zijn pl
 | `src/alfabet.js` | het eigen alfabet van Kneed |
 | `src/kneden.js` | het gereedschap Kneden en het directe voorproefje |
 | `src/rekken.js` | de acht blokjes rond een gekozen deel (Shift rekt vanuit het midden), de schuiven Breedte, Hoogte en Diepte, en de pijlen X, Y en Z in het 3D-beeld |
+| `src/effect.js` | de effecten rond je tekening: rand, gloed, schaduw en de vier andere |
+| `src/lichten.js` | de lichten die Kneed zelf tekent, je eigen HDRI en je eigen achtergrondfoto |
+| `src/sfeer.js` | licht, look, effecten en achtergrond als rijen bij de lagen, hoe sterk een look is, terug na een instelling, en getallen typen bij een schuif |
 | `src/gloed.js` | wat gloeit: een zachte gloed eromheen, en tot acht lichtpunten die op de rest schijnen |
 | `src/vacht.js` | haartjes: dezelfde huid in een reeks laagjes, elk een stukje hoger, met alleen puntjes over. Het raster en de export blijven glad |
 | `src/korrel.js` | de looks met korrel, drukwerk en een oud computerscherm |
@@ -104,7 +123,10 @@ Een onderdeel in `BIB` is getekend op een bol van maat 1. `opLijf` zoekt zijn pl
 | `test/strak.js` | herkent Strak de juiste vorm, en blijft een losse krabbel met rust |
 | `test/vloei.js` | bij "Loopt over" gaan kleur en glans zonder sprong in elkaar over |
 | `test/leggen.js` | rij, krans, kader en patroon blijven netjes liggen, met elke vorm |
-| `test/effect.js` | gloed, rand en schaduw rekenen juist |
+| `test/effect.js` | gloed, rand, schaduw en de andere effecten rekenen juist |
+| `test/vormmaat.js` | een hele klare vorm groter, kleiner, verslepen, kopiëren en vastzetten |
+| `test/strepen.js` | geen strepen in de zachte schaduw van een naad, ook niet na rekken |
+| `test/instellen.js` | hoe sterk een look is, en terug en opnieuw in de goede volgorde door tekenen en instellen heen |
 | `test/hdri.js` | leest een nagemaakte HDRI en weigert kapotte bestanden |
 
 ## Bouwen en testen

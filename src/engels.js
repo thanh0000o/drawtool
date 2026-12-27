@@ -125,6 +125,13 @@ Gezicht|Face
 Stukken van deze vorm|Pieces of this shape
 Tikken op een klare vorm|Tap a ready-made shape
 Kies dat stuk, zoals de lippen. Slepen verplaatst de hele vorm.|Select that piece, like the lips. Dragging moves the whole shape.
+Kies een ander penseel of een andere kleur. Teken je iets nieuws, dan laat ik dit los.|Pick another brush or color. As soon as you draw something new, I let go of this.
+Kleur en penseel zijn nu voor de hele vorm. Tik nog eens om één stuk te kiezen.|Color and brush now apply to the whole shape. Tap again to pick one piece.
+Penseel en kleur zijn nu voor:|Brush and color now apply to:
+Een nieuwe lijn|A new line
+Deze lijnen|These lines
+Deze lijn|This line
+Dit deel|This part
 Kleur en penseel zijn nu voor dit stuk. Sleep om de hele vorm te verplaatsen.|Color and brush now apply to this piece. Drag to move the whole shape.
 Lijnen|Lines
 Toon deze lijn|Show this line
@@ -309,11 +316,27 @@ Rustige hand|Steady hand
 Platte rug, om te printen|Flat back, for printing
 Bewaar penseel|Save brush
 Zet terug|Reset
+Hoe sterk|How strong
+Zet uit|Turn off
+Zet aan|Turn on
+Pas aan bij Licht|Edit under Light
+Licht en effecten|Light and effects
 Klare vormen|Ready shapes
 Look|Look
 Licht|Light
-Een HDRI is een foto rondom. Hij belicht je tekening en spiegelt in glans en metaal.|An HDRI is a photo all around. It lights your drawing and reflects in gloss and metal.
-Eigen HDRI openen|Open your own HDRI
+Het licht rondom je tekening. Je ziet het terug in glans en metaal.|The light around your drawing. You see it again in gloss and metal.
+Eigen HDRI of foto openen|Open your own HDRI or photo
+Toon ook als achtergrond|Show as background too
+Kies welke bij Licht, hieronder.|Pick which one under Light, below.
+Andere foto kiezen|Choose another photo
+Eigen foto|Your photo
+Deze foto kan ik niet openen. Kies een PNG, JPG of WebP.|I cannot open this photo. Choose a PNG, JPG or WebP.
+Softboxen|Softboxes
+Lichtstrepen|Light bars
+Ringlamp|Ring light
+Raam|Window
+Regenboog|Rainbow
+Neonbuizen|Neon tubes
 Draai het licht|Turn the light
 Hoogte van het licht|Height of the light
 Sterkte van het licht|Strength of the light
@@ -323,7 +346,6 @@ Camera|Camera
 Scherptediepte en schittering zie je zodra je even niets beweegt.|You see depth of field and bloom as soon as you stop moving for a moment.
 Materiaal|Material
 Achtergrond|Background
-HDRI-foto|HDRI photo
 Eigen achtergrond|Your own background
 Onscherp|Blurry
 Schaduw op het blad|Shadow on the sheet
@@ -372,6 +394,10 @@ Zet de gekozen lagen in een groep (Ctrl+G)|Put the selected layers in a group (C
 Kopie van deze laag of groep|Copy of this layer or group
 Voeg samen met de laag eronder|Merge with the layer below
 Samen|Merge
+Verwijder deze laag|Delete this layer
+Los erop: het blijft een eigen deel|Loose on top: it stays its own part
+Smelt het vast aan wat eronder ligt|Melt it into what lies below
+Verwijder deze groep|Delete this group
 Verwijder deze laag of groep|Delete this layer or group
 Weg|Delete
 Kant|Side
@@ -588,7 +614,9 @@ Kwast|Brush
 Vul|Fill
 Sleep ernaast om te draaien.|Drag beside it to rotate.
 Stuk|Piece
-Schilder over je vorm.|Paint over your shape.
+Schilder gewoon over je vorm.|Just paint over your shape.
+Gewone kwast|Plain brush
+Met materiaal|With material
 Elk penseel werkt, ook met een patroon.|Every brush works, also with a pattern.
 Zachte randen, zoals met een airbrush.|Soft edges, like an airbrush.
 Veegt de verf weg, tot op de klei.|Wipes the paint off, down to the clay.
@@ -645,6 +673,7 @@ Sleep de lijn zelf om ze te verplaatsen.|Drag the line itself to move it.
 Tik een rij punten. Het penseel verbindt ze.|Tap a row of points. The brush connects them.
 Sleep vanuit het midden.|Drag from the center.
 Dikte|Thickness
+Maat|Size
 Grootte van het patroon|Pattern size
 Bolling|Roundness
 Hoogste dikte|Maximum thickness
@@ -712,7 +741,7 @@ Los|Ungroup
 Hef deze groep op|Ungroup these layers
 Je streek ligt overal even diep. 0 is het midden van je model.|Your stroke has the same depth everywhere. 0 is the middle of your model.
 Je streek ligt op wat er al is, ook als het bol staat.|Your stroke lies on what is already there, even if it is curved.
-Dit bestand lukt niet. Kies een HDRI van het type .hdr, twee keer zo breed als hoog.|This file does not work. Choose an .hdr HDRI that is twice as wide as it is high.
+Dit bestand lukt niet. Kies een .hdr of een gewone foto.|This file does not work. Choose an .hdr or a normal photo.
 Ik reken je tekening om.|Converting your drawing.
 Teken op deze kant|Draw on this side
 Alles is weg. Met de pijl naar links haal je het terug.|Everything is gone. The left arrow brings it back.
@@ -767,8 +796,7 @@ Grijphand|Grabbing hand
 Wijzende hand|Pointing hand
 Voet|Foot
 Gestrekte voet|Pointed foot
-Toeterdier|Trumpet creature
-Golfwezen|Wavy creature
+Toeters|Trumpets
 Teken een arm of been en tik een hand of voet aan. Ze klikt vast aan het einde van je lijn, in dezelfde kleur.|Draw an arm or leg and tap a hand or foot. It snaps to the end of your line, in the same colour.
 Alle losse eindjes zijn bezet, dus deze ligt los.|All loose ends are taken, so this one is placed on its own.
 Teken eerst een arm of been, dan klikt deze vorm aan het einde vast.|Draw an arm or leg first, then this shape snaps to its end.
@@ -816,7 +844,7 @@ Armen omhoog|Arms up
 Benen|Legs
 Voetjes|Feet
 Stevige vormen om mee te bouwen. Leg ze tegen elkaar en smelt ze vast.|Solid shapes to build with. Place them against each other and melt them together.
-Tik ogen, oren en armen aan. Ze zoeken zelf hun plek op je grootste vorm. Sleep ze daarna waar je wil.|Tap eyes, ears and arms. They find their own place on your largest shape. Then drag them where you want.
+Tik ogen, oren en armen aan. Ze zoeken zelf hun plek op de vorm die je koos. Golfarmen en toeters groeien er helemaal rond, tik nog eens voor meer.|Tap eyes, ears and arms. They find their own place on the shape you picked. Wavy arms and trumpets grow all around it, tap again for more.
 Krullen, bloemen en andere vormen. Leg er een neer, of meteen een rij of een krans.|Curls, flowers and other shapes. Place one, or a whole row or ring at once.
 Tik nog eens voor een ander poppetje.|Tap again for another character.
 Typ eerst een woord, of open je logo.|Type a word first, or open your logo.
@@ -925,6 +953,15 @@ Glaslint|Glass ribbon
 Contour|Contour
 Camouflage|Camouflage
 Gloed|Glow
+Echo|Echo
+Aantal lijnen|Number of lines
+Ruimte ertussen|Space between
+Kleur verloopt|Color shift
+Lengte|Length
+Druipen|Drip
+Hoeveel druppels|How many drips
+Strippunten|Comic dots
+Hoe ver|How far
 Warmte|Heat
 Collage|Collage
 Schilfer|Flakes

@@ -388,7 +388,7 @@ function buildMaps(st, cell, quick) {
     for (let it = Math.round(big * (quick ? .5 : 1.3)); it--;) for (let k = 0; k < idx.length; k++) { const i = idx[k]; U[i] += om * ((U[i + 1] + U[i - 1] + U[i + w] + U[i - w] + q) / dg[k] - U[i]) }
     for (const i of idx) if (U[i] > um) um = U[i];
     const V = U.slice(), smp = (x, y) => { x = Math.max(0, Math.min(w - 1.01, x)); y = Math.max(0, Math.min(h - 1.01, y)); const i = x | 0, j = y | 0, a = x - i, b = y - j, k = j * w + i; return (V[k] * (1 - a) + V[k + 1] * a) * (1 - b) + (V[k + w] * (1 - a) + V[k + w + 1] * a) * b };
-    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, e = E[i] - inset; if (e <= 0 && e > -M - inset) { let gx = E[i + 1] - E[i - 1], gy = E[i + w] - E[i - w]; const g = hyp(gx, gy) || 1, o = -2 * e / cell; U[i] = Math.min(-1e-6, -smp(x + gx / g * o, y + gy / g * o)) } else if (e <= -M - inset) U[i] = -1 }
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x, e = E[i] - inset; if (e <= 0 && e > -M - inset - 3 * cell) { /* drie cellen verder dan je ze gebruikt, anders klopt de helling aan de rand niet */ let gx = E[i + 1] - E[i - 1], gy = E[i + w] - E[i - w]; const g = hyp(gx, gy) || 1, o = -2 * e / cell; U[i] = Math.min(-1e-6, -smp(x + gx / g * o, y + gy / g * o)) } else if (e <= 0) U[i] = -1 }
     G = new Float32Array(N); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; G[i] = hyp(U[i + 1] - U[i - 1], U[i + w] - U[i - w]) / (2 * cell) }
   }
   const bol = s.bol; let H = takken ? Math.sqrt(um) * Math.max(1, bol) : line || circ ? rm * Math.max(1, bol) : st.fill == 'blok' || b.plak ? sz * Math.max(1, bol) : b.vorm == 'beitel' ? 0 : Math.min(Math.sqrt(um) * bol, st.fill == 'kussen' && s.top < 1 ? .03 + s.top * .5 : 9);
@@ -712,7 +712,7 @@ function mesh(p, vak = null, org = p.o, cell = K.cell, sw = K.sw, lagen = null) 
   }
   const sfeer = new Uint8Array(nv * 4); { // hoe ingesloten een punt ligt (donkere naden) en hoe scherp het uitsteekt (glans op randen)
     const q = 1 / cell, at = (x, y, z) => { if (x < 0 || y < 0 || z < 0 || x > nx - 1.001 || y > ny - 1.001 || z > nz - 1.001) return 1; const i = x | 0, j = y | 0, k = z | 0, u = x - i, v = y - j, w = z - k, n = (k * ny + j) * nx + i, a = f[n] + (f[n + 1] - f[n]) * u, b = f[n + nx] + (f[n + nx + 1] - f[n + nx]) * u, c = f[n + sl] + (f[n + sl + 1] - f[n + sl]) * u, d = f[n + sl + nx] + (f[n + sl + nx + 1] - f[n + sl + nx]) * u, e = a + (b - a) * v; return e + (c + (d - c) * v - e) * w }, D = [2.2, 4.5, 8, 12.5], W = [.42, .5, .5, .42];
-    for (let i = 0; i < nv; i++) { const o = i * 3, l = hyp(N[o], N[o + 1], N[o + 2]) || 1, a = N[o] / l, b = N[o + 1] / l, c = N[o + 2] / l, x = V[o] * q - org[0], y = V[o + 1] * q - org[1], z = V[o + 2] * q - org[2]; let s = 1; for (let k = 0; k < 4; k++) { const d = D[k], g = d - at(x + a * d, y + b * d, z + c * d) * q; if (g > 0) s -= g / d * W[k] }
+    for (let i = 0; i < nv; i++) { const o = i * 3, l = hyp(N[o], N[o + 1], N[o + 2]) || 1, a = N[o] / l, b = N[o + 1] / l, c = N[o + 2] / l, x = V[o] * q - org[0], y = V[o + 1] * q - org[1], z = V[o + 2] * q - org[2], st = p.krom ? 1 / Math.max(.35, Math.min(1, hyp(at(x + 1, y, z) - at(x - 1, y, z), at(x, y + 1, z) - at(x, y - 1, z), at(x, y, z + 1) - at(x, y, z - 1)) * q / 2)) : 1; /* na trekken of duwen loopt de afstand te traag op: dan telt ze naar verhouding, anders kreeg een uitgerekt lijf strepen */ let s = 1; for (let k = 0; k < 4; k++) { const d = D[k], g = d - at(x + a * d, y + b * d, z + c * d) * q * st; if (g > 0) s -= g / d * W[k] }
       const h = 3.5, g = 1 + at(x - a * h, y - b * h, z - c * h) * q / h; sfeer[i * 4] = (s < .12 ? .12 : s) * 255; sfeer[i * 4 + 1] = (g < 0 ? 0 : g > 1 ? 1 : g) * 255 }
   }
   let ZK = null, ZM = null; if (p.vk) { const q = 1 / cell; for (let i = 0; i < nv; i++) { const o = i * 3; if (!zachtOp(p, V[o] * q - org[0], V[o + 1] * q - org[1], V[o + 2] * q - org[2])) continue; if (!ZK) { ZK = new Uint16Array(nv * 4); ZM = new Uint8Array(nv * 4) } ZK[i * 4] = Math.min(1, ZA[7]) * 65535; for (let k = 0; k < 3; k++) ZK[i * 4 + 1 + k] = ZA[9 + k] * 65535; for (let k = 0; k < 4; k++) ZM[i * 4 + k] = ZA[12 + k] * 255; sfeer[i * 4 + 2] = Math.min(1, ZA[8]) * 255 } }
@@ -874,14 +874,17 @@ function leesHdr(buf) {
     const Y = (y * H / h | 0) * W; for (let x = 0; x < w; x++) { const f = M[L[x * 4 + 3]], i = Y + (x * W / w | 0); S[i * 3] += L[x * 4] * f; S[i * 3 + 1] += L[x * 4 + 1] * f; S[i * 3 + 2] += L[x * 4 + 2] * f; N[i]++ }
   }
   for (let i = 0; i < N.length; i++) for (let c = 0; c < 3; c++) S[i * 3 + c] /= N[i];
+  return meetLicht(S, W, H);
+}
+function meetLicht(S, W, H) { // S = drie sterktes per beeldpunt
   const lum = i => .2126 * S[i * 3] + .7152 * S[i * 3 + 1] + .0722 * S[i * 3 + 2], P = Math.PI, kant = (x, y) => { const u = ((x + .5) / W - .5) * 2 * P, v = (.5 - (y + .5) / H) * P; return [Math.cos(v) * Math.cos(u), Math.sin(v), Math.cos(v) * Math.sin(u)] }, dO = y => 2 * P / W * P / H * Math.cos((.5 - (y + .5) / H) * P);
-  const proef = Array.from({ length: 5000 }, (_, i) => lum(i * 7919 % N.length)).sort((a, q) => a - q).slice(0, 4900), dr = 4 * proef.reduce((a, q) => a + q, 0) / proef.length || 1e-6; // alles boven dr hoort bij een lamp
+  const proef = Array.from({ length: 5000 }, (_, i) => lum(i * 7919 % (W * H))).sort((a, q) => a - q).slice(0, 4900), dr = 4 * proef.reduce((a, q) => a + q, 0) / proef.length || 1e-6; // alles boven dr hoort bij een lamp
   const G = new Float64Array(64 * 16); for (let y = 0; y < H / 2; y++) for (let x = 0; x < W; x++) G[(y * 32 / H | 0) * 64 + (x * 64 / W | 0)] += lum(y * W + x) * dO(y); let top = 0; for (let i = 1; i < G.length; i++) if (G[i] > G[top]) top = i;
   let z = kant((top % 64 + .5) * W / 64, ((top >> 6) + .5) * H / 32), E; const c15 = Math.cos(P / 12);
   for (let keer = 0; keer < 3; keer++) { const q = [0, 0, 0]; E = [0, 0, 0]; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, l = lum(i); if (l <= dr) continue; const d = kant(x, y); if (d[0] * z[0] + d[1] * z[1] + d[2] * z[2] < c15) continue; const g = (1 - dr / l) * dO(y); for (let c = 0; c < 3; c++) { q[c] += d[c] * l * g; E[c] += S[i * 3 + c] * g } } const l = Math.hypot(...q); if (!l) break; z = q.map(v => v / l) }
   let amb = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) amb += Math.min(lum(y * W + x), dr) * dO(y) / 4 / P;
   const top3 = Math.max(...E), I = top3 / P, maat = .42 / (amb || 1), px = new Uint8ClampedArray(W * H * 4); // zelfde helderheid voor elke foto
-  for (let i = 0; i < N.length; i++) { for (let c = 0; c < 3; c++) px[i * 4 + c] = Math.log2(1 + 4 * maat * S[i * 3 + c]) / Math.log2(65) * 255; px[i * 4 + 3] = 255 }
+  for (let i = 0; i < W * H; i++) { for (let c = 0; c < 3; c++) px[i * 4 + c] = Math.log2(1 + 4 * maat * S[i * 3 + c]) / Math.log2(65) * 255; px[i * 4 + 3] = 255 }
   const r3 = v => Math.round(v * 1e3) / 1e3; return { w: W, h: H, px, z: z.map(r3), k: E.map(v => r3(top3 ? v / top3 : 1)), i: r3(Math.min(1.5, I * maat)) };
 }
-if (typeof module != 'undefined') module.exports = { leesHdr, K, NEUTRAAL, BR, BOOG, swatch, stalen, streekUit, buildMaps, raster, snij, merge, cut, grow, touches, mesh, toOBJ, toGLB, toSTL, zip, toPDF, pack, unpack, sample, xform, grover, band, randVanSt, KANT, kantel, naarWereld, naarKant, hoogteVan, vecK, naarK };
+if (typeof module != 'undefined') module.exports = { leesHdr, meetLicht, K, NEUTRAAL, BR, BOOG, swatch, stalen, streekUit, buildMaps, raster, snij, merge, cut, grow, touches, mesh, toOBJ, toGLB, toSTL, zip, toPDF, pack, unpack, sample, xform, grover, band, randVanSt, KANT, kantel, naarWereld, naarKant, hoogteVan, vecK, naarK };

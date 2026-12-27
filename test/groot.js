@@ -1,5 +1,5 @@
 // Grote, dikke tekeningen mogen nooit geweigerd worden: Kneed gaat dan over op een grover raster en terug brengt het fijne raster weer.
-const fs=require('fs'),src=['engine.js','stempel.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
+const fs=require('fs'),src=['engine.js','letters.js','vervorm.js','huid.js','stempel.js','werker.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8').replace(/\nif \(typeof module.*\n?$/,'\n')).join('\n');
 const uit=[],M=new Function('zelf',src+'\nK.cell=.008; K.max=6e7; ruimte=7e8; return { K, BR, BIJ, parts: () => parts }')({postMessage:m=>uit.push(m)});
 const zend=(t,d={})=>{uit.length=0;const a=performance.now();M.BIJ[t](d);return{ms:performance.now()-a|0,f:uit.find(m=>m.t=='fout'),s:uit.find(m=>m.t=='stand')}},E1={a:1,b:0,c:0,d:1,x:0,y:0};
 const lijn=(k,R)=>Array.from({length:50},(_,i)=>{const t=i/49*2-1;return k?[t*R,Math.sin(t*4+k)*R*.8,0,1]:[Math.sin(t*4)*R*.8,t*R,0,1]});

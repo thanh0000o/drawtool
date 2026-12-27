@@ -50,7 +50,7 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 - Work with layers and mirrors, and hide any layer or single line with its eye
 - Make several figures in one drawing, each with its own mirror line, and move them as a whole
 - Add a glow, outline or shadow
-- Light your drawing with studio lamps or an HDRI photo, or put it in a simple landscape
+- Light your drawing with studio lamps or an HDRI photo, also your own, or put it in a simple landscape
 - Export to OBJ, GLB, STL, PNG or a PDF postcard
 
 ## Good to know

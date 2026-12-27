@@ -50,7 +50,7 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 - Werken met lagen en spiegels, en elke laag of losse lijn even verbergen met haar oogje
 - Meerdere figuren in één tekening maken, elk met een eigen spiegellijn, en ze in hun geheel verplaatsen
 - Een gloed, rand of schaduw toevoegen
-- Je tekening belichten met studiolampen of een HDRI-foto, of ze in een eenvoudig landschap zetten
+- Je tekening belichten met studiolampen of een HDRI-foto, ook een eigen, of ze in een eenvoudig landschap zetten
 - Exporteren naar OBJ, GLB, STL, PNG of een postkaart in PDF
 
 ## Goed om te weten
