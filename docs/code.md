@@ -5,7 +5,7 @@
 1. De lijn wordt gladgestreken (`Rustige hand`) en krijgt per punt een dikte, met pendruk als je een pen gebruikt.
 2. Van die lijn maakt de motor een afstandsveld: een fijn 3D-raster dat voor elk punt zegt hoe ver het oppervlak is. Penselen vervormen dat veld.
 3. Streken smelten samen in dat raster. Alleen het geraakte stuk verandert.
-4. Daaruit komt een net van vierhoeken. Elk punt schuift nog precies op het oppervlak.
+4. Daaruit komt een net van vierhoeken. Elk punt schuift nog precies op het oppervlak. Waar een vorm sterk bolt, zoals bij een dunne vinger, krijgt het net op het scherm vanzelf extra punten (`verfijn`). De export houdt de gewone vierhoeken.
 
 Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intussen een voorproefje. Elk deel onthoudt uit welke streken het gemaakt is. Verander je later een streek, dan speelt de werker die stappen opnieuw af vanaf dat punt. Zodra je stilzit, stapelt het tot 28 beelden met een licht verschoven lamp, voor zachte schaduwen en gladde randen.
 
@@ -27,6 +27,10 @@ Een figuur is een groep lagen met een eigen midden `sp`, voor haar spiegellijn. 
 
 Zet je een lijn uit met haar oogje, dan krijgt ze `uit: 1` in het recept en speelt de werker de vorm opnieuw af zonder die lijn. Staat alles van een deel uit, dan blijft zijn vorm bewaard en krijgt het deel zelf `uit: 1`.
 
+## Klare vormen
+
+Een onderdeel in `BIB` is getekend op een bol van maat 1. `opLijf` zoekt zijn plek op het echte lijf. Een mond komt uit `mondje`: eerst een holte (`stapel: 'druk'`), dan een lip eromheen, een donkere bodem en de tanden erin. Een hand of voet klikt vast aan het einde van een lijn (`handAan`) en krijgt de dikte van die lijn. `bouw` maakt pas een net als alle streken er liggen.
+
 ## Bestanden
 
 | Bestand | Wat |
@@ -43,6 +47,7 @@ Zet je een lijn uit met haar oogje, dan krijgt ze `uit: 1` in het recept en spee
 | `src/rekken.js` | de acht blokjes rond een gekozen deel (Shift rekt vanuit het midden), de schuiven Breedte, Hoogte en Diepte, en de pijlen X, Y en Z in het 3D-beeld |
 | `src/gloed.js` | wat gloeit: een zachte gloed eromheen, en tot acht lichtpunten die op de rest schijnen |
 | `src/vacht.js` | haartjes: dezelfde huid in een reeks laagjes, elk een stukje hoger, met alleen puntjes over. Het raster en de export blijven glad |
+| `src/korrel.js` | de looks met korrel, drukwerk en een oud computerscherm |
 | `src/landschap.js` | grond, lucht, water, wolken en planten rond je tekening |
 | `src/in3d.js` | tekenen in het 3D-beeld: van een streek op je scherm naar een pad op de vorm |
 | `src/huid.js` | het rekenwerk daarachter: buigt een streek langs de huid, en verft de huid zonder de vorm te veranderen |
@@ -88,6 +93,8 @@ Zet je een lijn uit met haar oogje, dan krijgt ze `uit: 1` in het recept en spee
 | `test/huid.js` | een streek rond een bol is overal even dik, verf laat de vorm met rust, een vorm vastzetten, klei en Vul |
 | `test/rek.js` | een gerekte vorm heeft de juiste maat, de overkant blijft staan, ze blijft scherp en terug is exact |
 | `test/kneden.js` | elk kneedgereedschap: vorm klopt, net blijft gesloten, terug is exact |
+| `test/handen.js` | een hand wijst naar buiten en zit vast, een mond is een echte holte, en elke look gebruikt bestaande schuiven |
+| `test/verfijn.js` | het fijnere net van dunne vormen heeft nergens een kier, ook niet tussen twee tegels of na het kneden |
 | `test/vol.js` | vult elk penseel een vorm echt op |
 | `test/taal.js` | heeft elke tekst een Engelse vertaling |
 | `test/groot.js` | heel dikke, grote streken worden nooit geweigerd |

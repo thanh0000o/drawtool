@@ -30,7 +30,7 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 
 ## What you can do
 
-- Draw with 137 brushes, from a plain round line to chrome, fur and see-through plastic, each with its own sliders
+- Draw with 147 brushes, from a plain round line to chrome, fur and see-through plastic, each with its own sliders
 - Make your own brush from something you drew or from a picture, in 2D or 3D
 - Draw with light: glowing eyes shine on the skin around them
 - Sketch a line, circle or triangle by hand and Kneed straightens it for you

@@ -43,6 +43,19 @@ Bolle wangen|Chubby cheeks
 Knobbelneus|Bump nose
 Blokjestanden|Block teeth
 Slagtanden|Fangs
+Roofdierbek|Fangs
+Clownsgrijns|Clown grin
+Scheve grijns|Crooked grin
+Zilveren tand|Silver tooth
+Haaientanden|Shark teeth
+Hazentanden|Bunny teeth
+Melktandjes|Baby teeth
+Everzwijn|Boar tusks
+Kunstgebit|Dentures
+Tandvlees|Gums
+Bovenlip|Upper lip
+Onderlip|Lower lip
+Kies in het lagenpaneel elke tand apart aan en geef hem een eigen kleur of penseel, bijvoorbeeld chroom.|Select any tooth in the layers panel and give it its own colour or brush, like chrome.
 Knobbels|Bumps
 Krulstaart|Curly tail
 Sleep het deel op zijn plek. Een blokje rekt het, met Shift vanuit het midden. Het rondje draait het.|Drag the part into place. A square stretches it, with Shift from the middle. The circle turns it.
@@ -75,6 +88,8 @@ Wenkbrauwen|Eyebrows
 Oogkas|Eye socket
 Frons|Frown
 Lippen|Lips
+Holte|Hollow
+Grote kies|Molar
 Mondrand|Mouth rim
 Wangen|Cheeks
 Rimpels|Wrinkles
@@ -494,6 +509,33 @@ Zacht|Soft
 Film|Film
 Flits|Flash
 Hard glanzend|Hard gloss
+Korrelig|Grainy
+Oud scherm|Old screen
+Korrel en oud beeld|Grain and old image
+Korrel|Grain
+Grofheid van de korrel|Grain size
+Weefsel van drukwerk|Print weave
+Verbleekt papier|Faded paper
+Kleuren verschoven|Shifted colours
+Grove pixels|Coarse pixels
+Te harde randen|Oversharpened edges
+Pixels, verschoven kleuren en harde randen zie je zodra je even niets beweegt.|You see pixels, shifted colours and hard edges as soon as you stop moving for a moment.
+Pupillen|Pupils
+Lichtjes|Highlights
+Knikkers|Balls
+Spriet|Antenna
+Druppel|Drop
+Heupen|Hips
+Poten|Legs
+Achterpoot|Back leg
+Gleuf|Slot
+Handpalm|Palm
+Wijsvinger|Index finger
+Middelvinger|Middle finger
+Ringvinger|Ring finger
+Pink|Little finger
+Grote teen|Big toe
+Tenen|Toes
 Van dichtbij|Close-up
 Nacht|Night
 Wit|White
@@ -699,6 +741,38 @@ Breedte|Width
 Versiering|Decoration
 Basis|Basics
 Personage|Character
+Handen|Hands
+Toeter|Trumpet
+Stipjes|Dots
+Gel|Gel
+Kleurstroom|Colour flow
+Kleurenbad|Colour bath
+Opgeblazen|Inflated
+Gepoft|Puffy
+Wezenhuid|Creature skin
+Droomkleuren|Dream colours
+Warm vilt|Warm felt
+Wijdte van de toeter|Trumpet width
+Lengte van de toeter|Trumpet length
+Toeter naar je toe|Trumpet towards you
+Bolle ogen|Bulging eyes
+Toetermond|Trumpet mouth
+Toeteroren|Trumpet ears
+Druppelspriet|Drop antenna
+Toeterpoten|Trumpet legs
+Buikknop|Belly button
+Golfarmen|Wavy arms
+Open hand|Open hand
+Grijphand|Grabbing hand
+Wijzende hand|Pointing hand
+Voet|Foot
+Gestrekte voet|Pointed foot
+Toeterdier|Trumpet creature
+Golfwezen|Wavy creature
+Teken een arm of been en tik een hand of voet aan. Ze klikt vast aan het einde van je lijn, in dezelfde kleur.|Draw an arm or leg and tap a hand or foot. It snaps to the end of your line, in the same colour.
+Alle losse eindjes zijn bezet, dus deze ligt los.|All loose ends are taken, so this one is placed on its own.
+Teken eerst een arm of been, dan klikt deze vorm aan het einde vast.|Draw an arm or leg first, then this shape snaps to its end.
+Die zit vast aan je lijn. Tik nog eens voor het volgende losse eind.|It is attached to your line. Tap again for the next loose end.
 1. Typ je tekst of open je logo|1. Type your text or open your logo
 Open je logo (SVG of PNG)|Open your logo (SVG or PNG)
 Kleuren van je logo houden|Keep your logo's colors
