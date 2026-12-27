@@ -14,7 +14,7 @@ let PIJL = null; const pijlKlaar = () => { const d = PIJL?.d; PIJL = null; if (d
   if (PIJL) { PIJL.d = PIJL.d.map((v, i) => v + d[i]); return } const g = gekozen(); if (!g) return; PIJL = { d: [0, 0] }; const w = vecK(KT, [...d, 0]), ook = samenMet(g).map(p => p.id); werk({ t: 'schuif', id: g.id, ook, d: w, x: figMee([g.id, ...ook], (v, a) => v + w[a] * cel) });
 }
 function pijlToets(k, e) { // pijltjes: verschuif wat je koos, draai in 3D, en ga anders naar de kant ernaast
-  const r = { arrowup: 'u', arrowdown: 'd', arrowleft: 'l', arrowright: 'r' }[k], [x, y] = RICHT[r], g = gekozen(), n = e.shiftKey ? 10 : 2; e.preventDefault(); if (g && plat()) return inStreek() ? schuifStreek([x * n * cel, y * n * cel]) : pijlSchuif([x * n, y * n]); if (doel3 > .5) draai(-x * 32.7, y * 32.7); else naarKant(buur(r));
+  const r = { arrowup: 'u', arrowdown: 'd', arrowleft: 'l', arrowright: 'r' }[k], [x, y] = RICHT[r], g = gekozen(), n = e.shiftKey ? 10 : 2; e.preventDefault(); if (g && via()) heel(); if (g && plat()) return inStreek() ? schuifStreek([x * n * cel, y * n * cel]) : pijlSchuif([x * n, y * n]); if (doel3 > .5) draai(-x * 32.7, y * 32.7); else naarKant(buur(r));
 }
 // ---------- de spiegellijn: verslepen, en nieuwe vormen er netjes op leggen ----------
 // SP.w is het midden van de spiegel in de ruimte. Zo blijft de lijn op haar plek als je naar een andere kant gaat.

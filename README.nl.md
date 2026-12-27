@@ -37,7 +37,9 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 - Een lijn, cirkel of driehoek uit de losse hand schetsen, Kneed trekt ze recht
 - De ankerpunten van een lijn verslepen, en uiteinden aan elkaar klikken of verbinden
 - Een personage maken: begin met een bol, tik ogen, oren en slagtanden aan, of laat Kneed een monster voor je maken
-- Aan de blokjes van een vorm trekken om hem te rekken
+- Aan de blokjes van een vorm trekken om hem te rekken, met Shift vanuit het midden
+- Je vorm in 3D verschuiven met drie pijlen: X, Y en Z
+- Op de lippen van een klare mond tikken en alleen de lippen een andere kleur geven
 - Je eigen logo openen (SVG of PNG) en het in 3D zien in elke stijl
 - Rechtstreeks op je vorm tekenen in het 3D-beeld
 - Eerst boetseren in gewone klei en daarna inkleuren met verf, een kwast of een spuitbus

@@ -36,7 +36,9 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 - Sketch a line, circle or triangle by hand and Kneed straightens it for you
 - Move the anchor points of a line, and snap or join line ends
 - Build a character: start with a ball, tap eyes, ears and fangs, or let Kneed make a monster for you
-- Pull the handles of a shape to stretch it
+- Pull the handles of a shape to stretch it, with Shift from the middle
+- Move your shape in 3D with three arrows: X, Y and Z
+- Tap the lips of a ready-made mouth and recolor only the lips
 - Open your own logo (SVG or PNG) and see it in 3D in every style
 - Draw straight onto your shape in the 3D view
 - Sculpt in plain clay first, then color it in with fills, a brush or a spray can

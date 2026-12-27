@@ -45,7 +45,8 @@ Blokjestanden|Block teeth
 Slagtanden|Fangs
 Knobbels|Bumps
 Krulstaart|Curly tail
-Sleep het deel op zijn plek. Een blokje rekt het, het rondje draait het. Tik twee keer voor een lijn.|Drag the part into place. A square stretches it, the circle turns it. Tap twice for a line.
+Sleep het deel op zijn plek. Een blokje rekt het, met Shift vanuit het midden. Het rondje draait het.|Drag the part into place. A square stretches it, with Shift from the middle. The circle turns it.
+Sleep een pijl om te verplaatsen. Sleep ernaast om te draaien.|Drag an arrow to move it. Drag beside it to rotate.
 Tik iets aan om het te kiezen. Sleep om te draaien.|Tap something to select it. Drag to rotate.
 Er is nog niets om te kiezen. Teken eerst iets.|There is nothing to select yet. Draw something first.
 Je vorm ligt op de spiegellijn. Sleep ze eerst opzij.|Your shape is on the mirror line. Drag it aside first.
@@ -55,6 +56,61 @@ Wat je koos|Your selection
 Verwijder (Delete)|Delete (Delete)
 Kies deze erbij|Add this one
 Heel deel|Whole part
+Steel|Stem
+Blad|Leaf
+Nerf|Vein
+Stralen|Rays
+Hand|Hand
+Omlijning|Outline
+Oogwit|Eye white
+Pupil|Pupil
+Lichtje|Glint
+Iris|Iris
+Binnenkant|Inside
+Tong|Tongue
+Mond|Mouth
+Tanden|Teeth
+Oogrand|Eye rim
+Wenkbrauwen|Eyebrows
+Oogkas|Eye socket
+Frons|Frown
+Lippen|Lips
+Mondrand|Mouth rim
+Wangen|Cheeks
+Rimpels|Wrinkles
+Kin|Chin
+Oren|Ears
+Binnenoor|Inner ear
+Sprieten|Stalks
+Bolletjes|Little balls
+Plooien|Folds
+Handen|Hands
+Vingers|Fingers
+Schoenen|Shoes
+Neuzen|Toe caps
+Zolen|Soles
+Onderkant|Underside
+Veters|Laces
+Voeten|Feet
+Krullen|Curls
+Knop|Knob
+Bladeren|Leaves
+Blaadjes|Petals
+Bessen|Berries
+Ring|Ring
+Huisje|Shell
+Hart|Heart
+Hoed|Cap
+Stenen|Gems
+Parels|Pearls
+Groeven|Grooves
+Naden|Seams
+Knopjes|Studs
+Gezicht|Face
+Stukken van deze vorm|Pieces of this shape
+Tikken op een klare vorm|Tap a ready-made shape
+Kies dat stuk, zoals de lippen. Slepen verplaatst de hele vorm.|Select that piece, like the lips. Dragging moves the whole shape.
+Kleur en penseel zijn nu voor dit stuk. Sleep om de hele vorm te verplaatsen.|Color and brush now apply to this piece. Drag to move the whole shape.
 Lijnen|Lines
 Toon deze lijn|Show this line
 Verberg deze lijn|Hide this line
@@ -384,6 +440,8 @@ Draaien in 3D. Met Shift verschuif je.|Rotate in 3D. Hold Shift to pan.
 Alt + scrollen, of [ en ]|Alt + scroll, or [ and ]
 Penseel dunner of dikker|Brush thinner or thicker
 Rechte lijn, per 45 graden|Straight line, in steps of 45 degrees
+Shift bij het rekken|Shift while stretching
+Het midden blijft staan, je vorm groeit naar alle kanten|The middle stays put, your shape grows on every side
 Alleen je tekening, zonder knoppen|Only your drawing, without buttons
 1, 2, 3 en 4|1, 2, 3 and 4
 Voor, opzij, boven en 3D. Nog eens drukken draait naar de andere kant.|Front, side, top and 3D. Press again for the opposite side.

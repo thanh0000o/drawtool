@@ -22,7 +22,7 @@ if (typeof doek != 'undefined') { doek.addEventListener('pointermove', e => { if
 let EIND = [], eindNr = 0, punt = null, MP = null; // EIND = alle uiteinden in beeld, punt = het ankerpunt dat je versleept, MP = waar je wijst
 async function haalEinden() { const nr = ++eindNr; if (!plat() || !(hulpAan() || T.modus == 'schik' && T.pak == 'streek')) return; const L = await vraag('einden', { kant: KT }); if (nr == eindNr && L) { EIND = L; vuil = true; if (inStreek()) kiesbalkUI() } }
 let ankS = null; function ankersVan() { // de ankerpunten van de lijn die je koos, of niets als ze niet plat voor je ligt
-  if (!inStreek() || SKO.length || !SK.P || SK.lijnen?.length != 1 || !plat() || SK.lijnen[0].length != SK.P.length) return null; if (punt) return { A: punt.A, P: punt.S, ring: punt.ring }; const P = SK.lijnen[0]; if (ankS?.P == P) return ankS;
+  if (!inStreek() || via() || SKO.length || !SK.P || SK.lijnen?.length != 1 || !plat() || SK.lijnen[0].length != SK.P.length) return null; if (punt) return { A: punt.A, P: punt.S, ring: punt.ring }; const P = SK.lijnen[0]; if (ankS?.P == P) return ankS;
   const m = eigenVan(SK); return ankS = m ? { P, ring: !!SK.dicht, A: ankerIx(P, SK.dicht, Math.max(4 / ppe(), .035 * Math.max(...[0, 1].map(a => { const V = P.map(p => p[a]); return Math.max(...V) - Math.min(...V) })))) } : null;
 }
 function eigenVan({ met: [a, b] }) { // van een stap op het scherm naar een stap in het vlak waarin de lijn getekend is

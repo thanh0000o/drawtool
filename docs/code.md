@@ -40,7 +40,7 @@ Zet je een lijn uit met haar oogje, dan krijgt ze `uit: 1` in het recept en spee
 | `src/tekst.js` | het gereedschap Tekst: gewone tekst, stijlen, lettertypes, je eigen logo. Gewone tekst komt op het scherm als scherpe letterranden, het raster eronder blijft nodig om te kneden |
 | `src/alfabet.js` | het eigen alfabet van Kneed |
 | `src/kneden.js` | het gereedschap Kneden en het directe voorproefje |
-| `src/rekken.js` | de acht blokjes rond een gekozen deel, en de schuiven Breedte, Hoogte en Diepte |
+| `src/rekken.js` | de acht blokjes rond een gekozen deel (Shift rekt vanuit het midden), de schuiven Breedte, Hoogte en Diepte, en de pijlen X, Y en Z in het 3D-beeld |
 | `src/gloed.js` | wat gloeit: een zachte gloed eromheen, en tot acht lichtpunten die op de rest schijnen |
 | `src/vacht.js` | haartjes: dezelfde huid in een reeks laagjes, elk een stukje hoger, met alleen puntjes over. Het raster en de export blijven glad |
 | `src/landschap.js` | grond, lucht, water, wolken en planten rond je tekening |
@@ -48,7 +48,7 @@ Zet je een lijn uit met haar oogje, dan krijgt ze `uit: 1` in het recept en spee
 | `src/huid.js` | het rekenwerk daarachter: buigt een streek langs de huid, en verft de huid zonder de vorm te veranderen |
 | `src/inkleur.js` | de stap Inkleuren (Vul, Kwast, Spuitbus, Gom) en de schakelaar voor klei |
 | `src/detail.js` | de keuze Detail: van Vlot tot Ultra, en de berekening wat je toestel aankan |
-| `src/keuze.js` | lijnen kiezen in het lagenpaneel, de kiesbalk en de hulplijnen |
+| `src/keuze.js` | lijnen kiezen in het lagenpaneel, stukken van een klare vorm kiezen met één tik, de kiesbalk en de hulplijnen |
 | `src/punten.js` | ankerpunten verslepen, uiteinden vastklikken en lijnen verbinden |
 | `src/figuren.js` | meerdere figuren, elk met een eigen spiegellijn |
 | `src/stempel.js` | het rekenwerk achter eigen penselen |
@@ -75,6 +75,9 @@ Zet je een lijn uit met haar oogje, dan krijgt ze `uit: 1` in het recept en spee
 | `test/streek.js` | verandert streken achteraf: zonder wijziging komt er precies hetzelfde uit, en wat erop ligt gaat mee |
 | `test/lagen.js` | lagen en groepen: volgorde, samenvoegen, kopie, weg, terug |
 | `test/oog.js` | een lijn uitzetten en weer aan geeft precies terug wat er was |
+| `test/snel.js` | het oogje rekent alleen het stukje rond de lijn na: vergelijkt dat vakje voor vakje met alles opnieuw rekenen. `node test/snel.js 1 8` doet acht figuren |
+| `test/assen.js` | verplaatsen met de pijlen, ook in de diepte, en je keuze blijft staan na terug en opnieuw |
+| `test/stukken.js` | elke klare vorm heeft evenveel namen als lijnen, en een lijn vindt haar stuk terug, ook in een oude tekening |
 | `test/oor.js` | een oor op een lijf krijgt geen dubbele lijn, en bewaren wacht niet tot je stopt met tekenen |
 | `test/punten.js` | ankerpunten en verbinden |
 | `test/figuren.js` | figuren schuiven met hun spiegellijn mee |
