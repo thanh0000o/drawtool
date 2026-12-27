@@ -15,10 +15,6 @@
 <a href="README.nl.md"><img alt="Lees in het Nederlands" src="https://img.shields.io/badge/Lees_in_het_Nederlands-e01460?style=for-the-badge"></a>
 </p>
 
-**Draw flat, get real 3D.**
-<br>
-*Teken plat, krijg echt 3D.*
-
 </div>
 
 ---
