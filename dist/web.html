@@ -833,6 +833,7 @@ function makeField(st, m) {
 // ---------- delen ----------
 // deel = { o: hoek in cellen, n: aantal cellen, f: afstanden, c: staal per cel }
 const teGroot = keer => Object.assign(Error('groot'), { keer });
+const inKort = (f, B) => { const q = new Int16Array(f.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(Math.max(-1, Math.min(1, f[i] / B)) * 32000); return q }; // zonder afkappen slaat verre lucht om naar min en komt er een stukje vorm bij
 const band = () => Math.fround(16 * K.cell); // zoals het in een Float32Array staat, anders telt lege ruimte bij sommige maten mee als vorm
 // T = { a, b, c, d, x, y }: waar het tekenvlak ligt (gedraaid, gespiegeld, verschoven), N wijst altijd naar de kijker
 const EEN = { a: 1, b: 0, c: 0, d: 1, x: 0, y: 0 };
@@ -1129,7 +1130,7 @@ async function toPDF(pages) { // pagina's: { w, h (mm), canvas }
 // Leest iets de getallen toch, dan pakt het deel zichzelf uit. De rest van de motor merkt er niets van.
 const RB = 8, blokken = ([a, b, c], fn) => { for (let z = 0, k = 0; z < c; z += RB) for (let y = 0; y < b; y += RB) for (let x = 0; x < a; x += RB) fn(k++, (z * b + y) * a + x, Math.min(RB, a - x), Math.min(RB, b - y), Math.min(RB, c - z)) };
 function rusten(P) { // P = alle delen die dezelfde getallen delen, ook die in terug en opnieuw
-  const p = P[0], V = velden(p), [a, b] = p.n, ab = a * b, B = band(), q = new Int16Array(p.f.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(p.f[i] / B * 32000); const A = V.map(k => k == 'f' ? q : p[k]), vol = new Uint8Array(p.n.reduce((t, v) => t * Math.ceil(v / RB), 1)); let N = 0;
+  const p = P[0], V = velden(p), [a, b] = p.n, ab = a * b, B = band(), q = inKort(p.f, B); const A = V.map(k => k == 'f' ? q : p[k]), vol = new Uint8Array(p.n.reduce((t, v) => t * Math.ceil(v / RB), 1)); let N = 0;
   blokken(p.n, (k, i, w, h, d) => { for (const F of A) { const v = F[i]; for (let z = 0; z < d; z++) for (let y = 0; y < h; y++) for (let x = 0, j = i + z * ab + y * a; x < w; x++, j++) if (F[j] != v) { vol[k] = 1; N += w * h * d; return } } });
   const r = { n: p.n, B, V, vol, P, U: {}, D: {}, b: vol.length }; V.forEach((k, e) => { const F = A[e], U = r.U[k] = new F.constructor(vol.length), D = r.D[k] = new F.constructor(N); let t = 0; blokken(p.n, (k, i, w, h, d) => { if (!vol[k]) { U[k] = F[i]; return } for (let z = 0; z < d; z++) for (let y = 0; y < h; y++, t += w) { const j = i + z * ab + y * a; D.set(F.subarray(j, j + w), t) } }); r.b += U.byteLength + D.byteLength });
   for (const q of P) { for (const k of V) Object.defineProperty(q, k, { configurable: true, enumerable: true, get() { wakker(r); return q[k] }, set(v) { wakker(r); q[k] = v } }); Object.defineProperty(q, 'rust', { configurable: true, value: r }) } return r;
@@ -1143,7 +1144,7 @@ function wakker(r, kijk) { // kijk = geef de getallen, maar laat het deel rusten
 async function pack(parts, extra, rec) {
   // elk deel is een eigen gzip en die blijft bewaard zolang het deel niet verandert. Zo kost bewaren bij tien figuren evenveel als bij één
   const B = band(), kop = { kneed: 3, cell: K.cell, sw: K.sw, extra, rec, parts: parts.map(p => ({ o: p.o, n: p.n, mg: p.mg, laag: p.laag, bron: p.bron || undefined, uit: p.uit || undefined, vloei: (p.rust ? p.rust.D : p).vk ? 1 : undefined })) }; let J = JSON.stringify(kop); const pen = [...new Set(J.match(/"e:[0-9a-z]+"/g))].map(k => STEMPELS.get(k.slice(1, -1))).filter(Boolean); if (pen.length) J = JSON.stringify({ ...kop, pen: pen.map(penKop) }); // eigen penselen die in deze tekening zitten gaan mee, anders kan een ander ze niet openen
-  const klaar = parts.map(p => { let z = GZ.get(p); if (z) return z; const s = p.rust ? wakker(p.rust, true) : p; let q = s.f; if (!p.rust) { q = new Int16Array(p.f.length); for (let i = 0; i < q.length; i++) q[i] = Math.round(p.f[i] / B * 32000) } z = gz(new Blob([q, s.c, s.c2, s.cm, ...s.vk ? [s.vk, s.vm] : []])); GZ.set(p, z); return z }); // het kopiëren gebeurt meteen, want een volgende streek mag het deel veranderen
+  const klaar = parts.map(p => { let z = GZ.get(p); if (z) return z; const s = p.rust ? wakker(p.rust, true) : p; z = gz(new Blob([p.rust ? s.f : inKort(s.f, B), s.c, s.c2, s.cm, ...s.vk ? [s.vk, s.vm] : []])); GZ.set(p, z); return z }); // het kopiëren gebeurt meteen, want een volgende streek mag het deel veranderen
   const D = await Promise.all([gz(new Blob([J])), ...klaar, ...pen.map(E => penGz(E))]); return new Blob([new Uint32Array([KN3, D.length, ...D.map(b => b.size)]), ...D]);
 }
 const KN3 = 0x334e4b, GZ = new WeakMap(), gz = b => new Response(b.stream().pipeThrough(new CompressionStream('gzip'))).blob(), ungz = async b => new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
