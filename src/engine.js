@@ -247,7 +247,8 @@ function buildMaps(st, cell, quick) {
   const s = { ...NEUTRAAL, ...st.set }, b = BR[st.brush], line = st.fill == 'lijn', M = Math.max((quick ? 5 : Math.max(7, Math.min(14, s.k / cell + 2))) * cell, s.psterk > 1 && (b.pat || b.kreuk) ? s.size * .3 * s.psterk + 2 * cell : 0); let P = st.pts;
   if (P.length == 1) P = line ? [P[0], P[0].map((v, i) => i ? v : v + 1e-4)] : P;
   const step = line ? Math.max(cell * 1.3, s.size * .2) : Math.max(cell * 2, .03);
-  P = st.vast ? resample(P, line ? step : cell * 3, st.closed) : smooth(resample(smooth(P, 2), step, !line || st.closed), line ? 3 : 2, !line || st.closed);
+  const glad = (P, n, rond) => { const Q = smooth(P, n, rond); return st.ligt ? Q.map((p, i) => p.map((v, k) => k == 2 ? P[i][2] : v)) : Q }; // ligt = haar hoogte volgt de huid al, die strijk ik niet nog eens glad: aan een steile rand zakte ze dan onder de huid
+  P = st.vast ? resample(P, line ? step : cell * 3, st.closed) : glad(resample(glad(P, 2), step, !line || st.closed), line ? 3 : 2, !line || st.closed);
   const sz = s.size, sd = st.seed || 1, rond = st.closed || !line;
   if (s.golf > 0 && P.length > 1) { // golvende lijn of geschulpte rand: elk punt schuift dwars op de lijn
     const n = P.length; let L = 0; const A = P.map((p, i) => i ? L += hyp(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0), tot = rond ? L + hyp(P[0][0] - P[n - 1][0], P[0][1] - P[n - 1][1]) : L;
@@ -804,7 +805,7 @@ const metRang = (b, L, z) => { const R = RANDEN(b), J = BR[b].tint == 'juweel'; 
 const stalen = (b, k, k2, s) => { if (BR[b].eigen) return eigenStalen(b, k, k2, s); const m = eigenMat(b, s), z = c => swatch(c, b, false, m); return b == 'regenboog' ? BOOG.map(z) : BR[b].tint ? metRang(b, TINT[BR[b].tint](k, k2), (c, r) => Array.isArray(c) ? swatch(c[0], b, false, c[1], r) : swatch(c, b, false, m, r)) : BR[b].twee && BR[b].pat ? [z(k), z(k2)] : b == 'sticker' ? [swatch('#0c0c0e', b, 1, 0, 1), swatch('#ffffff', b, 1, 0, 2), swatch(k2, b, false, m, 3), swatch(k, b, false, m, 99)] : b == 'graffiti' ? [swatch(k2, b, 1, 0, 1), swatch(k, b, false, m, 99)] : [z(k)] };
 // gewone klei, om eerst te boetseren en later in te kleuren. Elke streek krijgt een eigen staal: de laatste twee bits van rood, groen en blauw verschillen. Dat zie je niet, maar zo kan Vul elke streek apart vinden. shortcut: na 64 streken begint het opnieuw, dan kleuren er twee samen
 const klei = nr => swatch('#' + [0xd8, 0xcc, 0xc0].map((v, i) => (v + ((nr || 0) >> 2 * i & 3)).toString(16)).join(''), 'klei', false, [0, .6, .1, 0]);
-const streekUit = o => { const b = o.pen; return { brush: b, fill: o.vorm == 'lijn' || BR[b].eigen ? 'lijn' : o.vul, pts: o.pts, loops: o.loops, closed: o.dicht, vast: o.vast, set: o.set, seed: o.seed, stempel: o.stempel, plat: o.plat, sw: stalen(b, o.kleur, o.kleur2, o.set).map(i => o.klei && !BR[b].spuit ? klei(o.kn) : o.als && K.sw[i].hex == o.kleur ? swatch(o.kleur, o.als, false, null, K.sw[i].rang) : i) } }; // als = een ander materiaal op dezelfde vorm
+const streekUit = o => { const b = o.pen; return { brush: b, fill: o.vorm == 'lijn' || BR[b].eigen ? 'lijn' : o.vul, pts: o.pts, loops: o.loops, closed: o.dicht, vast: o.vast, ligt: o.vul == 'lijn' && !!(o.leg || o.lag), set: o.set, seed: o.seed, stempel: o.stempel, plat: o.plat, sw: stalen(b, o.kleur, o.kleur2, o.set).map(i => o.klei && !BR[b].spuit ? klei(o.kn) : o.als && K.sw[i].hex == o.kleur ? swatch(o.kleur, o.als, false, null, K.sw[i].rang) : i) } }; // als = een ander materiaal op dezelfde vorm
 
 // ---------- exporteren ----------
 const enc = new TextEncoder();

@@ -55,7 +55,6 @@ Kunstgebit|Dentures
 Tandvlees|Gums
 Bovenlip|Upper lip
 Onderlip|Lower lip
-Kies in het lagenpaneel elke tand apart aan en geef hem een eigen kleur of penseel, bijvoorbeeld chroom.|Select any tooth in the layers panel and give it its own colour or brush, like chrome.
 Knobbels|Bumps
 Krulstaart|Curly tail
 Sleep het deel op zijn plek. Een blokje rekt het, met Shift vanuit het midden. Het rondje draait het.|Drag the part into place. A square stretches it, with Shift from the middle. The circle turns it.
@@ -68,6 +67,9 @@ Zet ook aan de andere kant van de spiegellijn|Also put on the other side of the 
 Wat je koos|Your selection
 Verwijder (Delete)|Delete (Delete)
 Kies deze erbij|Add this one
+Kies deze laag erbij|Add this layer
+Klap dicht|Collapse
+Klap open|Expand
 Heel deel|Whole part
 Steel|Stem
 Blad|Leaf
@@ -136,6 +138,7 @@ Deze lijnen|These lines
 Deze lijn|This line
 Dit deel|This part
 Deze laag|This layer
+Deze lagen|These layers
 Dit figuur|This figure
 Je bewerkt nu alleen dit stuk. Kies Alles voor de hele vorm.|You are editing just this piece. Pick All for the whole shape.
 Je bewerkt nu alleen dit stuk. Sleep een punt om het te buigen.|You are editing just this piece. Drag a point to bend it.
@@ -823,7 +826,16 @@ Ruimte tussen letters|Letter spacing
 Breedte|Width
 Versiering|Decoration
 Basis|Basics
-Personage|Character
+Monden|Mouths
+Natuur|Nature
+Rare lijven om op verder te bouwen. Zet er een gezicht op en geef ze handen of schoenen. Of laat Kneed een heel poppetje maken.|Weird bodies to build on. Add a face and give them hands or shoes. Or let Kneed make a whole character for you.
+Neuzen, wangen en snorharen. Ze zoeken het midden van je gezicht en nemen de kleur van je figuur over.|Noses, cheeks and whiskers. They find the middle of your face and take the colour of your character.
+Tik ogen aan. Ze zoeken zelf hun plek op de vorm die je koos.|Tap a pair of eyes. They find their own place on the shape you picked.
+Monden en tanden. Kies in het lagenpaneel elke tand apart aan en geef hem een eigen kleur of penseel, bijvoorbeeld chroom.|Mouths and teeth. Pick each tooth on its own in the layers panel and give it a colour or brush, like chrome.
+Oren, hoorns, sprieten en haar. Ze gaan vanzelf op de kop zitten.|Ears, horns, feelers and hair. They land on the head by themselves.
+Armen en handen. Een losse hand klikt links en rechts vast, en brengt een arm mee als die er nog niet is. Golfarmen en toeters groeien rond je hele figuur, tik nog eens voor meer.|Arms and hands. A single hand snaps on left and right, and brings an arm if there is none yet. Wavy arms and trumpets grow all around your character, tap again for more.
+Benen, voeten en een staart. Een losse voet klikt links en rechts vast, en brengt een been mee als dat er nog niet is.|Legs, feet and a tail. A single foot snaps on left and right, and brings a leg if there is none yet.
+Planten en lucht voor rond je figuur.|Plants and sky to put around your character.
 Handen|Hands
 Toeter|Trumpet
 Stipjes|Dots
@@ -851,7 +863,6 @@ Wijzende hand|Pointing hand
 Voet|Foot
 Gestrekte voet|Pointed foot
 Toeters|Trumpets
-Tik een hand of voet aan: ze klikt links en rechts vast. Heeft je figuur nog geen armen of benen, dan komen die erbij. Tik op een andere om te wisselen.|Tap a hand or foot: it snaps on, left and right. If your figure has no arms or legs yet, they are added too. Tap another one to swap.
 Vast aan je figuur|Attach to your figure
 Duimen|Thumbs
 Deze ligt los. Sleep ze waar je wilt.|This one is loose. Drag it wherever you like.
@@ -965,7 +976,6 @@ Pot|Pot
 Raamlijsten|Window frames
 Ramen|Windows
 Randen|Rims
-Rare lijven om op verder te bouwen. Zet er een gezicht op en geef ze handen of schoenen.|Weird bodies to build on. Add a face and give them hands or shoes.
 Ringen|Rings
 Rode neus|Red nose
 Schaterlach|Belly laugh
@@ -982,7 +992,6 @@ Stam|Tree trunk
 Stevige vormen om mee te bouwen. Leg een driehoek op een kubus en je hebt een huisje. Kies ook of je vorm vol, een rand of hol is.|Solid shapes to build with. Put a triangle on a cube and you have a little house. Also choose if your shape is solid, an outline or hollow.
 Stralend|Beaming
 Takken|Branches
-Tik een neus aan. Ze zoekt het midden van je gezicht en krijgt de kleur van je figuur.|Tap a nose. It finds the middle of your face and takes the colour of your character.
 Lange tong|Long tongue
 Tranen|Tears
 Tuit|Spout
@@ -1003,7 +1012,6 @@ Wortelneus|Carrot nose
 Wortels|Roots
 Wrat|Wart
 Zelfvoldaan|Smug
-Tik ogen, oren en armen aan. Ze zoeken zelf hun plek op de vorm die je koos. Golfarmen en toeters groeien er helemaal rond, tik nog eens voor meer.|Tap eyes, ears and arms. They find their own place on the shape you picked. Wavy arms and trumpets grow all around it, tap again for more.
 Krullen, bloemen en andere vormen. Leg er een neer, of meteen een rij of een krans.|Curls, flowers and other shapes. Place one, or a whole row or ring at once.
 Tik nog eens voor een ander poppetje.|Tap again for another character.
 Typ eerst een woord, of open je logo.|Type a word first, or open your logo.

@@ -72,7 +72,7 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `src/huid.js` | het rekenwerk daarachter: buigt een streek langs de huid, en verft de huid zonder de vorm te veranderen |
 | `src/inkleur.js` | de stap Inkleuren (Vul, Kwast, Spuitbus, Gom) en de schakelaar voor klei |
 | `src/detail.js` | de keuze Detail: van Vlot tot Ultra, en de berekening wat je toestel aankan |
-| `src/keuze.js` | lijnen kiezen in het lagenpaneel, stukken van een klare vorm kiezen en apart bewerken, de kiesbalk en de hulplijnen |
+| `src/keuze.js` | lijnen kiezen in het lagenpaneel, ook meer tegelijk, assets in- en uitklappen, stukken van een klare vorm kiezen en apart bewerken, de kiesbalk en de hulplijnen |
 | `src/punten.js` | ankerpunten verslepen, ook die van een klare vorm (een hand gaat mee met haar arm), uiteinden vastklikken en lijnen verbinden |
 | `src/plakfoto.js` | een eigen foto uitknippen en op je figuur plakken |
 | `src/shots.js` | het voorbeeld en de camerastanden bij het opslaan |
@@ -99,7 +99,8 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `test/instellingen.js` | zet alle creatieve schuiven op uiterste standen en kijkt of het net gesloten blijft |
 | `test/werker.js` | tekent op alle kanten en kijkt of terug en opnieuw exact kloppen |
 | `test/streek.js` | verandert streken achteraf: zonder wijziging komt er precies hetzelfde uit, en wat erop ligt gaat mee |
-| `test/lagen.js` | lagen en groepen: volgorde, samenvoegen, kopie, weg, terug |
+| `test/lagen.js` | lagen en groepen: volgorde, samenvoegen, kopie, weg, terug, en meer lagen of rijen samen kiezen |
+| `test/diepte.js` | een lijn over een bol of kubus blijft op de huid liggen, van elke kant en in elke dikte |
 | `test/oog.js` | een lijn uitzetten en weer aan geeft precies terug wat er was |
 | `test/snel.js` | het oogje rekent alleen het stukje rond de lijn na: vergelijkt dat vakje voor vakje met alles opnieuw rekenen. `node test/snel.js 1 8` doet acht figuren |
 | `test/assen.js` | verplaatsen met de pijlen, ook in de diepte, en je keuze blijft staan na terug en opnieuw |
