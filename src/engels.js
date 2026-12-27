@@ -102,7 +102,10 @@ Plooien|Folds
 Handen|Hands
 Vingers|Fingers
 Schoenen|Shoes
-Neuzen|Toe caps
+Tippen|Toe caps
+Neuzen|Noses
+Vingertoppen|Fingertips
+Natte huid|Wet skin
 Zolen|Soles
 Onderkant|Underside
 Veters|Laces
@@ -316,6 +319,10 @@ Rustige hand|Steady hand
 Platte rug, om te printen|Flat back, for printing
 Bewaar penseel|Save brush
 Zet terug|Reset
+Meer kleuren|More colours
+Kleur erbij|Add a colour
+Laatste kleur weg|Remove the last colour
+Look ook op de effecten|Look on the effects too
 Hoe sterk|How strong
 Zet uit|Turn off
 Zet aan|Turn on
@@ -797,9 +804,15 @@ Wijzende hand|Pointing hand
 Voet|Foot
 Gestrekte voet|Pointed foot
 Toeters|Trumpets
-Teken een arm of been en tik een hand of voet aan. Ze klikt vast aan het einde van je lijn, in dezelfde kleur.|Draw an arm or leg and tap a hand or foot. It snaps to the end of your line, in the same colour.
-Alle losse eindjes zijn bezet, dus deze ligt los.|All loose ends are taken, so this one is placed on its own.
-Teken eerst een arm of been, dan klikt deze vorm aan het einde vast.|Draw an arm or leg first, then this shape snaps to its end.
+Tik een hand of voet aan: ze klikt links en rechts vast. Heeft je figuur nog geen armen of benen, dan komen die erbij. Tik op een andere om te wisselen.|Tap a hand or foot: it snaps on, left and right. If your figure has no arms or legs yet, they are added too. Tap another one to swap.
+Vast aan je figuur|Attach to your figure
+Duimen|Thumbs
+Deze ligt los. Sleep ze waar je wilt.|This one is loose. Drag it wherever you like.
+Deze zit er al aan. Tik op een andere om te wisselen.|This one is already on. Tap another one to swap.
+Omgewisseld. Kies je eerst één hand of voet, dan wissel je alleen die.|Swapped. Select one hand or foot first to swap only that one.
+Er waren nog geen armen, dus die zijn er meteen bij.|There were no arms yet, so they were added too.
+Er waren nog geen benen, dus die zijn er meteen bij.|There were no legs yet, so they were added too.
+Links en rechts zitten vast.|Attached left and right.
 Die zit vast aan je lijn. Tik nog eens voor het volgende losse eind.|It is attached to your line. Tap again for the next loose end.
 1. Typ je tekst of open je logo|1. Type your text or open your logo
 Open je logo (SVG of PNG)|Open your logo (SVG or PNG)
@@ -843,7 +856,106 @@ Armen|Arms
 Armen omhoog|Arms up
 Benen|Legs
 Voetjes|Feet
-Stevige vormen om mee te bouwen. Leg ze tegen elkaar en smelt ze vast.|Solid shapes to build with. Place them against each other and melt them together.
+Aardappelneus|Potato nose
+Alleen de rand blijft staan. In het midden kijk je erdoor.|Only the edge stays. You can look through the middle.
+Balk|Beam
+Bang|Scared
+Bloem op steel|Flower on a stem
+Bloempot|Flower pot
+Boom|Tree
+Bot erdoor|Bone through it
+Buik|Belly
+Cactus|Cactus
+Cilinder|Cylinder
+Dak|Roof
+Deur|Door
+Deurknop|Doorknob
+Dikbuik|Big belly
+Dingen voor rond je figuur. Elk stuk kun je apart aankiezen, verplaatsen en kleuren.|Things to put around your character. You can pick, move and colour every piece on its own.
+Dop|Cap
+Draai-ogen|Spiral eyes
+Draaikolk|Spiral
+Driepoot|Three legs
+Een heel gezicht in één tik. Kies in het lagenpaneel een stuk apart aan, zoals de lippen of een ooglid, en geef het een eigen kleur.|A whole face in one tap. Pick a single piece in the layers panel, like the lips or an eyelid, and give it its own colour.
+Een volle vorm.|A solid shape.
+Fles|Bottle
+Gezichten|Faces
+Gieter|Watering can
+Gras|Grass
+Greep|Grip
+Grote neus|Big nose
+Halve bol|Half ball
+Handvat|Handle
+Hek|Fence
+Heksenneus|Witch nose
+Hol|Hollow
+Hondenneus|Dog nose
+Hoofd|Head
+Huis|House
+Klink|Door handle
+Knobbelkop|Lumpy head
+Kozijn|Door frame
+Kromme boon|Bent bean
+Laken|Sheet
+Lange nek|Long neck
+Latten|Rails
+Lijst|Frame
+Lijven|Bodies
+Mok|Mug
+Muren|Walls
+Nek|Neck
+Neusgaten|Nostrils
+Oogleden|Eyelids
+Oor|Ear
+Open aan de voorkant en dicht aan de achterkant, zoals een doos of een kom.|Open at the front and closed at the back, like a box or a bowl.
+Opening|Opening
+Palen|Posts
+Panelen|Panels
+Peer|Pear
+Plas|Puddle
+Poort|Arch
+Pot|Pot
+Raamlijsten|Window frames
+Ramen|Windows
+Randen|Rims
+Rare lijven om op verder te bouwen. Zet er een gezicht op en geef ze handen of schoenen.|Weird bodies to build on. Add a face and give them hands or shoes.
+Ringen|Rings
+Rode neus|Red nose
+Schaterlach|Belly laugh
+Schepje|Little shovel
+Schoorsteen|Chimney
+Slapend|Asleep
+Slungel|Noodle man
+Slurf|Trunk
+Slurfgaten|Trunk holes
+Smeltmannetje|Melting man
+Snavel|Beak
+Spooklaken|Sheet ghost
+Stam|Tree trunk
+Stevige vormen om mee te bouwen. Leg een driehoek op een kubus en je hebt een huisje. Kies ook of je vorm vol, een rand of hol is.|Solid shapes to build with. Put a triangle on a cube and you have a little house. Also choose if your shape is solid, an outline or hollow.
+Stralend|Beaming
+Takken|Branches
+Tik een neus aan. Ze zoekt het midden van je gezicht en krijgt de kleur van je figuur.|Tap a nose. It finds the middle of your face and takes the colour of your character.
+Lange tong|Long tongue
+Tranen|Tears
+Tuit|Spout
+Twijfel|Doubtful
+Varkensneus|Pig nose
+Vensterbank|Window sill
+Verbaasd|Surprised
+Verdrietig|Sad
+Verlegen|Shy
+Vol|Solid
+Vol of open|Solid or open
+Voorwerpen|Things
+Wiebel|Wobbly
+Wimpers|Eyelashes
+Wipneus|Button nose
+Woest|Furious
+Wortelneus|Carrot nose
+Wortels|Roots
+Wrat|Wart
+Zelfvoldaan|Smug
 Tik ogen, oren en armen aan. Ze zoeken zelf hun plek op de vorm die je koos. Golfarmen en toeters groeien er helemaal rond, tik nog eens voor meer.|Tap eyes, ears and arms. They find their own place on the shape you picked. Wavy arms and trumpets grow all around it, tap again for more.
 Krullen, bloemen en andere vormen. Leg er een neer, of meteen een rij of een krans.|Curls, flowers and other shapes. Place one, or a whole row or ring at once.
 Tik nog eens voor een ander poppetje.|Tap again for another character.

@@ -1,0 +1,17 @@
+// Vol, rand of hol: is het midden echt open, blijft de wand staan, en houdt een ronde vorm van de draaischijf een vlakke onderkant?
+const fs=require('fs'),lees=f=>fs.readFileSync(__dirname+'/../src/'+f+'.js','utf8'),src=['engine','letters','vervorm','huid','stempel','werker'].map(lees).join('\n');let fout=0,n=0;const eis=(ok,t)=>{n++;if(!ok){fout++;console.log('FOUT',t)}};
+const M=new Function('zelf',src+'\nreturn { K, BR, rgb, BIJ, lijstVan, parts: () => parts }')({postMessage(){}}),V=new Function('BR','rgb','VORM',lees('voorbeelden')+'\nreturn { BIB, BIBF, S_, lijst, inPen }')(M.BR,M.rgb,{vierkant:(x,y)=>{const a=Math.atan2(y,x)-.7854,r=Math.hypot(x,y);return[0,1,2,3].map(i=>[Math.cos(a+i*1.5708)*r,Math.sin(a+i*1.5708)*r])}});M.K.cell=.02;
+const maak=(L,set={})=>{M.BIJ.nieuw({});M.BIJ.bouw({stappen:L.map(o=>({...o,set:{...o.set,...set}})),x:0,y:0,laag:1,diepte:0});return M.parts()};
+const vol=(D,x,y,z)=>D.some(p=>{const q=[x,y,z].map((v,a)=>Math.round(v/M.K.cell)-p.o[a]);return q.every((v,a)=>v>=0&&v<p.n[a])&&p.f[(q[2]*p.n[1]+q[1])*p.n[0]+q[0]]<0}),z0=(D,z)=>vol(D,0,0,z);
+for(const [naam,L] of [['kussen',V.BIB.ei[2]()],['blok',[V.S_('rondlijn','blok',V.lijst([[-.4,-.4],[.4,-.4],[.4,.4],[-.4,.4]]),{vast:true,size:.3})]],['bol',V.BIB.bol[2]()],['cilinder',V.BIB.cilinder[2]()]]){
+  const z=[-.24,-.2,-.16,-.12,-.08,-.04,0,.04,.08,.12,.16,.2],D=maak(L);eis(z0(D,0),naam+' vol: het midden is dicht');
+  const R=maak(L,{leeg:1,wand:.3});eis(!z.some(q=>z0(R,q)),naam+' rand: je kijkt er helemaal door');const zij=R.some(p=>p.lo[0]<-.2);eis(zij&&R.length==1,naam+' rand: de rand staat er nog, in één stuk');
+  const H=maak(L,{leeg:2,wand:.3});eis(!z0(H,.1)&&!z0(H,0),naam+' hol: het midden is leeg');eis(H.length==1&&[-.5,-.45,-.4,-.35,-.3,-.28,-.26,-.24,-.2,-.16,-.12,-.08].some(q=>z0(H,q)),naam+' hol: de achterkant is dicht');
+}
+const breed=(w)=>{const D=maak([V.S_('rondlijn','blok',V.lijst([[-.4,-.4],[.4,-.4],[.4,.4],[-.4,.4]]),{vast:true,size:.3})],{leeg:1,wand:w});let k=0;for(let x=-.4;x<0;x+=.02)k+=vol(D,x,0,0);return k};eis(breed(.2)<breed(.5)&&breed(.5)<breed(.8),'een dikkere wand is ook echt dikker');
+{const D=maak(V.BIB.kegel[2]());eis(vol(D,.3,-.36,0)&&vol(D,0,-.36,.3)&&!vol(D,0,-.48,0),'de kegel staat plat op de grond');eis(!vol(D,.3,.2,0)&&vol(D,0,.3,0),'en loopt naar een punt')}
+{const L=V.BIB.kegel[2](),I=V.inPen(L,'klei',{size:.1,bol:1},'#ff0000','#00ff00');eis(I[0].set.draai==1&&I[0].pen=='klei','in een ander penseel blijft de kegel rond')}
+{const D=maak(V.BIB.kubus[2](),{leeg:2,wand:.4}),r=M.lijstVan(D[0].rec)[0];eis(r[10]==1&&r[11]==2&&r[12]==.4,'het paneel weet dat de vorm hol is');const sl=r[0];M.BIJ.wijzig({sl:[sl],id:D[0].id,kant:'voor',bij:{set:{leeg:0,wand:.4}},x:0,y:0});eis(z0(M.parts(),0),'en ze kan weer vol');M.BIJ.wijzig({sl:[sl],id:M.parts()[0].id,kant:'voor',bij:{pen:'klei',set:M.BR.klei.set},x:0,y:0});eis(z0(M.parts(),0),'een ander penseel verandert dat niet')}
+{const D=maak(V.BIB.cilinder[2](),{leeg:1,wand:.3}),sl=M.lijstVan(D[0].rec)[0][0];M.BIJ.wijzig({sl:[sl],id:D[0].id,kant:'voor',bij:{pen:'klei',set:M.BR.klei.set},x:0,y:0});eis(!z0(M.parts(),0)&&vol(M.parts(),.24,-.36,0),'een ander penseel houdt de cilinder open en recht')}
+for(const k of V.BIBF.Basis)for(const leeg of [0,1,2]){let D;try{D=maak(V.BIB[k][2](),{leeg,wand:.3})}catch(e){eis(0,k+' '+leeg+': '+e.message);continue}eis(D.length&&D.every(p=>[...p.f].some(v=>v<0)),k+' '+leeg+' geeft een vorm')}
+console.log(fout?fout+' fout':'alles goed '+n);process.exitCode=fout?1:0;

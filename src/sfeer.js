@@ -9,13 +9,14 @@ function netUit(u) { // uit een bestand: alleen aannemen wat klopt
 const achterNaam = () => landAan() ? LAND[DL.l].n : plaatAan() ? 'Eigen foto' : fotoAan() ? 'HDRI' : decorK.e ? 'Kleur' : decor.n, achterAan = () => beeldAan() || decor != DECOR.wit;
 function sfeerL() {
   const u = DL.uit; for (const k of SFX()) if (DL[k]) delete u[k]; if (lookAan()) delete u.look; if (DL.h) delete u.licht; if (achterAan()) delete u.achter; // je koos intussen iets nieuws
-  return [...SFX().map(k => ({ k, n: FX[k][0], v: '', kl: DL[k] || u[k], aan: !!DL[k], oog: 1, bak: 1, p: 'fx' })),
+  return [...SFX().map(k => ({ k, n: FX[k][0], v: '', kl: k == 'st' && DL.sk.length ? `linear-gradient(90deg,${stipKl().map((c, i, L) => `${c} ${i / L.length * 100}% ${(i + 1) / L.length * 100}%`).join()})` : DL[k] || u[k], aan: !!DL[k], oog: 1, bak: 1, p: 'fx' })),
     { k: 'look', n: 'Look', v: u.look ? lookNaam(u.look) : lookNaam(DL), aan: !u.look, oog: lookAan() || u.look, bak: lookAan() || u.look, p: 'look' },
     { k: 'licht', n: 'Licht', v: landAan() ? 'Van het landschap' : u.licht ? (HDRI[u.licht.h] || EIG.hdri)?.n : hdri?.n || 'Studiolamp', aan: !u.licht, oog: !landAan() && (DL.h || u.licht), bak: !landAan() && (DL.h || u.licht), p: 'hdri' },
     { k: 'schaduw', n: 'Schaduw op het blad', v: '', aan: $('schaduw').checked && !$('schaduw').disabled, oog: !$('schaduw').disabled, p: 'achtergrond' },
     { k: 'achter', n: 'Achtergrond', v: u.achter ? u.achter.l ? LAND[u.achter.l].n : u.achter.p ? 'Eigen foto' : u.achter.f ? 'HDRI' : u.achter.d.e ? 'Kleur' : DECOR[u.achter.d.k].n : achterNaam(), aan: !u.achter, oog: achterAan() || u.achter, bak: beeldAan(), p: 'achtergrond' }];
 }
 function sfeerUI() {
+  $('lookfxl').hidden = !fxRond() || !lookAan(); $('lookfx').checked = DL.fl;
   const L = sfeerL(), s = JSON.stringify(L); if (s == sfeerUI.s) return; sfeerUI.s = s; $('lagenvak').style.setProperty('--sf', L.length * 31 + 'px');
   $('sfeer').replaceChildren(...L.map(l => { const d = document.createElement('div'); d.className = l.aan ? '' : 'uit'; d.innerHTML = (l.oog ? ico(OOG[l.aan ? 0 : 1], l.aan ? 'Zet uit' : 'Zet aan', 'soog', l.k) : '<span class="ik"></span>') + `<button class="nm" data-snaar="${l.p}" title="Pas aan bij Licht">${l.kl ? '<i class="stip"></i>' : ''}<b>${l.n}</b><small></small></button>` + (l.bak ? ico(BAK, 'Verwijder', 'sbak', l.k) : ''); const m = d.querySelector('small'); m.textContent = l.v || ''; m.translate = l.v != EIG.hdri?.n; if (l.kl) d.querySelector('.stip').style.background = l.kl; d.querySelectorAll('.i').forEach(i => i.parentNode.classList.add('ik')); return d }));
 }
@@ -43,7 +44,7 @@ function lookUI() {
   const raak = (k, w) => { if (k == 'hoe') { DL.hoe = w; lookReken() } else zetR(k, w); if (k == 'ww') { clearTimeout(lookUI.t); lookUI.t = setTimeout(nieuwDecor, 120) } else lampen(); bewaarDecor(); lookUI() }; for (const [n, L] of Object.entries(FIJNR)) schuif_($('look' + n), Object.entries(L).map(([k, v]) => [k, v[0], v[1], v[2], DL.r[k]]), raak);
   const E = LOOK[DL.look]?.[2] || []; schuif_($('lookmaat'), [...DL.look != 'gewoon' ? [['hoe', 'Hoe sterk', 0, 200, DL.hoe]] : [], ...E.map(q => [q, RV[q][0], RV[q][1], RV[q][2], DL.r[q]])], raak); const puur = DL.look && DL.hoe == 100 && Object.keys(RV).every(q => q == 'ww' || Math.round(DL.w[q]) == (LOOK[DL.look][1][q] ?? RGEWOON[q])); $('lookterug').disabled = !!puur; $('rlk').value = DL.rk; zet('looks', 'l', DL.look); $('o_look').value = lookNaam(DL);
 }
-$('looks').innerHTML = Object.entries(LOOK).map(([k, v]) => `<button data-l="${k}">${v[0]}</button>`).join(''); $('looks').onclick = e => { const k = e.target.dataset.l; if (k) { zetLook(k); nieuwDecor() } }; $('lookterug').onclick = () => { zetLook(DL.look || 'gewoon'); nieuwDecor() }; $('rlk').oninput = e => { DL.rk = e.target.value; lampen(); bewaarDecor() };
+$('looks').innerHTML = Object.entries(LOOK).map(([k, v]) => `<button data-l="${k}">${v[0]}</button>`).join(''); $('looks').onclick = e => { const k = e.target.dataset.l; if (k) { zetLook(k); nieuwDecor() } }; $('lookterug').onclick = () => { zetLook(DL.look || 'gewoon'); nieuwDecor() }; $('lookfx').onchange = e => { DL.fl = e.target.checked; bewaarDecor(); vuil = true }; $('rlk').oninput = e => { DL.rk = e.target.value; lampen(); bewaarDecor() };
 // ---------- één tijdlijn voor terug: wat je tekent houdt de werker bij, wat je instelt staat hier ----------
 // Elke stap van de werker heeft een nummer dat altijd oploopt. bij = het nummer van de laatste stap toen je iets instelde, zo weet terug wat het laatst kwam.
 const STEL = { S: [], R: [], was: '', eig: null, top: 0, max: 0, stil: 0, neer: null, oud: null };

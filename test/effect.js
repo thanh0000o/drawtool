@@ -1,7 +1,7 @@
 // de effecten rond je tekening: maten, plaats eromheen, kleuren, en alles wordt bewaard. Hoe het eruitziet staat in de shader, dat is met de hand bekeken
 const fs = require('fs'), path = require('path'), lees = f => fs.readFileSync(path.join(__dirname, '../src', f), 'utf8'), THREE = require('../vendor/three.min.js');
 const eff = lees('effect.js'), app = lees('app.js'), eng = lees('engels.js'), stuk = eff.slice(eff.indexOf('const FX = {'), eff.indexOf('// de rondes:'));
-const { DL, FX, MENG, fxRond, fxMaat, fxRuim, echoKleur } = new Function('THREE', 'klem', 'const DL = {};' + stuk + ';return{DL,FX,MENG,fxRond,fxMaat,fxRuim,echoKleur}')(THREE, (v, a, b) => Math.min(b, Math.max(a, v)));
+const { DL, FX, MENG, fxRond, fxMaat, fxRuim, echoKleur, fxTint, netStip, stipKl, STIPN, STIPK } = new Function('THREE', 'klem', 'const DL = {};' + stuk + ';return{DL,FX,MENG,fxRond,fxMaat,fxRuim,echoKleur,fxTint,netStip,stipKl,STIPN,STIPK}')(THREE, (v, a, b) => Math.min(b, Math.max(a, v)));
 let fout = 0, n = 0; const eis = (goed, wat) => { n++; if (!goed) { fout++; console.log('FOUT', wat) } }, bij = (a, b, wat) => eis(Math.abs(a - b) < .01, wat + ': ' + a + ' in plaats van ' + b);
 const leeg = () => { for (const [k, f] of Object.entries(FX)) { DL[k] = ''; for (const [s, v] of Object.entries(f[2])) DL[s] = v[3] } };
 leeg(); eis(!fxRond(), 'niets aan is geen effect'); eis(fxRuim(100).every(v => v == 0), 'niets aan heeft geen plaats nodig');
@@ -12,6 +12,9 @@ leeg(); DL.o = DL.ec = DL.dr = '#ffffff'; { const m = fxMaat(100); bij(m.o, 4, '
 leeg(); DL.z = '#000000'; DL.za = 100; DL.zz = 0; DL.zh = 90; { const m = fxMaat(100); bij(m.x, 0, 'schaduw recht naar onder'); bij(m.y, 50, 'schaduw onder'); bij(fxRuim(100)[3], 50, 'plaats onder'); bij(fxRuim(100)[2], 0, 'geen plaats boven') }
 leeg(); DL.bk = '#000000'; DL.kh = 0; { const m = fxMaat(100); bij(fxRuim(100)[1], m.kx, 'blok naar rechts'); bij(fxRuim(100)[0], 0, 'niets naar links') }
 eis(echoKleur('#ff4fa3', 0).every(k => k.getHexString() == 'ff4fa3'), 'zonder verloop blijft de echo één kleur'); eis(new Set(echoKleur('#ff4fa3', 1).map(k => k.getHexString())).size == 8, 'met verloop is elke lijn anders'); eis(echoKleur('#ffffff', .5)[1].getHexString() != 'ffffff', 'ook wit krijgt een verloop');
+{ const t = (c, ...a) => fxTint(new THREE.Color(c), ...a).getHexString(), een = [1, 1, 1]; eis(t('#ff5a3c', een, een) == 'ff5a3c', 'zonder look blijft de kleur van een effect'); const z = fxTint(new THREE.Color('#ff5a3c'), [1, 1, 0], een); eis(z.r == z.g && z.g == z.b, 'een look zonder kleur maakt ook de effecten grijs'); eis(t('#ffffff', [1.2, 1.4, 1.2], een) == 'ffffff', 'wit blijft binnen de grenzen') }
+eis(/DL\.fl = d\?\.fl !== false/.test(app), 'look over de effecten wordt teruggelezen');
+eis(netStip(['#ff0000', 'rood', null, '#00ff00']).join() == '#ff0000,#00ff00' && !netStip('x').length && !netStip().length, 'alleen echte kleuren voor de stippen'); eis(netStip(Array(20).fill('#112233')).length == STIPN - 1, 'niet meer kleuren dan de stippen aankunnen'); leeg(); DL.st = '#ffffff'; DL.sk = STIPK.slice(0, 2); eis(stipKl().length == 3, 'de eerste kleur telt mee'); eis(new Set(STIPK).size == STIPN - 1, 'elke plus geeft een andere kleur');
 eis('' in MENG && Object.values(MENG).every(m => m.length === 2), 'mengen heeft naam en uitleg');
 eis(/for \(const \[k, f\] of Object\.entries\(FX\)\)/.test(app.slice(app.indexOf('function neemDecor'))), 'elk effect wordt teruggelezen');
 for (const f of Object.values(FX)) for (const w of [f[0], ...Object.values(f[2]).map(v => v[0])]) eis(eng.includes('\n' + w + '|'), 'Engels voor ' + w);

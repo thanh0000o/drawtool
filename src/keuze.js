@@ -3,7 +3,7 @@
 let SKO = [], kiesNr = 0, HV = null, RIJEN = []; const OPN = new Map(), alleSK = () => SK ? [SK, ...SKO] : [], nummers = () => alleSK().map(k => k.sl); // HV = wat er onder je muis ligt: een deel of een lijn
 for (const k in BIB) { const f = BIB[k][2]; BIB[k][2] = () => { const vs = Math.random() * 1e9 | 0; return f().map((o, i) => { const sn = STUK[k]?.[i] || o.sn || BIB[o.nm]?.[0]; return { ...o, nm: k, vs, ...sn && { sn } } }) } } // een lijn uit de klare vormen onthoudt haar naam, bij welke vorm ze hoort (vs) en welk stuk ze is (sn)
 const LIJNS = new WeakMap(), lijnenIn = p => { // de lijnen van een deel, met hun naam. In een tekening van vóór de namen leid ik die af uit de volgorde
-  if (!p?.s) return []; let L = LIJNS.get(p.s); if (L) return L; LIJNS.set(p.s, L = p.s.map(([sl, pen, kleur, nm, st, vorm, uit, sn, vs, k]) => ({ sl, pen, kleur, nm, st, vorm, uit, sn, vs, k })));
+  if (!p?.s) return []; let L = LIJNS.get(p.s); if (L) return L; LIJNS.set(p.s, L = p.s.map(([sl, pen, kleur, nm, st, vorm, uit, sn, vs, k, vlak, leeg, wand]) => ({ sl, pen, kleur, nm, st, vorm, uit, sn, vs, k, vlak, leeg, wand })));
   for (const k of new Set(L.filter(r => r.vs == null && Object.hasOwn(STUK, r.nm)).map(r => r.nm))) { const N = STUK[k], R = L.filter(r => r.nm == k && r.vs == null).sort((a, b) => a.sl - b.sl); if (R.length % N.length == 0) R.forEach((r, i) => { r.sn = N[i % N.length]; r.vs = 'oud' + (i / N.length | 0) }) } return L;
 };
 const zelfdeVs = (a, b) => a.nm == b.nm && a.vs == b.vs, klaarV = r => !!r.nm && r.nm != 'gom' && r.nm != 'lijf', teltMee = r => klaarV(r) || r.nm != 'gom' && !/verf|druk|snij/.test(r.st), STUKS = new WeakMap();

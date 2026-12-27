@@ -21,7 +21,7 @@ function korrelOp(x, w, h, bg) { // hetzelfde op je beeld. Zonder achtergrond al
 const naAan = () => !!(DL.r.px || DL.r.hr || DL.r.kv), qGrof = qMat({ blending: THREE.NoBlending }), qNa = qMat({ blending: THREE.NoBlending }); qGrof.uniforms.d = { value: new THREE.Vector2() };
 Object.assign(qNa.uniforms, { m: { value: new THREE.Vector2() }, r: { value: new THREE.Vector4() }, b: { value: new THREE.Vector3() }, vast: { value: 0 } });
 qGrof.fragmentShader = 'uniform sampler2D t;uniform vec2 d;varying vec2 u;void main(){vec4 c=vec4(0.);for(int i=0;i<4;i++)for(int j=0;j<4;j++)c+=texture2D(t,u+d*(vec2(i,j)-1.5)/4.);gl_FragColor=c/16.;}';
-// b = de kleur erachter: een harde rand hangt af van wat ernaast ligt. Bij een effect of een foto erachter blijft alles binnen de vorm (vast)
+// b = de kleur erachter: een harde rand hangt af van wat ernaast ligt. Bij een foto erachter, of een effect waar de look niet over gaat, blijft alles binnen de vorm (vast)
 qNa.fragmentShader = `uniform sampler2D t;uniform vec2 m;uniform vec4 r;uniform vec3 b;uniform float vast;varying vec2 u;
 vec4 S(vec2 p){p=p*m-.5;vec2 f=fract(p);return texture2D(t,(floor(p)+.5+smoothstep(.5-r.w,.5+r.w,f))/m);}
 vec3 K(vec2 p){vec4 c=S(p);return c.rgb+(1.-c.a)*b;}
@@ -33,5 +33,5 @@ function naBeeld(A, van, doel) { // A = de stapel, die houdt de tussenbeelden va
   const s = korrelS(A.w, A.h), R = DL.r, p = R.px ? (1 + R.px / 100 * 6) * s : 1, w = Math.max(8, Math.round(A.w / p)), h = Math.max(8, Math.round(A.h / p)); if (A.pg?.width != w || A.pg?.height != h) { A.pg?.dispose(); A.pg = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false }) }
   qGrof.uniforms.t.value = van.texture; qGrof.uniforms.d.value.set(1 / w, 1 / h); teken1(qGrof, A.pg);
   const L = decor.bg.map(b => new THREE.Color(b[0])), b = qNa.uniforms.b.value.set(0, 0, 0); for (const k of L) b.add(new THREE.Vector3(k.r, k.g, k.b)); b.divideScalar(L.length);
-  qNa.uniforms.t.value = A.pg.texture; qNa.uniforms.m.value.set(w, h); qNa.uniforms.r.value.set(R.kv / 100 * 4 * s / A.w, 5 * s / A.h, R.hr / 100 * 2.6, .5 - R.px / 100 * .36); qNa.uniforms.vast.value = fxRond() || beeldAan() ? 1 : 0; teken1(qNa, doel);
+  qNa.uniforms.t.value = A.pg.texture; qNa.uniforms.m.value.set(w, h); qNa.uniforms.r.value.set(R.kv / 100 * 4 * s / A.w, 5 * s / A.h, R.hr / 100 * 2.6, .5 - R.px / 100 * .36); qNa.uniforms.vast.value = fxRond() && !DL.fl || beeldAan() ? 1 : 0; teken1(qNa, doel);
 }
