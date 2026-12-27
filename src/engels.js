@@ -9,7 +9,7 @@ Monster|Monster
 Landschap|Landscape
 Ander landschap|Another landscape
 Van het landschap|From the landscape
-Je tekening staat op de grond. Sleep ze omhoog met Schik en ze zweeft.|Your drawing stands on the ground. Drag it up with Arrange and it floats.
+Je tekening staat op de grond. Sleep ze omhoog met Kies en ze zweeft.|Your drawing stands on the ground. Drag it up with Select and it floats.
 Speelgoed|Toy world
 Snoepland|Candy land
 Bergmeer|Mountain lake
@@ -45,7 +45,23 @@ Blokjestanden|Block teeth
 Slagtanden|Fangs
 Knobbels|Bumps
 Krulstaart|Curly tail
-Sleep het deel op zijn plek. Trek aan een blokje om het te rekken.|Drag the part into place. Pull a handle to stretch it.
+Sleep het deel op zijn plek. Een blokje rekt het, het rondje draait het. Tik twee keer voor een lijn.|Drag the part into place. A square stretches it, the circle turns it. Tap twice for a line.
+Tik iets aan om het te kiezen. Sleep om te draaien.|Tap something to select it. Drag to rotate.
+Er is nog niets om te kiezen. Teken eerst iets.|There is nothing to select yet. Draw something first.
+Je vorm ligt op de spiegellijn. Sleep ze eerst opzij.|Your shape is on the mirror line. Drag it aside first.
+Zet ook aan de andere kant|Also put on the other side
+Zet ook aan de andere kant van de spiegellijn|Also put on the other side of the mirror line
+Wat je koos|Your selection
+Verwijder (Delete)|Delete (Delete)
+Kies deze erbij|Add this one
+Heel deel|Whole part
+Lijnen|Lines
+Toon elke lijn|Show every line
+Verberg de lijnen|Hide the lines
+Kijk van deze kant|Look from this side
+Kijk van de andere kant|Look from the other side
+Vrij draaien (4)|Rotate freely (4)
+Lijf|Body
 Tik nog eens voor een ander monster.|Tap again for another monster.
 Warp|Warp
 Effecten|Effects
@@ -104,7 +120,10 @@ Teken|Draw
 Kneden|Sculpt
 Tekst|Text
 Vormen|Shapes
-Schik|Arrange
+Kies|Select
+Kies en bewerk|Select and edit
+Kies en bewerk (V). A kiest losse lijnen.|Select and edit (V). A selects single lines.
+Teken (B)|Draw (B)
 Alleen je tekening (Tab)|Only your drawing (Tab)
 Alleen je tekening|Only your drawing
 Bewaar|Save
@@ -120,10 +139,10 @@ Taal|Language
 Gereedschap|Tool
 Tik een deel aan. Dan kun je het verplaatsen, draaien of een andere kleur geven.|Tap a part. Then you can move it, turn it or give it another color.
 Wat kies je|What you pick
-Tik op een streek die je al getekend hebt. Je kunt ze dikker maken, een andere kleur of een ander penseel geven.|Tap a stroke you already drew. You can make it thicker or give it another color or brush.
-Verwijder deze streek|Delete this stroke
-Kies links een andere dikte, kleur of penseel, of sleep de streek.|Pick another thickness, color or brush on the left, or drag the stroke.
-Tik een streek aan.|Tap a stroke.
+Tik op een lijn die je al getekend hebt. Je kunt ze dikker maken, een andere kleur of een ander penseel geven. Met Shift of Ctrl kies je er meer.|Tap a line you already drew. You can make it thicker or give it another color or brush. Hold Shift or Ctrl to select more.
+Verwijder deze lijn|Delete this line
+Kies een andere dikte, kleur of penseel, of sleep de lijn.|Pick another thickness, color or brush, or drag the line.
+Tik een lijn aan.|Tap a line.
 Dit is tekst. Kies links Tekst om ze aan te passen.|This is text. Choose Text on the left to change it.
 Dit deel kent zijn streken niet meer, het komt uit een oudere tekening. Je kunt het wel als deel aanpassen.|This part no longer knows its strokes, it comes from an older drawing. You can still change it as a part.
 Deel|Part
@@ -348,14 +367,22 @@ Afdrukken|Print
 Terug en opnieuw|Undo and redo
 Scrollen|Scroll
 In- en uitzoomen naar je muis|Zoom in and out at your mouse
-Spatie, of rechterknop|Space, or right button
-Ingedrukt slepen om te verschuiven|Hold and drag to pan
+Spatie ingedrukt en slepen|Hold space and drag
+Verschuiven|Pan
+Rechterknop en slepen|Right button and drag
+Draaien in 3D. Met Shift verschuif je.|Rotate in 3D. Hold Shift to pan.
 Alt + scrollen, of [ en ]|Alt + scroll, or [ and ]
 Penseel dunner of dikker|Brush thinner or thicker
 Rechte lijn, per 45 graden|Straight line, in steps of 45 degrees
 Alleen je tekening, zonder knoppen|Only your drawing, without buttons
 1, 2, 3 en 4|1, 2, 3 and 4
-Voor, opzij, boven en 3D|Front, side, top and 3D
+Voor, opzij, boven en 3D. Nog eens drukken draait naar de andere kant.|Front, side, top and 3D. Press again for the opposite side.
+V, A en B|V, A and B
+Kies een deel, kies een lijn, of teken weer|Select a part, select a line, or draw again
+Pijltjes|Arrow keys
+Verschuif wat je koos. Koos je niets, dan ga je naar de kant ernaast.|Moves your selection. With nothing selected you go to the next side.
+Dubbel tikken op een deel|Double tap a part
+Kies de lijn eronder|Selects the line under it
 Terug naar je vorige penseel|Back to your previous brush
 Gom aan of uit. De achterkant van een tekenpen gomt vanzelf.|Eraser on or off. The back of a stylus erases by itself.
 Shift of Ctrl bij het kneden|Shift or Ctrl while sculpting
@@ -834,7 +861,7 @@ Boek|Book
 Strak|Clean
 Eigen kleur|Your own color`.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
 const EN_R = [ // teksten met een getal of naam erin
-  [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^Dikte (\d+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
+  [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^Dikte (\d+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
   [/^(\d+) keer$/, a => a + ' times'], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
   [/^Ik leg (\d+) keer (.+) voor je klaar\.$/, (n, a) => 'Placing ' + n + ' times ' + naarEN(a) + '.'], [/^Ik teken (.+) voor je\.$/, a => 'Drawing it for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
   [/^Het lettertype (.+) staat niet op dit toestel\. Pas je het woord aan, dan verandert de vorm\.$/, a => `The font ${a} is not on this device. If you edit the word, its shape changes.`], [/^Je tekening is al echt 3D: (.+) (?:deel|delen) en (.+) vierhoeken, met kleuren en materialen\.$/, (a, b) => `Your drawing is already real 3D: ${a} part${a == 1 ? '' : 's'} and ${b.replace(/\./g, ',')} quads, with colors and materials.`],

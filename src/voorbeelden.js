@@ -93,7 +93,7 @@ function poppetje(r = Math.random) {
   const lijf = blok ? S_(pen, 'blok', BIB.plaat[2]()[0].pts.map(p => [p[0] * .8, p[1] * 1.35, 0, 1]), { ...glad, vast: true, size: .32 }) : a ? { ...kus(ovaal(a, b, t), kleur, { ...glad, stapel: 'samen' }), pen } : S_(pen, 'lijn', lijst(R && (u || v) ? [[-u, -v], [u, v]] : [[0, 0]]), { ...glad, size: R });
   const wortel = q => q > 0 ? Math.sqrt(q) : -1e9, hoog = blok ? (x, y) => Math.abs(x) < .47 && Math.abs(y) < .48 ? .32 : -1e9 : a ? (x, y) => wortel(d * (1 - (x / a / (1 - t * y / b)) ** 2 - (y / b) ** 2)) : (x, y) => wortel(R * R - Math.max(0, Math.abs(x) - u) ** 2 - Math.max(0, Math.abs(y) - v) ** 2), g = { x: 0, y: 0, z: 0, w: 2 * (blok ? .48 : a || R + u), h: 2 * (blok ? .48 : b || R + v) };
   const kop = een(['oren', 'kat', 'konijn', 'hoorns', 'voelers', 'kuif', '']), ogen = een(['ogen', 'ogen', 'kraal', 'slaap', 'eenoog']), snuit = kans(.3) && ogen != 'eenoog', delen = [een(['benen', 'voeten', 'voeten']), kans(.85) && een(['armen', 'zwaai']), kop, ogen, snuit ? 'snuit' : een(['mond', 'mond', 'hap', 'tand']), !snuit && ogen != 'eenoog' && kans(.3) && 'neus', kans(.6) && 'wangen'].filter(Boolean);
-  return [lijf, ...delen.flatMap(k => opLijf(BIB[k][2](), BIB[k][3], g, hoog, { pen, kleur, bij }))];
+  lijf.nm = 'lijf'; return [lijf, ...delen.flatMap(k => opLijf(BIB[k][2](), BIB[k][3], g, hoog, { pen, kleur, bij }))];
 }
 
 // Een monster: eerst alleen het lijf, daarna zoekt elk onderdeel zijn plek op de echte huid. Wat van hetzelfde vel is, smelt erin
