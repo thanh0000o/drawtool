@@ -7,7 +7,7 @@
 <p>
 <img alt="status: in development" src="https://img.shields.io/badge/status-in_development-e01460?style=flat&labelColor=4a4a4a">
 <img alt="runs in: your browser" src="https://img.shields.io/badge/runs_in-your_browser-2338c4?style=flat&labelColor=4a4a4a">
-<img alt="export: OBJ, GLB, STL, PNG, PDF" src="https://img.shields.io/badge/export-OBJ_·_GLB_·_STL_·_PNG_·_PDF-dcb548?style=flat&labelColor=4a4a4a">
+<img alt="export: OBJ, GLB, STL, PNG, SVG, PDF" src="https://img.shields.io/badge/export-OBJ_·_GLB_·_STL_·_PNG_·_SVG_·_PDF-dcb548?style=flat&labelColor=4a4a4a">
 </p>
 
 <p>
@@ -30,11 +30,14 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 
 ## What you can do
 
-- Draw with 173 brushes, from a plain round line to chrome, fur and see-through plastic, each with its own sliders
+- Draw with 177 brushes, from a plain round line to chrome, fur and see-through plastic, each with its own sliders
 - Make your own brush from something you drew or from a picture, in 2D or 3D
 - Draw with light: glowing eyes shine on the skin around them
+- Draw thin, clean 2D lines, and zoom in deep for small details
+- Turn a photo into lines and keep drawing on it
 - Sketch a line, circle or triangle by hand and Kneed straightens it for you
 - Move the anchor points of a line, and snap or join line ends
+- Pick a whole character and swap the hair, sweater, pants or shoes with one tap
 - Build a character: start with a ball, tap eyes, ears and fangs, or let Kneed make a monster for you
 - Mix your own face: the eyes of one, the nose or mouth of another
 - Save your own assets in a library, take them along as a file, or get them as a PNG without background
@@ -45,6 +48,8 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 - Drag the end of an arm to bend it, and the hand comes along
 - Pick a color from anything already in your drawing
 - Stick a photo on your figure, like a real eye
+- Open a 3D model (GLB, OBJ or STL) and keep sculpting it
+- Join, cut out and line up shapes
 - Open your own logo (SVG or PNG) and see it in 3D in every style
 - Draw straight onto your shape in the 3D view
 - Sculpt in plain clay first, then color it in with fills, a brush or a spray can
@@ -58,7 +63,7 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 - Add a glow, outline or shadow
 - Light your drawing with studio lamps or an HDRI photo, also your own, or put it in a simple landscape
 - See your picture before you save it, with ready-made camera shots or your own
-- Export to OBJ, GLB, STL, PNG or a PDF postcard
+- Export to OBJ, GLB, STL, PNG, SVG or a PDF postcard
 
 ## Good to know
 

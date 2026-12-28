@@ -1,6 +1,6 @@
 // Vindt een hand de armen en een voet de benen? Gaan links en rechts samen, wisselt een tweede hand met de eerste, en raakt een los lijf niets kwijt?
 const fs=require('fs'),lees=f=>fs.readFileSync(__dirname+'/../src/'+f+'.js','utf8'),src=['engine','letters','vervorm','huid','stempel','werker'].map(lees).join('\n');let fout=0;const eis=(ok,t)=>{if(!ok){fout++;console.log('FOUT',t)}};
-const M=new Function('zelf',src+'\nreturn { K, BR, rgb, BIJ, einden, lijstVan, parts: () => parts }')({postMessage(){}}),V=new Function('BR','rgb',lees('voorbeelden')+'\nreturn { BIB, S_, lijst, kiesEinden, handAan, voetK }')(M.BR,M.rgb);M.K.cell=.02;
+const M=new Function('zelf',src+'\nreturn { K, BR, rgb, BIJ, einden, lijstVan, parts: () => parts }')({postMessage(){}}),V=new Function('BR','rgb',lees('voorbeelden')+lees('kit')+'\nreturn { BIB, S_, lijst, kiesEinden, handAan, voetK }')(M.BR,M.rgb);M.K.cell=.02;
 let nr=0;for(const k in V.BIB){const f=V.BIB[k][2];V.BIB[k][2]=()=>{const vs=++nr;return f().map(o=>({...o,nm:k,vs}))}}
 const teken=(P,size)=>M.BIJ.bouw({stappen:[V.S_('rondlijn','lijn',V.lijst(P),{size})],x:0,y:0,laag:1,diepte:0,smelt:M.parts()[0]?.id});
 const kies=(k,gekozen)=>{const D=M.parts(),R=D.flatMap(p=>M.lijstVan(p.rec).map(([sl,,,nm,,,,sn,vs])=>({sl,nm,sn,vs}))),G={lo:[0,1].map(a=>Math.min(...D.map(p=>p.lo[a]))),hi:[0,1].map(a=>Math.max(...D.map(p=>p.hi[a])))},E=M.einden('voor',D),rij=new Map(R.map(o=>[o.sl,o]));

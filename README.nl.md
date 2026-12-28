@@ -7,7 +7,7 @@
 <p>
 <img alt="status: in development" src="https://img.shields.io/badge/status-in_development-e01460?style=flat&labelColor=4a4a4a">
 <img alt="runs in: your browser" src="https://img.shields.io/badge/runs_in-your_browser-2338c4?style=flat&labelColor=4a4a4a">
-<img alt="export: OBJ, GLB, STL, PNG, PDF" src="https://img.shields.io/badge/export-OBJ_·_GLB_·_STL_·_PNG_·_PDF-dcb548?style=flat&labelColor=4a4a4a">
+<img alt="export: OBJ, GLB, STL, PNG, SVG, PDF" src="https://img.shields.io/badge/export-OBJ_·_GLB_·_STL_·_PNG_·_SVG_·_PDF-dcb548?style=flat&labelColor=4a4a4a">
 </p>
 
 <p>
@@ -30,12 +30,15 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 
 ## Wat je ermee kunt
 
-- Tekenen met 173 penselen, van een gewone ronde lijn tot chroom, vacht en doorzichtig plastic, elk met eigen schuiven
+- Tekenen met 177 penselen, van een gewone ronde lijn tot chroom, vacht en doorzichtig plastic, elk met eigen schuiven
 - Je eigen penseel maken van iets dat je tekende of van een plaatje, in 2D of 3D
 - Het materiaal van een hele laag veranderen: glans, metaal, doorzichtig, gloed, fluweel en meer
 - Tekenen met licht: gloeiende ogen schijnen op de huid eromheen
+- Dunne, strakke 2D-lijnen tekenen, en diep inzoomen voor kleine details
+- Een foto in lijnen veranderen en er verder op tekenen
 - Een lijn, cirkel of driehoek uit de losse hand schetsen, Kneed trekt ze recht
 - De ankerpunten van een lijn verslepen, en uiteinden aan elkaar klikken of verbinden
+- Een heel personage kiezen en met één tik het haar, de trui, de broek of de schoenen wisselen
 - Een personage maken: begin met een bol, tik ogen, oren en slagtanden aan, of laat Kneed een monster voor je maken
 - Een gezicht zelf samenstellen: de ogen van het ene, de neus of mond van het andere
 - Eigen assets bewaren in je bibliotheek, als bestand meenemen, of los als PNG zonder achtergrond ophalen
@@ -46,6 +49,8 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 - Het uiteinde van een arm verslepen om hem te buigen, de hand gaat mee
 - Een kleur pakken van iets dat al in je tekening staat
 - Een foto op je figuur plakken, zoals een echt oog
+- Een 3D-model openen (GLB, OBJ of STL) en het verder kneden
+- Vormen samenvoegen, uitsnijden en uitlijnen
 - Je eigen logo openen (SVG of PNG) en het in 3D zien in elke stijl
 - Rechtstreeks op je vorm tekenen in het 3D-beeld
 - Eerst boetseren in gewone klei en daarna inkleuren met verf, een kwast of een spuitbus
@@ -58,7 +63,7 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 - Een gloed, rand of schaduw toevoegen
 - Je tekening belichten met studiolampen of een HDRI-foto, ook een eigen, of ze in een eenvoudig landschap zetten
 - Je beeld eerst bekijken voor je het opslaat, met klare camerastanden of een eigen stand
-- Exporteren naar OBJ, GLB, STL, PNG of een postkaart in PDF
+- Exporteren naar OBJ, GLB, STL, PNG, SVG of een postkaart in PDF
 
 ## Goed om te weten
 

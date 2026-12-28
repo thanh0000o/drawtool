@@ -80,6 +80,7 @@ let pfLeegt = false; async function pfLeeg(b) { // op een leeg blad wordt je fot
     plaats([S_('rondlijn', 'blok', L, { vast: true, size: .12, kleur: '#ffffff' })]); await vraag('einden', { kant: KT }); naarModus('foto'); zetCam(); const p = delen[0], r = doek.getBoundingClientRect(); if (!p) return; const [x, y] = naarScherm(p.lo.map((v, a) => (v + p.hi[a]) / 2)); pfPlak({ clientX: x + r.left, clientY: y + r.top }) } finally { pfLeegt = false; PF.m = m0; PF.r = r0 }
 }
 function pfPlak(e) { // een tik op je figuur
+  if (PF.im && PF.doel == 'lijn') return;
   const b = pfNu(); if (!b) return meld('Open eerst een foto.'), $('pfopen').click(); if (!delen.length) return pfLeeg(b); const S = pfSpot(e, b); if (!S) { PF.sl = 0; return hernieuw() } if (!laagAan(S[0].laag)) return;
   if (!EIG.beelden?.[b.id]) { b.src = alsTekst(b.im); EIG.beelden[b.id] = b; stuurExtra(); pfRijUI() } /* in dezelfde bak, want een nieuw knipsel is geen stap om ongedaan te maken */ PF.sl = 0; PF.c = S[0].c; pfToon(S, null); PF.live.wacht = true; pfZend(S, 0, []);
 }
@@ -119,7 +120,7 @@ function pfSleep(e) {
 }
 function pfLos(weg) { const s = PF.sleep; PF.sleep = null; if (!s?.los || !s.n) return; if (weg) { pfRuim(); return pfMaten() } pfWijzig(s.n, s.i, true) }
 let pfT0 = 0; function pfWijs(e) { // laat vooraf zien hoe je foto op die plek staat
-  if (T.modus != 'foto' || PF.sleep || P.size || PF.live?.wacht || e.pointerType == 'touch' || V.d3 != doel3) return; const nu = performance.now(); if (nu - pfT0 < 30) return; pfT0 = nu; if (e.target.closest?.('button,#balk,#lagenvak,#kiesbalk,#weergave')) return pfRuim(); const g = pfGreep(e), f = !g && pfOnder(e), b = !g && !f && pfNu(), S = b && delen.length && pfSpot(e, b);
+  if (T.modus != 'foto' || PF.sleep || P.size || PF.live?.wacht || e.pointerType == 'touch' || V.d3 != doel3) return; const nu = performance.now(); if (nu - pfT0 < 30) return; pfT0 = nu; if (e.target.closest?.('button,#balk,#lagenvak,#kiesbalk,#weergave')) return pfRuim(); const g = pfGreep(e), f = !g && pfOnder(e), b = !g && !f && !(PF.im && PF.doel == 'lijn') && pfNu(), S = b && delen.length && pfSpot(e, b);
   doek.style.cursor = g == 'draai' ? WIJS.draai : g ? 'nwse-resize' : f ? 'move' : S ? 'crosshair' : doel3 > .5 ? 'grab' : 'default'; if (S) pfToon(S); else pfRuim();
 }
 
@@ -153,12 +154,14 @@ let pfBeurt = 0; function pfSchuif(k, w, klaar_) { // de schuiven gelden voor de
   if (!PF.sl) { if (k == 'z') PF.z[PF.s] = w; else PF[k] = w; return } const S = pfPlekken(), i = pfWelke(S); if (!S[i]) return; if (k == 'z') PF.z[S[i].s] = w; const N = S.map(p => k == 'm' ? { ...p, m: Math.max(.02, w / 100) } : k == 'z' ? { ...p, z: klem(w / 100, 0, 1) } : { ...pfDraai(p, (w - S[i].r) * Math.PI / 180), r: w }); pfWijzig(N, i, klaar_);
 }
 $('pfmaat').addEventListener('change', e => { if (PF.sl) pfSchuif(e.target.dataset.k, +e.target.value, true) });
+const pfVakken = () => { const L = !!PF.im && PF.doel == 'lijn'; $('pfdoel').hidden = !PF.im; zet('pfdoel', 'g', PF.doel || 'plak'); $('pfknip').hidden = !PF.im || L; $('pfzet').hidden = L; $('pflijn').hidden = !L; if (L) lfUI() }; // wat je met je foto wilt, bepaalt welke stappen je ziet
 function pfUI() {
-  if (T.modus != 'foto') { PF.sleep = null; if (PF.live && !PF.live.wacht) pfRuim(); return } const S = pfPlekken(), q = PF.sl && S[pfWelke(S)], oud = !PF.im && PF.nu; $('pfknip').hidden = !PF.im; $('pfopen').textContent = PF.im || oud ? 'Andere foto openen' : 'Foto openen'; $('pfsleep').hidden = !!PF.im; zet('pfvorm', 'v', PF.vorm); $('pfuit').textContent = PFU[PF.vorm]; zet('pfsoort', 's', q ? q.s : PF.s); $('pfsuit').textContent = PFS[q ? q.s : PF.s]; $('o_pf').value = q ? 'Gekozen' : ''; $('pfweg').hidden = !q; pfMaten(); pfRijUI(); pfTeken();
+  if (T.modus != 'foto') { PF.sleep = null; if (PF.live && !PF.live.wacht) pfRuim(); return } const S = pfPlekken(), q = PF.sl && S[pfWelke(S)], oud = !PF.im && PF.nu;  $('pfopen').textContent = PF.im || oud ? 'Andere foto openen' : 'Foto openen'; $('pfsleep').hidden = !!PF.im; zet('pfvorm', 'v', PF.vorm); $('pfuit').textContent = PFU[PF.vorm]; zet('pfsoort', 's', q ? q.s : PF.s); $('pfsuit').textContent = PFS[q ? q.s : PF.s]; $('o_pf').value = q ? 'Gekozen' : ''; $('pfweg').hidden = !q; pfMaten(); pfRijUI(); pfTeken();
 }
 function pfRijUI() { // de knipsels die je al gebruikte
   const B = Object.values(EIG.beelden || {}).filter(b => b.t && !b.weg); $('pfrij').hidden = !B.length; $('pfrij').replaceChildren(...B.reverse().map(b => { const d = document.createElement('div'); d.innerHTML = `<button class="pfb" aria-label="Kies dit knipsel" title="Kies dit knipsel"><i></i></button>` + ico(BAK, 'Verwijder dit knipsel', 'pw', b.id); d.lastChild.className = 'ik'; d.querySelector('i').style.backgroundImage = `url(${b.t})`; d.firstChild.setAttribute('aria-pressed', PF.nu == b && !PF.sl); d.firstChild.onclick = () => { PF.nu = b; PF.im = null; PF.sl = 0; hernieuw() }; d.lastChild.onclick = () => { b.weg = true; if (PF.nu == b) PF.nu = null; stuurExtra(); hernieuw() }; /* zit het nog op je figuur, dan blijft het daar */ return d }));
 }
 $('pfopen').onclick = () => $('pff').click(); $('pff').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) pfOpen(f) }; $('pfweg').onclick = pfWeg;
+groep('pfdoel', 'g', g => { PF.doel = g; PF.sl = 0; hernieuw() });
 groep('pfvorm', 'v', v => { PF.vorm = v; pfVak(); PF.sl = 0; hernieuw() });
 groep('pfsoort', 's', s => { const S = pfPlekken(), i = pfWelke(S), q = PF.sl && S[i]; PF.s = s; if (q && q.s != s) { const N = S.map(p => { if (p.s != 'bol') return { ...p, s, z: PF.z[s] / 100 }; const N_ = p.as[2], h = huidOp(p.c.map((v, a) => v + N_[a] * p.m), N_.map(v => -v), zichtbaar().filter(k => !pfBolVan(S).has(k.id))); return { ...p, s, z: PF.z[s] / 100, ...h && ver3(h.p, p.c) < p.m * 2 && { c: h.p, deel: h.deel, laag: h.laag } } }); pfWijzig(N, i, true) } else hernieuw() });

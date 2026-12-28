@@ -1353,6 +1353,7 @@ Sculpt|Sculpt
 Begin met een bal klei en duw en trek|Start with a ball of clay, push and pull
 Typ een woord en kies een stijl|Type a word and pick a style
 Knip een foto uit en maak er een dikke sticker van|Cut out a photo and turn it into a thick sticker
+Links zie je je foto als lijnen. Klaar? Tik op Zet op het blad.|On the left you see your photo as lines. Ready? Tap Put it on the sheet.
 Tik op het blad. Je foto wordt dan een dikke sticker.|Tap the sheet. Your photo becomes a thick sticker.
 Open je SVG of PNG en maak er 3D van|Open your SVG or PNG and turn it into 3D
 Kies een lijf en daarna een gezicht|Pick a body, then a face
@@ -1372,9 +1373,197 @@ Hier zit geen asset van Kneed in.|There is no Kneed asset in here.
 Teken eerst iets.|Draw something first.
 Maak een poppetje|Make a character
 Mijn assets|My assets
-PNG zonder achtergrond|PNG without background`.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
+PNG zonder achtergrond|PNG without background
+Maakt er één vorm van|Turns them into one shape
+Wat bovenaan ligt, snijdt een gat in wat onderaan ligt|What is on top cuts a hole in what is below
+Alleen waar ze over elkaar liggen blijft over|Only the part where they overlap stays
+Links gelijk|Align left
+In het midden, van links naar rechts|Center, left to right
+Rechts gelijk|Align right
+Bovenaan gelijk|Align top
+In het midden, van boven naar onder|Center, top to bottom
+Onderaan gelijk|Align bottom
+Overal evenveel ruimte ertussen, naast elkaar|Same space between them, side by side
+Overal evenveel ruimte ertussen, onder elkaar|Same space between them, top to bottom
+Links wordt rechts|Left becomes right
+Boven wordt onder|Top becomes bottom
+Wat wil je met je foto?|What do you want to do with your photo?
+Je foto als lijnen|Your photo as lines
+Uit Blender, Womp, Nomad of van een site met modellen|From Blender, Womp, Nomad or a site with models
+Combineer|Combine
+Snij uit|Cut out
+Overlap|Overlap
+Zet op zijn kop|Flip upside down
+Plakken|Sticker
+2. Maak er lijnen van|2. Turn it into lines
+Allebei|Both
+Vlakken|Solid
+Zet op het blad|Put it on the sheet
+Donker|Dark
+Tinten|Tones
+Hoeveel lijnen|How many lines
+Kleine details|Small details
+Dikte van de lijn|Line thickness
+Zwart op je blad, als dunne gladde lijnen. Daarna teken je er gewoon verder op.|Black on your sheet, as thin smooth lines. Then you just keep drawing on it.
+Ik zie nog geen lijnen. Schuif Donker naar rechts.|I see no lines yet. Move Dark to the right.
+Je foto is nu een tekening. Teken er gewoon verder op.|Your photo is a drawing now. Just keep drawing on it.
+Strepen in het oog|Stripes in the eye
+Breedte van de strepen|Width of the stripes
+Dikte van het zwart|Thickness of the black
+Van ringen naar draaikolk|From rings to swirl
+Kijkt opzij|Looks sideways
+Kijkt omhoog|Looks up
+Verras me met een figuur|Surprise me with a character
+Open een 3D-model (GLB, OBJ of STL)|Open a 3D model (GLB, OBJ or STL)
+Maak er lijnen van, of een dikke sticker|Turn it into lines, or a thick sticker
+Kies een personage en wissel zijn kleren|Pick a character and swap the clothes
+3D-model|3D model
+Open je GLB, OBJ of STL en kneed verder|Open your GLB, OBJ or STL and keep sculpting
+SVG|SVG
+SVG bewaart je tekening als gladde platte vormen, zoals je ze op je blad ziet. Daarmee werk je verder in Illustrator of Figma.|SVG saves your drawing as smooth flat shapes, just as you see them on your sheet. Use it to continue in Illustrator or Figma.
+Haarlijn|Hairline
+Inktpen|Ink pen
+Dunne omlijning|Thin outline
+Zware oogleden|Heavy eyelids
+Ogen dicht bij elkaar|Close-set eyes
+Gifogen|Poison eyes
+Klein mondje|Small mouth
+Tuitmondje|Pouting mouth
+Volle roze lippen|Full pink lips
+Kleine puntjes|Little spikes
+Pompoengrijns|Pumpkin grin
+Gewone oren|Plain ears
+Elfenoren|Elf ears
+Apenoren|Monkey ears
+Grote muisoren|Big mouse ears
+Varkensoren|Pig ears
+Hangoren|Floppy ears
+Koeienoren|Cow ears
+Vleermuisoren|Bat ears
+Olifantenoren|Elephant ears
+Linkeroog|Left eye
+Rechteroog|Right eye
+Stelen|Stalks
+Streepogen|Striped eyes
+Schijfogen|Target eyes
+Suffe streepogen|Sleepy striped eyes
+Kolkogen|Swirl eyes
+Snoepogen|Candy eyes
+Eén streepoog|One striped eye
+Steelogen|Stalk eyes
+Vuist|Fist
+Vredesteken|Peace sign
+Rockhand|Rock hand
+Oké-hand|OK hand
+Duim omhoog|Thumbs up
+Op de tenen|On tiptoe
+Voet van voren|Foot from the front
+Voetzool|Sole
+Mollige voet|Chubby foot
+Personages|Characters
+Kies een heel figuur, of stel er zelf een samen. Tik je een andere trui aan, dan wisselt die met de oude. Tik je dezelfde nog eens aan, dan gaat hij uit.|Pick a whole character, or put one together yourself. Tap another sweater and it swaps with the old one. Tap the same one again to take it off.
+Weg. Tik nog eens om het terug te zetten.|Gone. Tap again to put it back.
+Heel|Whole
+Haar|Hair
+Brillen|Glasses
+Truien|Tops
+Broeken|Pants
+Kralenketting|Bead necklace
+Kralen|Beads
+Hanger|Pendant
+Rond hoofd|Round head
+Hals|Neck
+Eihoofd|Egg head
+Spitse kin|Pointed chin
+Pompoenhoofd|Pumpkin head
+Dikke dreads|Thick dreads
+Dreads links|Left dreads
+Dreads rechts|Right dreads
+Dreads achter|Back dreads
+Bloempotkapsel|Bowl cut
+Pluk|Tuft
+Korte dreads|Short dreads
+Stekelhaar|Spiky hair
+Pet|Cap
+Klep|Visor
+Knoop|Button
+Muts|Beanie
+Omslag|Cuff
+Dikke zonnebril|Chunky sunglasses
+Glazen|Lenses
+Montuur|Frame
+Ovale zonnebril|Oval sunglasses
+Hoodie|Hoodie
+Boord|Hem
+Mouwen|Sleeves
+Kap|Hood
+Buidel|Pocket
+Koordjes|Drawstrings
+Manchet|Wristband
+Coltrui|Turtleneck
+Col|Roll neck
+T-shirt|T-shirt
+Pufjas|Puffer jacket
+Jas|Jacket
+Kraag|Collar
+Rits|Zipper
+Wijde broek|Wide pants
+Broek|Pants
+Baggy broek|Baggy pants
+Smalle broek|Slim pants
+Korte broek|Shorts
+Ronde schoenen|Round shoes
+Plateauschoenen|Platform shoes
+Laarzen|Boots
+Kale bol|Bald ball
+Kopstekel|Head spike
+Gasmasker|Gas mask
+Filter|Filter
+Slang|Hose
+Mondstuk|Mouthpiece
+Pinlijf|Pin body
+Geweiarmen|Antler arms
+Spinnenpoten|Spider legs
+Bloot lijfje|Bare body
+Stekel|Spike
+Navel|Belly button
+Blote benen|Bare legs
+Rugzak|Backpack
+Tas|Bag
+Banden|Straps
+Gespen|Buckles
+Sigaar|Cigar
+Bandje|Band
+As|Ash
+Beker|Cup
+Deksel|Lid
+Huls|Sleeve
+Stekelknots|Spiked club
+Oorringen|Hoop earrings
+Pompoen|Pumpkin
+Dreadkop|Dread head
+Zonnebril|Sunglasses
+Bloempotje|Bowl cut kid
+Petje op|Cap on
+Gifkop|Poison head
+Eikop|Egg head kid
+Maskermonster|Mask monster
+Spuitverf past niet in een SVG. De rest staat erin.|Spray paint does not fit in an SVG. The rest is in it.
+Sleep een logo (svg of png), een 3D-model (glb, obj of stl) of een lettertype (ttf, otf, woff of woff2) in Kneed.|Drop a logo (svg or png), a 3D model (glb, obj or stl) or a font (ttf, otf, woff or woff2) into Kneed.
+Leg de vormen eerst over elkaar.|Put the shapes on top of each other first.
+Dan blijft er niets over. Leg de vorm die moet blijven onderaan.|Then nothing is left. Put the shape you want to keep at the bottom.
+Dit model is te plat of te lang. Snij het in stukken.|This model is too flat or too long. Cut it into pieces.
+Dit model kan ik niet openen. Bewaar het opnieuw als GLB, OBJ of STL.|I cannot open this model. Save it again as GLB, OBJ or STL.
+Kies er nog een vorm bij: trek een kader eromheen, of tik met Shift.|Pick one more shape: drag a frame around them, or tap with Shift.
+Ik maak klei van je model. Dat kan even duren…|Turning your model into clay. This can take a moment…
+Je model is nu klei. Je kunt het smelten, uitsnijden, boetseren en inkleuren.|Your model is clay now. You can melt it, cut it, sculpt it and color it.
+Dit soort bestand ken ik niet. Bewaar je model als GLB, OBJ of STL.|I do not know this kind of file. Save your model as GLB, OBJ or STL.
+In dit bestand zit geen vorm.|There is no shape in this file.
+Dit is geen gewoon GLB-bestand.|This is not a regular GLB file.
+Dit model is samengeperst. Bewaar het opnieuw als GLB, zonder compressie.|This model is compressed. Save it again as GLB, without compression.
+`.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
 const EN_R = [ // teksten met een getal of naam erin
-  [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) dingen gekozen\. Sleep ze samen, of trek aan een hoek\.$/, a => a + ' things selected. Drag them together, or pull a corner.'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Figuur (\d+)$/i, a => 'Figure ' + a], [/^(.+) staat opzij\.$/, a => (naarEN(a) || a) + ' is set aside.'], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^(.+), (?:dikte|grootte) (\d+)(?:(, |\. )(.+))?$/, (a, b, c, d) => (naarEN(a) ?? a) + ', size ' + b + (d ? c + (naarEN(d) ?? d) : '')], [/^(?:Dikte|Grootte) (\d+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
+  [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) vormen gekozen\. Bij Snij uit en Overlap telt welke vorm bovenaan ligt\.$/, a => a + ' shapes selected. For Cut out and Overlap it matters which shape is on top.'], [/^(\d+) dingen gekozen\. Sleep ze samen, of trek aan een hoek\.$/, a => a + ' things selected. Drag them together, or pull a corner.'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Figuur (\d+)$/i, a => 'Figure ' + a], [/^(.+) staat opzij\.$/, a => (naarEN(a) || a) + ' is set aside.'], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^(.+), (?:dikte|grootte) ([\d.]+?)(?:(, |\. )(.+))?$/, (a, b, c, d) => (naarEN(a) ?? a) + ', size ' + b + (d ? c + (naarEN(d) ?? d) : '')], [/^(?:Dikte|Grootte) ([\d.]+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
   [/^([\d.]+) vlakken$/, a => a.replace(/\./g, ',') + ' faces'], [/^(\d+) keer$/, a => a + ' times'], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
   [/^Ik leg (\d+) keer (.+) voor je klaar\.$/, (n, a) => 'Placing ' + n + ' times ' + naarEN(a) + '.'], [/^Ik maak dit voor je: (.+)\.$/, a => 'Making this for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
   [/^Het lettertype (.+) staat niet op dit toestel\. Pas je het woord aan, dan verandert de vorm\.$/, a => `The font ${a} is not on this device. If you edit the word, its shape changes.`], [/^Je tekening is al echt 3D: (.+) (?:deel|delen) en (.+) vierhoeken, met kleuren en materialen\.$/, (a, b) => `Your drawing is already real 3D: ${a} part${a == 1 ? '' : 's'} and ${b.replace(/\./g, ',')} quads, with colors and materials.`],

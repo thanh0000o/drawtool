@@ -75,6 +75,10 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `src/keuze.js` | lijnen kiezen in het lagenpaneel, ook meer tegelijk, assets in- en uitklappen, stukken van een klare vorm kiezen en apart bewerken, de kiesbalk en de hulplijnen |
 | `src/punten.js` | ankerpunten verslepen, ook die van een klare vorm (een hand gaat mee met haar arm), uiteinden vastklikken en lijnen verbinden |
 | `src/plakfoto.js` | een eigen foto uitknippen en op je figuur plakken |
+| `src/lijnfoto.js`, `src/lijnfotoui.js` | een foto in dunne gladde lijnen veranderen, en het paneel daarvoor |
+| `src/svg.js` | je tekening als SVG: gladde krommen uit het fijne platte beeld |
+| `src/model.js` | een 3D-model (GLB, OBJ, STL) lezen en er klei van maken, als stempel |
+| `src/kit.js` | personages: onderdelen in één maat, hele figuren, en wisselen met één tik |
 | `src/shots.js` | het voorbeeld en de camerastanden bij het opslaan |
 | `src/figuren.js` | meerdere figuren, elk met een eigen spiegellijn |
 | `src/stempel.js` | het rekenwerk achter eigen penselen |
