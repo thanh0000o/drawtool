@@ -58,7 +58,7 @@ function leesScore(R, L, w, h) { // R = wat je ziet, L = de letters: [dekking, g
 }
 const leest = s => s[0] > .8 && s[1] < .3 && s[2] > .4;
 // ---------- van letter naar streek ----------
-const sier = b => !!(b.werk || b.twijg || b.web || b.stekel || b.koraal), hoeVul = pen => { const b = BR[pen]; return /^(slijm|teer)$/.test(pen) ? 'vol' : b.eigen || sier(b) || b.noppen || b.bubbel || b.stempel || b.ketting || b.dik || /touw|las|tent|room|snoep|boog|lint|schub|brei/.test(b.pat) ? 'pen' : 'vol' }; // versierde penselen schrijven de letter, gladde vullen haar
+const sier = b => !!(b.werk && b.werk != 'stof' || b.twijg || b.web || b.stekel || b.koraal || b.strooi == 'gras'), hoeVul = pen => { const b = BR[pen]; return /^(slijm|teer)$/.test(pen) ? 'vol' : b.eigen || sier(b) || b.noppen || b.bubbel || b.stempel || b.ketting || b.dik || b.web == 'druip' || /raat6|meloen/.test(b.tint) || /^(noedels|doppen|taart|dooier)$/.test(b.strooi) || /rups|slang|trui|touw|las|tent|room|snoep|boog|lint|schub|brei/.test(b.pat) ? 'pen' : 'vol' }; // versierde penselen schrijven de letter, gladde vullen haar
 const BIJ_ = { bubbel: [1.08, .6], noppen: [1.25, .8], stip: [1.25, .8], ketting: [1.35, 1], stempel: [1.6, .5], orb: [1.3, .75], staaf: [1.25, .8], straal: [1.45, .25], gaas: [.72, 1], zweep: [1.07, 1] }; // losse bolletjes en sterren iets groter en dichter bij elkaar
 function letterStreken({ loops, lijnen }, st) { // st = { pen, kleur, kleur2, doe, set, stempel, om }
   const s = { ...NEUTRAAL, ...st.set }, doe = st.doe || hoeVul(st.pen), o = { pen: st.pen, vorm: 'tekst', stapel: 'samen', vast: true, kleur: st.kleur, kleur2: st.kleur2, stempel: st.stempel, seed: 4 }, U = [];

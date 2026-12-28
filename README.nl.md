@@ -30,13 +30,16 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 
 ## Wat je ermee kunt
 
-- Tekenen met 148 penselen, van een gewone ronde lijn tot chroom, vacht en doorzichtig plastic, elk met eigen schuiven
+- Tekenen met 173 penselen, van een gewone ronde lijn tot chroom, vacht en doorzichtig plastic, elk met eigen schuiven
 - Je eigen penseel maken van iets dat je tekende of van een plaatje, in 2D of 3D
 - Het materiaal van een hele laag veranderen: glans, metaal, doorzichtig, gloed, fluweel en meer
 - Tekenen met licht: gloeiende ogen schijnen op de huid eromheen
 - Een lijn, cirkel of driehoek uit de losse hand schetsen, Kneed trekt ze recht
 - De ankerpunten van een lijn verslepen, en uiteinden aan elkaar klikken of verbinden
 - Een personage maken: begin met een bol, tik ogen, oren en slagtanden aan, of laat Kneed een monster voor je maken
+- Een gezicht zelf samenstellen: de ogen van het ene, de neus of mond van het andere
+- Eigen assets bewaren in je bibliotheek, als bestand meenemen, of los als PNG zonder achtergrond ophalen
+- Meer dingen tegelijk kiezen met een kader en ze samen verplaatsen, groter maken of kleuren
 - Aan de blokjes van een vorm trekken om hem te rekken, met Shift vanuit het midden
 - Je vorm in 3D verschuiven met drie pijlen: X, Y en Z
 - Eén stuk van een klare vorm aantikken, zoals de lippen van een mond, en alleen dat stuk verplaatsen, groter maken of kleuren

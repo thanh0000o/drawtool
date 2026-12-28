@@ -9,6 +9,7 @@ const STAND = {
 };
 let fout = 0, n = 0;
 Object.keys(BR).forEach((b, i) => { if (i % van != deel) return;
+  K.sw.length = K.mats.length = K.vrij.length = 0; K.swKey = {}; K.matKey = {}; // elk penseel begint met een leeg palet, want er passen maar 251 kleuren in
   for (const vul of ['lijn', 'kussen']) for (const [naam, x] of Object.entries(STAND)) {
     const st = e.streekUit({ pen: b, vul, pts: vul == 'lijn' ? lijn : rond, dicht: vul != 'lijn', vast: false, seed: 3, stempel: 'ster', kleur: BR[b].kleur, kleur2: BR[b].kleur2 || '#ffffff', set: { ...BR[b].set, ...x } });
     let wat = ''; try {

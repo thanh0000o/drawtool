@@ -212,6 +212,43 @@ Tekst|Text
 Vormen|Shapes
 Kies|Select
 Kies en bewerk|Select and edit
+Selectievak|Select box
+Selectievak: trek een kader rond alles wat je wilt kiezen (W)|Select box: drag a box around everything you want (W)
+Selectievak: trek een kader rond alles wat je wilt kiezen|Select box: drag a box around everything you want
+Trek een kader rond alles wat je wilt kiezen. Met Shift komt er iets bij.|Drag a box around everything you want. Hold Shift to add more.
+Tik een deel aan, of trek een kader rond meer dingen.|Tap a part, or drag a box around more things.
+Shift en tikken of slepen|Shift and tap or drag
+Kies er iets bij, of haal het er weer af|Add something to your selection, or take it out
+Ctrl en slepen|Ctrl and drag
+Haal alles in het kader uit je keuze|Takes everything in the box out of your selection
+Kies alles|Select everything
+Grootte van de stukjes|Size of the bits
+Lengte van het gras|Length of the grass
+Wolkjes|Clouds
+Bouwstenen|Toy bricks
+Rups|Caterpillar
+Wratten|Warts
+Glazuur|Icing
+Taart|Cake
+Chocolade|Chocolate
+Kaas|Cheese
+Honing|Honey
+Honingraat|Honeycomb
+Meloen|Melon
+Suikerspin|Cotton candy
+Noedels|Noodles
+Trui|Knit sweater
+Kaarsvet|Candle wax
+Gips|Plaster
+Aarde|Soil
+Bloemen|Flowers
+Steentjes|Pebbles
+Metaalslang|Metal hose
+Negatieve inkt|Negative ink
+Heel gezicht|Whole face
+Gezichtsvorm|Face shape
+Een heel gezicht in één tik, of alleen de ogen, neus of mond. Tik je een andere mond aan, dan wisselt die met de oude op dezelfde plek.|A whole face in one tap, or just the eyes, nose or mouth. Tap another mouth and it takes the place of the old one.
+Lekker|Tasty
 Kies en bewerk (V). A kiest losse lijnen.|Select and edit (V). A selects single lines.
 Teken (B)|Draw (B)
 Alleen je tekening (Tab)|Only your drawing (Tab)
@@ -377,7 +414,6 @@ Ik bouw je tekening opnieuw op met meer detail.|Rebuilding your drawing with mor
 Kneden gaat traag met zoveel detail. Zet Detail een stap lager om vlot te werken, en later weer hoger.|Sculpting is slow with this much detail. Set Detail one step lower to work smoothly, and higher again later.
 Voor zo een klein penseel is meer detail beter. Zet Detail een stap hoger.|More detail is better for such a small brush. Set Detail one step higher.
 Tekenvlak|Drawing area
-Teken hier|Draw here
 Of begin van een woord of een voorbeeld.|Or start from a word or an example.
 Snelle knoppen|Quick buttons
 Terug (Ctrl+Z)|Undo (Ctrl+Z)
@@ -629,7 +665,6 @@ Sleep je foto op haar plek. Een hoek maakt ze groter, het rondje draait ze.|Drag
 Tik op je figuur om je foto te plakken.|Tap your figure to stick your photo on it.
 Open een foto, of sleep er een in Kneed.|Open a photo, or drag one into Kneed.
 Op dit stuk kan ik geen foto plakken. Teken het opnieuw, dan lukt het wel.|I can't stick a photo on this piece. Draw it again and it will work.
-Teken eerst iets of kies een klare vorm. Daar plak je je foto op.|Draw something first or pick a ready-made shape. That's what you stick your photo on.
 Open eerst een foto.|Open a photo first.
 Daar kan ik geen foto plakken. Tik op je figuur zelf.|I can't stick a photo there. Tap the figure itself.
 Kies dit knipsel|Choose this cut-out
@@ -876,9 +911,6 @@ Die zit vast aan je lijn. Tik nog eens voor het volgende losse eind.|It is attac
 Open je logo (SVG of PNG)|Open your logo (SVG or PNG)
 Kleuren van je logo houden|Keep your logo's colors
 Toon het in elke stijl|Show it in every style
-Maak een poppetje|Make a character
-Of begin hiermee:|Or start with one of these:
-Open je logo|Open your logo
 Ronde lijn|Round line
 Glanslijn|Glossy line
 Dik en dun|Thick and thin
@@ -934,7 +966,6 @@ Dop|Cap
 Draai-ogen|Spiral eyes
 Draaikolk|Spiral
 Driepoot|Three legs
-Een heel gezicht in één tik. Kies in het lagenpaneel een stuk apart aan, zoals de lippen of een ooglid, en geef het een eigen kleur.|A whole face in one tap. Pick a single piece in the layers panel, like the lips or an eyelid, and give it its own colour.
 Een volle vorm.|A solid shape.
 Fles|Bottle
 Gezichten|Faces
@@ -1304,9 +1335,46 @@ Je penseel is klaar. Teken er meteen mee.|Your brush is ready. Start drawing wit
 Teken eerst iets. Daarna maakt deze knop er een penseel van.|Draw something first. Then this button turns it into a brush.
 Hier kan ik geen penseel van maken. Een waas van spuitverf heeft geen vorm, en een plaatje heeft een duidelijke vorm nodig.|I can't make a brush from this. A haze of spray paint has no shape, and a picture needs a clear shape.
 Deze browser kan je penseel niet bewaren. In een tekening waarin je het gebruikt, gaat het wel mee.|This browser can't save your brush. It does stay in any drawing where you use it.
-Dit penseel is beschadigd. Maak het opnieuw.|This brush is damaged. Make it again.`.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
+Dit penseel is beschadigd. Maak het opnieuw.|This brush is damaged. Make it again.
+Een bestand van Kneed, of een zip met assets|A Kneed file, or a zip of assets
+Naam van je asset|Name of your asset
+Los, zonder achtergrond, klaar voor Photoshop|On its own, no background, ready for Photoshop
+Bewaar deze asset als bestand op je computer|Save this asset as a file on your computer
+Sluit|Close
+Bewaar dit bij Mijn assets|Save this to My assets
+Bewaar wat ik koos|Save what I selected
+Open een bestand|Open a file
+Bestand|File
+Bewaar alles als bestand|Save all as a file
+Wat wil je maken?|What do you want to make?
+Kies een begin, of teken meteen op het blad.|Pick a start, or draw on the sheet right away.
+Teken plat, het wordt vanzelf 3D|Draw flat, it turns 3D by itself
+Sculpt|Sculpt
+Begin met een bal klei en duw en trek|Start with a ball of clay, push and pull
+Typ een woord en kies een stijl|Type a word and pick a style
+Knip een foto uit en maak er een dikke sticker van|Cut out a photo and turn it into a thick sticker
+Tik op het blad. Je foto wordt dan een dikke sticker.|Tap the sheet. Your photo becomes a thick sticker.
+Open je SVG of PNG en maak er 3D van|Open your SVG or PNG and turn it into 3D
+Kies een lijf en daarna een gezicht|Pick a body, then a face
+Asset|Asset
+Maak een los ding en bewaar het voor later|Make a single object and keep it for later
+Je maakt een asset.|You are making an asset.
+Bewaar bij Mijn assets|Save to My assets
+Alles wat je zelf bewaarde. Tik een asset aan, dan staat ze op je blad of op wat je koos.|Everything you saved yourself. Tap an asset to place it on your sheet or on what you selected.
+Deze asset kan ik niet openen.|I can't open this asset.
+Deze browser kan je asset niet bewaren. Haal hem op als bestand.|This browser can't save your asset. Download it as a file.
+Teken eerst iets. Daarna bewaart deze knop het als asset.|Draw something first. Then this button saves it as an asset.
+Dat lukte niet. Kies een deel en probeer het nog eens.|That didn't work. Select a part and try again.
+Bewaard bij Mijn assets. Tik hem aan om hem ergens neer te zetten.|Saved to My assets. Tap it to place it somewhere.
+Je asset staat klaar.|Your asset is ready.
+Je assets staan klaar.|Your assets are ready.
+Hier zit geen asset van Kneed in.|There is no Kneed asset in here.
+Teken eerst iets.|Draw something first.
+Maak een poppetje|Make a character
+Mijn assets|My assets
+PNG zonder achtergrond|PNG without background`.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
 const EN_R = [ // teksten met een getal of naam erin
-  [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Figuur (\d+)$/i, a => 'Figure ' + a], [/^(.+) staat opzij\.$/, a => (naarEN(a) || a) + ' is set aside.'], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^(.+), (?:dikte|grootte) (\d+)(?:(, |\. )(.+))?$/, (a, b, c, d) => (naarEN(a) ?? a) + ', size ' + b + (d ? c + (naarEN(d) ?? d) : '')], [/^(?:Dikte|Grootte) (\d+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
+  [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) dingen gekozen\. Sleep ze samen, of trek aan een hoek\.$/, a => a + ' things selected. Drag them together, or pull a corner.'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Figuur (\d+)$/i, a => 'Figure ' + a], [/^(.+) staat opzij\.$/, a => (naarEN(a) || a) + ' is set aside.'], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^(.+), (?:dikte|grootte) (\d+)(?:(, |\. )(.+))?$/, (a, b, c, d) => (naarEN(a) ?? a) + ', size ' + b + (d ? c + (naarEN(d) ?? d) : '')], [/^(?:Dikte|Grootte) (\d+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
   [/^([\d.]+) vlakken$/, a => a.replace(/\./g, ',') + ' faces'], [/^(\d+) keer$/, a => a + ' times'], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
   [/^Ik leg (\d+) keer (.+) voor je klaar\.$/, (n, a) => 'Placing ' + n + ' times ' + naarEN(a) + '.'], [/^Ik maak dit voor je: (.+)\.$/, a => 'Making this for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
   [/^Het lettertype (.+) staat niet op dit toestel\. Pas je het woord aan, dan verandert de vorm\.$/, a => `The font ${a} is not on this device. If you edit the word, its shape changes.`], [/^Je tekening is al echt 3D: (.+) (?:deel|delen) en (.+) vierhoeken, met kleuren en materialen\.$/, (a, b) => `Your drawing is already real 3D: ${a} part${a == 1 ? '' : 's'} and ${b.replace(/\./g, ',')} quads, with colors and materials.`],

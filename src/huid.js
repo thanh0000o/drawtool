@@ -4,7 +4,7 @@
 // o.vlak = { as: [R, U, N], c }: een gevulde vorm of een gat ligt in één vlak. De punten van o staan dan in de assen van dat vlak.
 // shortcut: penselen die dikker worden met de richting van je hand (lint, zwier) zien hier een rechte lijn, geef de richting mee als dat stoort
 const spiegelW = (T, k) => (v, d) => { const [x, y, z] = naarK(k, v); return vecK(k, [T.a * x + T.c * y + d * T.x, T.b * x + T.d * y + d * T.y, z]) }; // d = 1 voor een plek, 0 voor een richting
-const maal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], kruis3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], een3 = v => { const l = hyp(...v) || 1; return v.map(k => k / l) };
+const maal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; // kruis3 en een3 staan in engine.js
 function huidPad(stuk, stap, naar) { // glad pad met op elk punt p = plek, t = richting, n = omhoog, b = opzij, s = afstand vanaf het begin, r = druk
   let P = stuk.map(q => [...naar(q.slice(0, 3), 1), ...naar(q.slice(3, 6), 0), q[6] ?? 1]); P = smooth(resample(smooth(P, 2), stap), 3); let L = 0; for (let i = 1; i < P.length; i++) L += hyp(...[0, 1, 2].map(a => P[i][a] - P[i - 1][a]));
   if (L < stap / 2) { const p = P[0], n = een3(p.slice(3, 6)), t = een3(kruis3(Math.abs(n[1]) < .9 ? [0, 1, 0] : [1, 0, 0], n)); P = [-1, 1].map(k => p.map((v, a) => a < 3 ? v + t[a] * k * stap / 50 : v)) } // een tik

@@ -75,8 +75,12 @@ function pfWijzig(S, i, klaar_, beurt) { // S = de nieuwe plekken van de gekozen
   const oud = pfPlekken(), W = pfGroep(oud), O = pfBolVan(oud); if (!oud[i]) return; if (!klaar_) return pfToon(S, W, O); PF.c = S[i].c; const q = S[i], f = pfNaar(q); pfToon(S, W, O); PF.live.wacht = true;
   if (q.s != 'bol' && oud[i].s != 'bol' && (q.deel ?? oud[i].deel) == oud[i].deel) werk({ t: 'fotozet', sl: PF.sl, id: oud[i].deel, i: oud[i].i, vlak: { as: q.as, c: q.c }, foto: { w: f.w, h: f.h, d: f.d, z: q.z, s: q.s, r: Math.round(q.r) }, beurt }); else pfZend(S.map(q => ({ ...q, sl: PF.sl })), i, W, beurt);
 }
+let pfLeegt = false; async function pfLeeg(b) { // op een leeg blad wordt je foto zelf een dikke sticker met een witte rand
+  if (pfLeegt) return; pfLeegt = true; const m0 = PF.m, r0 = PF.r; try { PF.m = 60; PF.r = 0; const m = .6, w = m * Math.min(1, b.k) + .05, h = m * Math.min(1, 1 / b.k) + .05, L = b.P.flatMap((p, i) => { const q = b.P[(i + 1) % b.P.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) * 12) || 1; return Array.from({ length: n }, (_, j) => [((p[0] + (q[0] - p[0]) * j / n) * 2 - 1) * w, (1 - (p[1] + (q[1] - p[1]) * j / n) * 2) * h, 0, 1]) });
+    plaats([S_('rondlijn', 'blok', L, { vast: true, size: .12, kleur: '#ffffff' })]); await vraag('einden', { kant: KT }); naarModus('foto'); zetCam(); const p = delen[0], r = doek.getBoundingClientRect(); if (!p) return; const [x, y] = naarScherm(p.lo.map((v, a) => (v + p.hi[a]) / 2)); pfPlak({ clientX: x + r.left, clientY: y + r.top }) } finally { pfLeegt = false; PF.m = m0; PF.r = r0 }
+}
 function pfPlak(e) { // een tik op je figuur
-  const b = pfNu(); if (!delen.length) return meld('Teken eerst iets of kies een klare vorm. Daar plak je je foto op.'); if (!b) return meld('Open eerst een foto.'), $('pfopen').click(); const S = pfSpot(e, b); if (!S) { PF.sl = 0; return hernieuw() } if (!laagAan(S[0].laag)) return;
+  const b = pfNu(); if (!b) return meld('Open eerst een foto.'), $('pfopen').click(); if (!delen.length) return pfLeeg(b); const S = pfSpot(e, b); if (!S) { PF.sl = 0; return hernieuw() } if (!laagAan(S[0].laag)) return;
   if (!EIG.beelden?.[b.id]) { b.src = alsTekst(b.im); EIG.beelden[b.id] = b; stuurExtra(); pfRijUI() } /* in dezelfde bak, want een nieuw knipsel is geen stap om ongedaan te maken */ PF.sl = 0; PF.c = S[0].c; pfToon(S, null); PF.live.wacht = true; pfZend(S, 0, []);
 }
 function pfSpot(e, b) { const m = PF.m / 100, v = pfVlak(kijk3(), ...plek(e), m); if (!v) return null; const q = pfDraai({ ...v, m, r: PF.r, z: PF.z[PF.s] / 100, s: PF.s, b: b.id }, PF.r * Math.PI / 180); return kopieen().map(T => pfDoor(q, (v, d) => { const [x, y, z] = naarK(KT, v); return vecK(KT, [T.a * x + T.c * y + d * T.x, T.b * x + T.d * y + d * T.y, z]) })) }

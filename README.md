@@ -30,12 +30,15 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 
 ## What you can do
 
-- Draw with 148 brushes, from a plain round line to chrome, fur and see-through plastic, each with its own sliders
+- Draw with 173 brushes, from a plain round line to chrome, fur and see-through plastic, each with its own sliders
 - Make your own brush from something you drew or from a picture, in 2D or 3D
 - Draw with light: glowing eyes shine on the skin around them
 - Sketch a line, circle or triangle by hand and Kneed straightens it for you
 - Move the anchor points of a line, and snap or join line ends
 - Build a character: start with a ball, tap eyes, ears and fangs, or let Kneed make a monster for you
+- Mix your own face: the eyes of one, the nose or mouth of another
+- Save your own assets in a library, take them along as a file, or get them as a PNG without background
+- Select several things with a box and move, resize or color them together
 - Pull the handles of a shape to stretch it, with Shift from the middle
 - Move your shape in 3D with three arrows: X, Y and Z
 - Tap one piece of a ready-made shape, like the lips of a mouth, and move, resize or recolor only that piece
