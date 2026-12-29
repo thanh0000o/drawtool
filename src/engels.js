@@ -2228,6 +2228,7 @@ Baard|Beard
 Snor|Moustache
 Naad|Seam
 Lengte van de snavel|Beak length
+Hoe ver van het lijf|Distance from the body
 Schouderplaten|Shoulder plates
 Riem|Belt
 Mantel|Robe
