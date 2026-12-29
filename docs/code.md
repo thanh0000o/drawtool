@@ -62,6 +62,7 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `src/kneden.js` | het gereedschap Kneden en het directe voorproefje |
 | `src/rekken.js` | de acht blokjes rond een gekozen deel (Shift rekt vanuit het midden), de schuiven Breedte, Hoogte en Diepte, en de pijlen X, Y en Z in het 3D-beeld |
 | `src/effect.js` | de effecten rond je tekening: rand, gloed, schaduw en de vier andere |
+| `src/speel.js` | het effect Speelfiguurtje: je figuur in grote vlakken, driehoekjes of blokjes |
 | `src/lichten.js` | de lichten die Kneed zelf tekent, je eigen HDRI en je eigen achtergrondfoto |
 | `src/sfeer.js` | licht, look, effecten en achtergrond als rijen bij de lagen, hoe sterk een look is, terug na een instelling, en getallen typen bij een schuif |
 | `src/gloed.js` | wat gloeit: een zachte gloed eromheen, en tot acht lichtpunten die op de rest schijnen |
@@ -80,6 +81,9 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `src/model.js` | een 3D-model (GLB, OBJ, STL) lezen en er klei van maken, als stempel |
 | `src/kit.js` | personages: onderdelen in één maat, hele figuren, en wisselen met één tik |
 | `src/shots.js` | het voorbeeld en de camerastanden bij het opslaan |
+| `src/video.js` | de draaivideo: elk beeld apart maken, inpakken en het MP4-bestand schrijven |
+| `src/herhaal.js` | wat je koos herhalen in een rij, een raster of een cirkel |
+| `src/palet.js` | kleuren uit een foto halen |
 | `src/figuren.js` | meerdere figuren, elk met een eigen spiegellijn |
 | `src/stempel.js` | het rekenwerk achter eigen penselen |
 | `src/penmaken.js` | eigen penselen maken, bewaren en kiezen |
@@ -134,6 +138,8 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `test/vloei.js` | bij "Loopt over" gaan kleur en glans zonder sprong in elkaar over |
 | `test/leggen.js` | rij, krans, kader en patroon blijven netjes liggen, met elke vorm |
 | `test/effect.js` | gloed, rand, schaduw en de andere effecten rekenen juist |
+| `test/speel.js` | het speelfiguurtje rekent juist |
+| `test/herhaal.js` | herhalen, kleuren uit een foto, dpi in PNG en JPG, en het MP4-bestand |
 | `test/vormmaat.js` | een hele klare vorm groter, kleiner, verslepen, kopiëren en vastzetten |
 | `test/strepen.js` | geen strepen in de zachte schaduw van een naad, ook niet na rekken |
 | `test/instellen.js` | hoe sterk een look is, en terug en opnieuw in de goede volgorde door tekenen en instellen heen |

@@ -30,7 +30,7 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 
 ## What you can do
 
-- Draw with 177 brushes, from a plain round line to chrome, fur and see-through plastic, each with its own sliders
+- Draw with 188 brushes, from a plain round line to chrome, fur and see-through plastic, each with its own sliders
 - Make your own brush from something you drew or from a picture, in 2D or 3D
 - Draw with light: glowing eyes shine on the skin around them
 - Draw thin, clean 2D lines, and zoom in deep for small details
@@ -51,6 +51,8 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 - Stick a photo on your figure, like a real eye
 - Open a 3D model (GLB, OBJ or STL) and keep sculpting it
 - Join, cut out and line up shapes
+- Repeat any shape in a row, a grid or a circle
+- Get your colors from a photo
 - Open your own logo (SVG or PNG) and see it in 3D in every style
 - Draw straight onto your shape in the 3D view
 - Sculpt in plain clay first, then color it in with fills, a brush or a spray can
@@ -62,9 +64,11 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 - Work with layers and mirrors, and hide any layer or single line with its eye
 - Make several figures in one drawing, each with its own mirror line, and move them as a whole
 - Add a glow, outline or shadow
+- Turn a character into a toy from an old video game, or into folded paper
 - Light your drawing with studio lamps or an HDRI photo, also your own, or put it in a simple landscape
 - See your picture before you save it, with ready-made camera shots or your own
-- Export to OBJ, GLB, STL, PNG, SVG or a PDF postcard
+- Save a short video of your drawing turning around
+- Export to OBJ, GLB, STL, PNG, JPG (up to 8000 pixels), SVG or a PDF postcard
 
 ## Good to know
 

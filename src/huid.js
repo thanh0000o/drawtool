@@ -50,6 +50,11 @@ function verfOp(L, o, Ts, laag, stap) { // verf op de huid, de vorm blijft preci
       if (d < 0) { raak = true; r.c[i] = nw; if (w != nw && m <= nm) { r.c2[i] = w; r.cm[i] = m } else { r.c2[i] = n2; r.cm[i] = nm } if (r.vk) { r.vk[i] = u0 && u0[0].vk?.[u0[1]] || 0; r.vm[i] = u0 && u0[0].vm?.[u0[1]] || 0 } } else if (w != nw && m < r.cm[i]) { r.c2[i] = nw; r.cm[i] = m } }) }
     if (!raak) { geefTerug(); return mis() } return erbij(werkBij(r, p, box), p.rec, stap) });
 }
+function schmink(q, P, n) { // verf met een vorm: wat van het vel in P zit krijgt haar kleur, de vorm zelf blijft. n = de kant waar je op kijkt, de achterkant blijft schoon
+  const w = vak(q, P); if (!w) return null; const [o, t] = w, [a, b] = q.n, sl = a * b, f = q.f, cell = K.cell, ms = 32 / cell; let raak = false; for (let z = o[2]; z < t[2]; z++) for (let y = o[1]; y < t[1]; y++) { let i = ((z - q.o[2]) * b + y - q.o[1]) * a + o[0] - q.o[0], j = ((z - P.o[2]) * P.n[1] + y - P.o[1]) * P.n[0] + o[0] - P.o[0];
+    for (const e = i + t[0] - o[0]; i < e; i++, j++) { if (Math.abs(f[i]) > 4 * cell || i < sl || i >= f.length - sl || (f[i + 1] - f[i - 1]) * n[0] + (f[i + a] - f[i - a]) * n[1] + (f[i + sl] - f[i - sl]) * n[2] < 0) continue; const d = P.f[j], m = Math.min(255, Math.abs(d) * ms), oud = q.c[i], nw = P.c[j]; if (d < 0) { raak = true; q.c[i] = nw; if (oud != nw && m <= P.cm[j]) { q.c2[i] = oud; q.cm[i] = m } else { q.c2[i] = P.c2[j]; q.cm[i] = P.cm[j] } } else if (oud != nw && m < q.cm[i]) { q.c2[i] = nw; q.cm[i] = m } } }
+  return raak ? q : null;
+}
 function boor(p, o, Ts, stap) { // een gat dwars door deel p, in de richting waarin je keek
   const st = streekUit(o), m = kaarten(st), F = makeField(st, m), cell = K.cell, B = band(), nu = Math.ceil((m.u1 - m.u0) / cell) + 2, nv = Math.ceil((m.v1 - m.v0) / cell) + 2, E = new Float32Array(nu * nv); for (let j = 0, i = 0; j < nv; j++) for (let k = 0; k < nu; k++, i++) E[i] = F.kol(m.u0 + k * cell, m.v0 + j * cell) ? Math.min(F.e, B) : -B;
   const hele = vakVan(p), r = neemOver(p, p.o, p.o.map((v, a) => v + p.n[a]), hele), f = r.f, [a, b, c] = p.n; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; for (const T of Ts) { const naar = spiegelW(T, o.kant || 'voor'), [R, U] = o.vlak.as.map(v => naar(v, 0)), C = naar(o.vlak.c, 1), ux = R[0], vx = U[0];

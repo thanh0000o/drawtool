@@ -10,15 +10,17 @@ function metShot(s, fn) { // zet de camera even anders, maak het beeld en zet al
   try { anim = null; doel3 = 1; LK = 'voor'; Object.assign(V, { yaw: s.y, pitch: s.p, d3: s.l }); passen(true); licht(); vlakken(); return fn({ zoom: s.z, schuif: s.h }) } finally { Object.assign(V, oud); anim = a; doel3 = d; LK = lk; licht(); vlakken(); zetCam() }
 }
 const velF = () => shF == 'vel' && velMaat(), velPrecies = () => velF() && !SH && plat() && KT == 'voor';
-function maakBeeld(w, n, s = SH, f = velF() ? velMaat().py / velMaat().px : FORM[shF][1]) { // het plaatje dat je opslaat; het voorbeeld is hetzelfde, maar kleiner
-  return metShot(s, hoe => { const door = $('trans').checked, bg = door ? null : 1, schaduw = !door && $('schaduw').checked && !landAan() && !(fotoAan() && V.d3 < .5), vm = velMaat(), o = { bg, schaduw, beurten: n, ...hoe };
+function maakBeeld(w, n, s = SH, f = velF() ? velMaat().py / velMaat().px : FORM[shF][1], dicht) { // het plaatje dat je opslaat; het voorbeeld is hetzelfde, maar kleiner
+  return metShot(s, hoe => { const door = $('trans').checked && !dicht, bg = door ? null : 1, schaduw = !door && $('schaduw').checked && !landAan() && !(fotoAan() && V.d3 < .5), vm = velMaat(), o = { bg, schaduw, beurten: n, ...hoe };
     if (velPrecies() && s == SH && f != 1) return kiekje(w, Math.round(w * vm.py / vm.px), { ...o, heel: 1, marge: 0, vak: { lo: [-vm.w / 2, -vm.h / 2, 0], hi: [vm.w / 2, vm.h / 2, 0] } });
     if (!s && !f && bg && (landAan() || plaatAan())) return kiekje(w, Math.round(w * H_ / W_), { ...o, scherm: 1 });
     return kiekje(w, f ? Math.round(w * f) : 0, { ...o, marge: .05 }) });
 }
 const shOpen = () => $('dlg').open && !$('camrij').hidden && zichtbaar().length;
+const beeldBreed = () => velPrecies() ? velMaat().px : Math.round(Math.min($('px').value, 8000 * $('beeldv').width / $('beeldv').height)); // ook een hoog beeld wordt nooit langer dan 8000
+const beeldMaat = () => { const v = $('beeldv').height / $('beeldv').width, w = beeldBreed(), h = Math.round(w * v), cm = q => String(Math.round(q / $('dpi').value * 25.4) / 10).replace('.', ','); $('beeldm').textContent = `${w} × ${h} pixels, op papier ${cm(w)} × ${cm(h)} cm` };
 function shToon(snel) { // snel tijdens het slepen, daarna nog eens netjes
-  if (!shOpen()) return; clearTimeout(shT); const kaartje = !$$('.blad[data-b=kaart]')[0].hidden; if (kaartje) kaart(snel ? 1 : 6); else { const v = $('beeldv'), c = maakBeeld(velPrecies() ? 900 : 760, snel ? 1 : 12); v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0); v.classList.toggle('door', $('trans').checked); const w = velPrecies() ? velMaat().px : +$('px').value; $('beeldm').textContent = w + ' × ' + Math.round(w * c.height / c.width) + ' pixels' }
+  if (!shOpen()) return; clearTimeout(shT); if (vidOpen()) return vidVoor(); const kaartje = !$$('.blad[data-b=kaart]')[0].hidden; if (kaartje) kaart(snel ? 1 : 6); else { const v = $('beeldv'), c = maakBeeld(velPrecies() ? 900 : 760, snel ? 1 : 12); v.width = c.width; v.height = c.height; v.getContext('2d').drawImage(c, 0, 0); v.classList.toggle('door', $('trans').checked); beeldMaat() }
   if (snel) shT = setTimeout(shToon, 180);
 }
 function shUI() {
@@ -30,7 +32,8 @@ function shTegels() { // de rij shots, met je eigen tekening op elk tegeltje
   const nr = ++shRij, L = $$('#shots [data-s]'), stap = i => { if (nr != shRij || !shOpen() || !L[i]) return; if (shPak.size) return setTimeout(stap, 200, i); L[i].querySelector('canvas').getContext('2d').drawImage(maakBeeld(128, zwak ? 1 : 3, shVan(L[i].dataset.s), 1), 0, 0); setTimeout(stap, 16, i + 1) }; setTimeout(stap, 60, 0);
 }
 function shZet(k) { shK = k; if (k != 'eigen') SH = shVan(k); shUI(); shToon() }
-function shEigen() { if (!SH) { const h = plat() ? HOEK[KT] : [V.yaw, V.pitch]; SH = { y: h[0], p: klem(h[1], -1.5, 1.5), l: klem(V.d3, .6, 1.25), z: 1, h: [0, 0] } } shK = 'eigen' }
+const shNu = () => { const h = plat() ? HOEK[KT] : [V.yaw, V.pitch]; return { y: h[0], p: klem(h[1], -1.5, 1.5), l: klem(V.d3, .6, 1.25), z: 1, h: [0, 0] } }; // wat je nu ziet, als shot
+function shEigen() { SH ||= shNu(); shK = 'eigen' }
 const shZoom = z => { const oud = SH.z; SH.z = klem(z, .4, 6); SH.h = SH.h.map(v => v * SH.z / oud) }, shSchuif = (dx, dy, el) => { const r = el.getBoundingClientRect(); SH.h[0] = klem(SH.h[0] - dx / r.width * 2, -6, 6); SH.h[1] = klem(SH.h[1] + dy / r.height * 2, -6, 6) };
 const shPak = new Map(); // de vingers of de muis op het voorbeeld
 for (const el of [$('beeldv'), $('kaartv')]) {
@@ -45,4 +48,4 @@ $('formaat').innerHTML = Object.entries(FORM).map(([k, v]) => `<button data-f="$
 $('shots').onclick = e => { const w = e.target.closest('[data-w]')?.dataset.w, k = e.target.closest('[data-s]')?.dataset.s; if (w) { shMijn.splice(+w.slice(1), 1); LS.set('shots', shMijn); if (/^m/.test(shK)) shK = SH ? 'eigen' : 'nu'; shTegels() } else if (k) shZet(k) };
 $('shbij').onclick = () => { shMijn.push(structuredClone(SH)); LS.set('shots', shMijn); shK = 'm' + (shMijn.length - 1); shTegels(); $('shots').scrollLeft = 1e5 };
 $('shz').oninput = e => { shK = 'eigen'; shZoom(e.target.value / 100); shUI(); shVlug() }; $('shl').oninput = e => { shK = 'eigen'; SH.l = .5 + e.target.value / 100 * .75; shUI(); shVlug() };
-$('trans').onchange = () => shToon(); $('px').addEventListener('input', () => { const [, h, w] = $('beeldm').textContent.match(/^\d+/) ? [0, $('beeldv').height, $('beeldv').width] : [0, 1, 1]; $('beeldm').textContent = $('px').value + ' × ' + Math.round($('px').value * h / w) + ' pixels' });
+$('trans').onchange = () => shToon(); for (const i of ['px', 'dpi']) $(i).addEventListener('input', beeldMaat);

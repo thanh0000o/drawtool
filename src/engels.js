@@ -696,6 +696,12 @@ Shift strijkt glad.|Shift smooths.
 Sleep om te draaien.|Drag to rotate.
 Veeg over je vorm om er een laagje af te halen. Sleep ernaast om te draaien.|Swipe over your shape to take off a thin layer. Drag beside it to rotate.
 Teken op je vorm. Sleep ernaast om te draaien.|Draw on your shape. Drag beside it to rotate.
+Teken op je vorm of ernaast. Draai met de rechtermuisknop, twee vingers of de kubus.|Draw on your shape or beside it. Rotate with the right mouse button, two fingers or the cube.
+Je tekent nu naast je figuur. Draaien doe je met de rechtermuisknop, met twee vingers of met de kubus.|You are now drawing beside your figure. Rotate with the right mouse button, two fingers or the cube.
+Naast je figuur teken je nu ook. Draaien doe je met de rechtermuisknop, met twee vingers of met de kubus.|You can now draw beside your figure too. Rotate with the right mouse button, two fingers or the cube.
+Sleep naast je figuur om te draaien.|Drag beside your figure to rotate.
+Uit: sleep naast je figuur om te draaien|Off: drag beside your figure to rotate
+Ook naast je figuur tekenen|Draw beside your figure too
 Teken iets. Daarna draai je het rond.|Draw something. Then you can turn it around.
 Zet vast|Attach
 Inkleuren|Color it in
@@ -1105,6 +1111,8 @@ Touw|Rope
 Schubben|Scales
 Snoep|Candy
 Blokjes|Pixels
+Ruitjes|Harlequin
+Banen|Stripes
 Stekels|Spikes
 Bubbels|Bubbles
 Lasnaad|Weld
@@ -1522,7 +1530,6 @@ Filter|Filter
 Slang|Hose
 Mondstuk|Mouthpiece
 Pinlijf|Pin body
-Geweiarmen|Antler arms
 Spinnenpoten|Spider legs
 Bloot lijfje|Bare body
 Stekel|Spike
@@ -1547,7 +1554,6 @@ Bloempotje|Bowl cut kid
 Petje op|Cap on
 Gifkop|Poison head
 Eikop|Egg head kid
-Maskermonster|Mask monster
 Spuitverf past niet in een SVG. De rest staat erin.|Spray paint does not fit in an SVG. The rest is in it.
 Sleep een logo (svg of png), een 3D-model (glb, obj of stl) of een lettertype (ttf, otf, woff of woff2) in Kneed.|Drop a logo (svg or png), a 3D model (glb, obj or stl) or a font (ttf, otf, woff or woff2) into Kneed.
 Leg de vormen eerst over elkaar.|Put the shapes on top of each other first.
@@ -1694,8 +1700,499 @@ Kast|Case
 Hengsel|Handle
 Luidsprekers|Speakers
 Cassette|Cassette
+Een andere stand, telkens anders|Another pose, different every time
+Schuiven voor dit onderdeel, in het paneel links|Sliders for this part, in the panel on the left
+Verras me: een andere stand, telkens anders|Surprise me: another pose, different every time
+Aanpassen|Adjust
+Aardbei|Strawberry
+Wafel|Waffle
+Toast|Toast
+Spuitkunst|Airbrush art
+Spuitchroom|Airbrushed chrome
+Maliën|Chainmail
+Houtsnede|Woodcut
+Boetseerklei|Modeling clay
+Spijkerstof|Denim
+Lachende boogjes|Smiling arcs
+Ogen met ruitjes|Diamond eyes
+Ster en kruis|Star and cross
+Sluwe ogen|Sly eyes
+Boze ogen met borstels|Angry bristle eyes
+Slapende boogjes|Sleeping arcs
+Knipoog|Wink
+Halve manen|Half moons
+Drie ogen|Three eyes
+Krullijntjes|Squiggle eyes
+Rode scheve ogen|Red slanted eyes
+Dichtgeknepen ogen|Squeezed shut eyes
+Droevige hangogen|Sad droopy eyes
+Kattenmondje|Cat mouth
+Zigzaggrijns|Zigzag grin
+Griezelgrijns|Creepy grin
+Scheef mondje|Crooked mouth
+Pleister|Plaster
+Litteken|Scar
+Smeltende tranen|Melting tears
+Jokergrijns|Joker grin
+Genaaide lach|Stitched smile
+Lach met tong opzij|Smile with tongue out
+Bibbermondje|Wobbly mouth
+Joker|Joker
+Droevige nar|Sad jester
+Hand met zwaard|Hand with sword
+Hand met toverstok|Hand with wand
+Hand met narrenstok|Hand with jester stick
+Hand met fakkel|Hand with torch
+Hand met kelk|Hand with goblet
+Hand met toverdrank|Hand with potion
+Dolk|Dagger
+Strijdbijl|Battle axe
+Morgenster|Morning star
+Wapenschild|Crested shield
+Kelk|Goblet
+Schatkist|Treasure chest
+Kasteel|Castle
+Perkament|Parchment scroll
+Sleutel|Key
+Toverdrank|Potion
+Fakkel|Torch
+Banier|Banner
+Drakenei|Dragon egg
+Kandelaar|Candlestick
+Kristallen bol|Crystal ball
+Zandloper|Hourglass
+Toverboek|Spell book
+Theatermaskers|Theatre masks
+Jokerkaart|Joker card
+Dobbelstenen|Dice
+Zon met gezicht|Sun with a face
+Narrenstok|Jester stick
+Luit|Lute
+Zwaard in steen|Sword in stone
+Ogen, joker|Eyes, joker
+Wenkbrauwen, joker|Eyebrows, joker
+Neus, joker|Nose, joker
+Mond, joker|Mouth, joker
+Gezichtsvorm, joker|Face shape, joker
+Ogen, droevige nar|Eyes, sad jester
+Wenkbrauwen, droevige nar|Eyebrows, sad jester
+Neus, droevige nar|Nose, sad jester
+Mond, droevige nar|Mouth, sad jester
+Gezichtsvorm, droevige nar|Face shape, sad jester
+Kopstekels|Head spikes
+Buiklijf|Belly body
+Takarmen|Branch arms
+Tentakelarmen|Tentacle arms
+Krabscharen|Crab claws
+Inktvispoten|Octopus legs
+Drakenkop|Dragon head
+Hapbloem|Snapping flower
+Lampvis|Anglerfish
+Jokermuts|Jester hat
+Jokermuts met ruitjes|Diamond jester hat
+Jokermuts met banen|Striped jester hat
+Kap met lange staart|Hood with a long tail
+Ruitjeshoedje|Diamond hat
+Plooikraag|Ruffled collar
+Kraag met lobben|Scalloped collar
+Kraag met punten|Pointed collar
+Ruitjespak|Diamond suit
+Half-om-halfpak|Half and half suit
+Pofbroek met banen|Striped puffy trousers
+Half-om-halfbroek|Half and half trousers
+Krulschoenen|Curly shoes
+Krulschoenen met ruitjes|Diamond curly shoes
+Krulschoenen met dikke zool|Chunky curly shoes
+Vleermuisvleugels|Bat wings
+Duivelsstaart|Devil tail
+Jongleerballen|Juggling balls
+Hondenkop|Dog head
+Kattenkop|Cat head
+Konijnenkop|Rabbit head
+Kikkerkop|Frog head
+Toastkop|Toast head
+Puddingkop|Pudding head
+Meloenkop|Melon head
+IJsjeskop|Ice cream head
+Aardbeikop|Strawberry head
+Jurkje|Dress
+Stokbenen|Stick legs
+Staart met ringen|Ringed tail
+Donzen staartje|Fluffy tail
+Bot in de bek|Bone in the mouth
+Boos teken|Anger mark
+Glinsters|Sparkles
+Hartjes|Hearts
+Rookpluim|Smoke puff
+Zweetdruppels|Sweat drops
+Grote lepel|Big spoon
+Visje aan een lijn|Fish on a line
+Ridderhelm|Knight helmet
+Zwarte helm|Black helmet
+Vikinghelm|Viking helmet
+Tovenaarshoed|Wizard hat
+Heksenhoed|Witch hat
+Jonkvrouwhoed|Princess cone hat
+Maliënkap|Chainmail hood
+Zachte kap|Soft hood
+Kap met hoorns|Horned hood
+Halo|Halo
+Hoorntjes|Little horns
+Strik|Bow
+Lange baard|Long beard
+Krulsnor|Curly moustache
+Vikingbaard|Viking beard
+Oogmasker|Eye mask
+Pestmasker|Plague mask
+Doorzichtig vizier|Clear visor
+Harnas|Armour
+Wapenrok|Tabard
+Tovenaarsmantel|Wizard robe
+Baljurk|Ball gown
+Armen over elkaar|Crossed arms
+Beenplaten|Leg armour
+Spijkerbroek met lappen|Patched jeans
+Zakbroek|Baggy trousers
+IJzeren schoenen|Iron shoes
+Laarzen met omslag|Cuffed boots
+Luchtsneakers|Air sneakers
+Cape|Cape
+Pijlkoker|Quiver
+Gelrugzak|Gel backpack
+Riem met grote gesp|Belt with a big buckle
+Kogelriem|Bullet belt
+Rond schild|Round shield
+Ridderschild|Knight shield
+Toverstaf met steen|Staff with a gem
+Lantaarn|Lantern
+Groot zwaard|Big sword
+Kurkentrekkers|Corkscrew curls
+Stekelstaartjes|Spiky pigtails
+Bob met pony|Bob with a fringe
+Leeuwenmanen|Lion mane
+Glad met puntjes|Slick with points
+Haar voor je ogen|Hair over the eyes
+Twee vlechten|Two braids
+Palmhaar|Palm tree hair
+Bolletjes op steeltjes|Balls on stems
+Haar met konijnenoren|Hair with bunny ears
+Middenscheiding|Middle parting
+Druppelhaar|Drop hair
+Feesthoed|Party hat
+Monstermuts|Monster hat
+Kikkermuts|Frog hat
+Muts met oorflappen|Trapper hat
+Kap met stekels|Spiked hood
+Vlammenmuts|Flame hat
+Hartjesbril|Heart glasses
+Laserogen|Laser eyes
+Parka met bont|Parka with fur
+Knopenjas|Buttoned coat
+Rafelbroek|Frayed trousers
+Klauwlaarzen|Claw boots
+Koptelefoon om je nek|Headphones around the neck
+Ketting met hanger|Necklace with a pendant
+Duivelse nar|Devil jester
+Jongleur|Juggler
+Inktvisje|Little octopus
+Draakje|Little dragon
+Krab op stap|Crab on the go
+Boze hond|Angry dog
+Kat met lepel|Cat with a spoon
+Konijntje|Bunny
+Kikker|Frog
+Toastje|Little toast
+Pudding|Pudding
+Meloentje|Little melon
+Gevallen ijsje|Dropped ice cream
+Aardbeitje|Little strawberry
+Ridder|Knight
+Zwarte ridder|Black knight
+Schildknaap|Squire
+Viking|Viking
+Tovenaar|Wizard
+Heks|Witch
+Jonkvrouw|Lady
+Pestdokter|Plague doctor
+Engeltje|Little angel
+Duiveltje|Little devil
+Emo met pet|Emo with a cap
+Emo met pufjas|Emo with a puffer
+Stekelkop|Spikehead
+Skater met gelrugzak|Skater with a gel backpack
+Drieoog|Three eyes kid
+Laserkop|Laser head
+Krullenbol|Curly head
+Leeuwtje|Little lion
+Griezel met stekels|Spiky creep
+Griezel met flapmuts|Creep in a trapper hat
+Griezelclown|Creepy clown
+Middeleeuws|Medieval
+Dieren|Animals
+Kopje|Little head
+Mutsje|Little hat
+Belletjes|Bells
+Kraagje|Little collar
+Neusje|Little nose
+Schmink|Face paint
+Kussentje|Pad
+Kling|Blade
+Stootplaat|Crossguard
+Gevest|Hilt
+Bladen|Blades
+Beslag|Metal trim
+Punt|Point
+Schild|Shield
+Baan|Stripe
+Wijn|Wine
+Edelstenen|Gems
+Kist|Chest
+Slot|Lock
+Sleutelgat|Keyhole
+Munten|Coins
+Torens|Towers
+Muur|Wall
+Daken|Roofs
+Rollen|Rolls
+Zegel|Seal
+Drank|Liquid
+Schuim|Foam
+Kurk|Cork
+Doek|Cloth
+Stok|Stick
+Barst|Crack
+Kaarsen|Candles
+Zand|Sand
+Platen|Plates
+Spijlen|Bars
+Bladzijden|Pages
+Kaft|Cover
+Hoekjes|Corners
+Kaart|Card
+Knopje|Knob
+Klankkast|Body of the lute
+Voorkant|Front
+Klankgat|Sound hole
+Kam|Bridge
+Snaren|Strings
+Mos|Moss
+Steentje|Pebble
+Trek er een scherpe punt uit: een hoorn, een stekel, een slagtand. Hoe verder je sleept, hoe dunner.|Pull out a sharp tip: a horn, a spike, a tusk. The further you drag, the thinner it gets.
+Punt trekken|Pull a tip
+Speelfiguurtje|Game figure
+Grootte van de vlakken|Size of the faces
+Hoekig|Angular
+Geschilderde schaduw|Painted shadow
+Driehoekjes|Triangles
+Mondhoeken|Mouth corners
+Aantal borstels|Number of bristles
+Hoe groot|How big
+Hoeveel rondjes|Number of loops
+Aantal tanden|Number of teeth
+Hoe ver open|How far open
+Dikte van de lippen|Lip thickness
+Lengte van de tanden|Tooth length
+Hoe scherp|How sharp
+Hoe slordig|How messy
+Hoe schuin|Slant
+Hoe lang|How long
+Vlam|Flame
+Binnenvlam|Inner flame
+Droevig masker|Sad mask
+Blij masker|Happy mask
+Dreads|Dreads
+Lengte van de dreads|Dread length
+Dikte van de dreads|Dread thickness
+Aantal dreads|Number of dreads
+Aantal stekels|Number of spikes
+Lengte van de stekels|Spike length
+Dikte van de stekels|Spike thickness
+Riemen|Straps
+Filters|Filters
+Doppen|Caps
+Aantal blaadjes|Number of leaves
+Zuignapjes|Suckers
+Hoeveel krul|Curl
+Scharen|Claws
+Knieën|Knees
+Aantal poten|Number of legs
+Hoe hoog de knieën staan|Knee height
+Kraagblad|Collar leaf
+Lengte van de blaadjes|Leaf length
+Hengel|Fishing rod
+Lampje|Little lamp
+Vinnen|Fins
+Lengte van de hengel|Rod length
+Aantal krullen|Number of curls
+Koepel|Dome
+Aantal punten|Number of points
+Grootte van de belletjes|Bell size
+Grootte van de bel|Size of the bell
+Hoedje|Little hat
+Hoe hoog|How tall
+Hoe breed|How wide
+Aantal plooien|Number of folds
+Aantal lobben|Number of scallops
+Hoe lang de punten zijn|Point length
+Zoom|Hem
+Pofmouwen|Puffy sleeves
+Pompons|Pompoms
+Pofbroek|Puffy trousers
+Kousen|Stockings
+Hoe lang de neus is|Toe length
+Staart|Tail
+Ballen|Balls
+Aantal ballen|Number of balls
+Hoe dik|How thick
+Aantal ringen|Number of rings
+Kaak|Jaw
+Bekholte|Inside of the mouth
+Sproeten|Freckles
+Borstels|Bristles
+Breedte van de snuit|Snout width
+Hoe ver de wangen hangen|Cheek droop
+Lengte van de oren|Ear length
+Aantal strepen|Number of stripes
+Hoe slap het ene oor hangt|Droop of one ear
+Oogbollen|Eyeballs
+Grootte van de ogen|Eye size
+Boter|Butter
+Hoeveel boter|Amount of butter
+Saus|Sauce
+Room|Cream
+Kers|Cherry
+Aantal druppels|Number of drops
+Hoorntje|Cone
+Spikkels|Speckles
+Aantal spikkels|Number of speckles
+Jurk|Dress
+Aantal snorharen|Number of whiskers
+Hoe ver ze hangen|Droop
+Aantal|Number
+Lepel|Spoon
+Kom|Bowl
+Helm|Helmet
+Vizier|Visor
+Sleuven|Slits
+Bouten|Bolts
+Pluim|Plume
+Hoe ver het vizier dicht is|How far the visor is closed
+Lengte van de pluim|Plume length
+Kijkspleet|Eye slit
+Luchtgaatjes|Air holes
+Lengte van de hoorns|Horn length
+Neusplaat|Nose guard
+Klinknagels|Rivets
+Sterren|Stars
+Gesp|Buckle
+Sluier|Veil
+Baard|Beard
+Snor|Moustache
+Naad|Seam
+Lengte van de snavel|Beak length
+Schouderplaten|Shoulder plates
+Riem|Belt
+Mantel|Robe
+Knieplaten|Knee plates
+Lappen|Patches
+Steken|Stitches
+Riempjes|Little straps
+Lucht|Air
+Zilveren rand|Silver edge
+Speld|Brooch
+Koker|Quiver case
+Pijlen|Arrows
+Veren|Feathers
+Tasjes|Pouches
+Grootte van de gesp|Buckle size
+Aantal tasjes|Number of pouches
+Hulzen|Casings
+Aantal kogels|Number of bullets
+Kwarten|Quarters
+Staf|Staff
+Voorste lokken|Front locks
+Middelste lokken|Middle locks
+Achterste lokken|Back locks
+Achterhoofd|Back of the head
+Aantal lokken|Number of locks
+Hoe groot de puntjes|Size of the points
+Hoe diep de punt vooraan|Depth of the front point
+Vlechten|Braids
+Strikjes|Bows
+Pluimpjes|Tufts
+Elastiek|Hair tie
+Steeltjes|Stems
+Aantal bolletjes|Number of balls
+Hoe ver ze knikken|How far they bend
+Pompon|Pompom
+Kwastjes|Tassels
+Bek|Mouth
+Touwtjes|Strings
+Bont|Fur
+Knoopje|Button
+Rode vlammen|Red flames
+Gele vlammen|Yellow flames
+Aantal vlammen|Number of flames
+Shirt|Shirt
+Rafels|Frayed edges
+Kruisjes|Crosses
+Aantal knopen|Number of buttons
+Ridders, tovenaars en hun spullen: zwaarden, kasteel, schatkist. Elk stuk kun je apart aankiezen, verplaatsen en kleuren.|Knights, wizards and their things: swords, a castle, a treasure chest. You can select, move and color every piece on its own.
+Oud spelletje|Old video game
+Glad speelgoed|Smooth toy
+Gevouwen papier|Folded paper
+Hondenoren|Dog ears
+Kattenoren op je kop|Cat ears on your head
+Konijnenoren op je kop|Bunny ears on your head
+Berenoren|Bear ears
+Drakenoren|Dragon ears
+Mensenoren|Human ears
+Vissenvinnen|Fish fins
+Hondensnuit|Dog snout
+Berensnuit|Bear snout
+Drakenhoorns|Dragon horns
+Drakenkam|Dragon crest
+Borstels op je kop|Bristles on your head
+Krans van blaadjes|Petal wreath
+Lampje aan een hengel|Lamp on a rod
+Kikkerogen|Frog eyes
+Paddenstoelhoed|Mushroom cap
+Aardbeikroontje|Strawberry crown
+Saus met een kers|Sauce with a cherry
+Omgekeerd ijshoorntje|Upside-down ice cream cone
+Hoeden|Hats
+Oren, snuit|Ears, snout
+Video|Video
+Beweging|Movement
+Hele ronde|Full turn
+Heen en weer|Back and forth
+Lengte in seconden|Length in seconds
+Download MP4|Download MP4
+Stop|Stop
+Voorbeeld van je video|Preview of your video
+Het einde sluit aan op het begin, dus je video blijft mooi rondlopen. Met een shot hierboven kies je waar hij begint.|The end joins the start, so your video loops smoothly. Pick a shot above to choose where it begins.
+Deze browser kan geen video maken. Open Kneed in Chrome, Edge of Safari.|This browser cannot make a video. Open Kneed in Chrome, Edge or Safari.
+De video lukte niet. Probeer het nog eens, of kies een kortere video.|The video did not work. Try again, or pick a shorter one.
+Bestemd voor|Meant for
+Scherm, 72 dpi|Screen, 72 dpi
+Affiche, 150 dpi|Poster, 150 dpi
+Drukwerk, 300 dpi|Print, 300 dpi
+Fijn drukwerk, 600 dpi|Fine print, 600 dpi
+JPG|JPG
+Raster|Grid
+Naast elkaar|Side by side
+Onder elkaar|One below the other
+Grootte van de cirkel|Size of the circle
+Hoe ver rond|How far around
+Draait mee|Turns along
+Alles is samen gekozen. Bij Combineer maak je er met Samen één vorm van.|Everything is selected together. Under Combine, Merge turns it into one shape.
+Zet kopieën van wat je koos netjes naast elkaar of rond een middelpunt.|Puts copies of what you selected in a neat row or around a center.
+Kleuren uit een foto|Colors from a photo
+Kleuren uit je foto|Colors from your photo
+Dit plaatje kan ik niet openen. Probeer een JPG of PNG.|I cannot open this picture. Try a JPG or PNG.
 `.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
 const EN_R = [ // teksten met een getal of naam erin
+  [/^(\d+ × \d+) pixels, op papier (.+) cm$/, (a, b) => `${a} pixels, ${b.replace(/,/g, '.')} cm on paper`], [/^(\d+ × \d+) pixels, (\d+) seconden$/, (a, b) => `${a} pixels, ${b} seconds`], [/^Bezig: (\d+)%$/, a => `Working: ${a}%`],
   [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) vormen gekozen\. Bij Snij uit en Overlap telt welke vorm bovenaan ligt\.$/, a => a + ' shapes selected. For Cut out and Overlap it matters which shape is on top.'], [/^(\d+) dingen gekozen\. Sleep ze samen, of trek aan een hoek\.$/, a => a + ' things selected. Drag them together, or pull a corner.'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Figuur (\d+)$/i, a => 'Figure ' + a], [/^(.+) staat opzij\.$/, a => (naarEN(a) || a) + ' is set aside.'], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^(.+), (?:dikte|grootte) ([\d.]+?)(?:(, |\. )(.+))?$/, (a, b, c, d) => (naarEN(a) ?? a) + ', size ' + b + (d ? c + (naarEN(d) ?? d) : '')], [/^(?:Dikte|Grootte) ([\d.]+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
   [/^([\d.]+) vlakken$/, a => a.replace(/\./g, ',') + ' faces'], [/^(\d+) keer$/, a => a + ' times'], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
   [/^Ik leg (\d+) keer (.+) voor je klaar\.$/, (n, a) => 'Placing ' + n + ' times ' + naarEN(a) + '.'], [/^Ik maak dit voor je: (.+)\.$/, a => 'Making this for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],

@@ -3,6 +3,7 @@
 // Ik meet op de tekening zoals ze was vóór korrel en grove pixels, anders krijgt de rand trapjes.
 // shortcut: per laag kan nog niet, daarvoor moet elke laag apart getekend worden
 const FX = {
+  sp: ['Speelfiguurtje', '#6a5a86', { qv: ['Grootte van de vlakken', 5, 100, 25], qp: ['Grove pixels', 0, 100, 14], qk: ['Hoekig', 0, 100, 25], qs: ['Geschilderde schaduw', 0, 100, 45], qd: ['Driehoekjes', 0, 1, 0, 1] }], // kleur = die van de geschilderde schaduw. Dit is geen rand maar een ander net: zie speel.js
   o: ['Rand', '#ffffff', { od: ['Dikte', 2, 100, 25] }],
   g: ['Gloed', '#5a3cff', { gs: ['Sterkte', 5, 100, 40] }],
   z: ['Schaduw', '#16161a', { za: ['Afstand', 0, 100, 25], zz: ['Zachtheid', 0, 100, 15], zh: ['Richting', 0, 360, 45] }],
@@ -14,7 +15,7 @@ const FX = {
 const MENG = { '': ['Gewoon', ''], multiply: ['Donkerder', 'Wit in je tekening verdwijnt. Mooi op een lichte achtergrond.'], screen: ['Lichter', 'Zwart in je tekening verdwijnt. Mooi op een donkere achtergrond, op wit zie je niets.'], overlay: ['Meer contrast', 'Je tekening neemt de kleur van de achtergrond mee.'], luminosity: ['Kleur van achter', 'Alleen licht en donker blijven, de kleur komt van de achtergrond.'], difference: ['Omgekeerd', 'De kleuren keren om waar de achtergrond licht is.'] };
 // strippunten in meer kleuren: DL.sk zijn de kleuren na de eerste. Elke stip houdt haar kleur, ook als je zoomt of een beeld maakt
 const STIPN = 8, STIPK = ['#ffd23f', '#3ec6ff', '#7be04a', '#ff4fa3', '#5a3cff', '#ff8a1f', '#ffffff'], netStip = L => (Array.isArray(L) ? L : []).filter(c => /^#[0-9a-f]{6}$/i.test(c)).slice(0, STIPN - 1), stipKl = () => [DL.st || DL.uit?.st, ...DL.sk];
-const fxRond = () => Object.keys(FX).some(k => DL[k]);
+const fxRond = () => Object.keys(FX).some(k => k != 'sp' && DL[k]);
 function fxMaat(px) { // alle maten in pixels, met px pixels per eenheid. o, echo en druip stapelen op elkaar, x en y tellen naar rechts en naar onder
   const vec = (h, l) => [Math.cos(h / 57.2958) * l * px, Math.sin(h / 57.2958) * l * px], [x, y] = vec(DL.zh, DL.za / 200), [kx, ky] = vec(DL.kh, DL.kl / 100 * .9), dik = v => v / 100 * .16 * px;
   const o = DL.o ? dik(DL.od) : 0, ew = dik(DL.ed), es = dik(DL.es), e = DL.ec ? o + DL.en * (ew + es) : o, rd = DL.dr ? e + dik(DL.dd) : e;

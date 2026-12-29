@@ -4,6 +4,7 @@
 const GEREI = {
   trek: ['Trekken', 'M4 16c3 0 4-9 6-9s3 9 6 9M10 7V2M7.500 4.500 10 2l2.500 2.500', 'Pak een stuk vast en sleep het naar zijn plek.', 7],
   haak: ['Haak', 'M3 17c4 0 4-4 5-8s4-6 7-4 1 6-2 5', 'Trek er een hoorn of tentakel uit, zo lang en krom als je sleept.', 0],
+  punt: ['Punt trekken', 'M2.500 17c5-1 6.500-5 7.500-15 1 10 2.500 14 7.500 15M2.500 17h15', 'Trek er een scherpe punt uit: een hoorn, een stekel, een slagtand. Hoe verder je sleept, hoe dunner.', 0],
   duw: ['Duwen', 'M3 10h9M9 6.500 12.500 10 9 13.500M16 4v12', 'Veeg het opzij, zoals met je vinger door klei.', 0],
   rek: ['Rekken', 'M7 7h6v6H7zM5 10H1.500M15 10h3.500M3.500 8l-2 2 2 2M16.500 8l2 2-2 2', 'Maak een stuk langer in de richting waarin je sleept.', 6],
   draai: ['Draaien', 'M15.500 7A6.500 6.500 0 1 0 16.500 11M16 3v4h-4', 'Sleep naar links of rechts. Alles in de cirkel draait mee.', 1],
@@ -13,6 +14,7 @@ const GEREI = {
   glad: ['Glad', 'M2 13c2-6 4-6 5-3s3 3 4 1 3-3 7-3M2 17h16', 'Strijkt bobbels en scherpe randen zacht.', 5],
   plat: ['Plat', 'M2 14h16M4 14V8h12v6M7 5h6', 'Schaaft vlak wat uitsteekt, op de hoogte waar je begint.', 4],
 }, KD = { g: 'trek', r: 35, k: 50, z: 70, om: false, ...LS.get('kneed', {}) }; if (!GEREI[KD.g]) KD.g = 'trek';
+const puntStappen = (van, d, R, l, z, min) => { const L = Math.hypot(...d), S = []; for (let t = 0; t < 1;) { const u = (l + t * L) / (R * (.6 + z / 80)), r = Math.max(min, R * (u < 1 ? 1 - .8 * u : .2 * Math.exp(1.2 - 1.2 * u))), q = Math.min(1 - t, Math.max(r * .2, min * .5) / L); S.push({ c: van.map((v, a) => v + d[a] * t), d: d.map(v => v * q), R: r }); t += q } return S }; // zoals de haak, maar de cirkel krimpt terwijl je sleept. l = hoe ver je al sleepte
 const KR = [], KH = 512, kData = new Float32Array(KH * 16), kTex = new THREE.DataTexture(kData, 4, KH, THREE.RGBAFormat, THREE.FloatType), uKneed = { uKg: { value: 0 }, uKt: { value: kTex } }; kTex.minFilter = kTex.magFilter = THREE.NearestFilter; kTex.generateMipmaps = false; // KR = de grepen die nog niet helemaal uitgerekend zijn: die staan allemaal in een plaatje met getallen, zodat het scherm er honderden stapjes van kan tonen
 // rij 0 tot 7: per greep [soort, eerste stap, stappen, eerste kopie], [kopieën, bol, h, e], [midden, straal]. Daaronder de kopieën [drie assen] en de stappen [midden, straal], [richting, o], [k]
 const KNEED_GL = `
@@ -45,7 +47,7 @@ function kneedToon() {
   uKneed.uKg.value = n; if (n) kTex.needsUpdate = true;
 }
 function huidOp(o, s, L) { // waar raakt de straal vanuit o in richting s de huid? Eigen berekening: die van three.js is hier te traag voor elke muisbeweging. shortcut: rekent met de laatst uitgerekende vorm, dus zonder de greep die nog bezig is
-  let best = 1e9, uit = null; for (const p of L) { const G = deelG.get(p.id); if (!G) continue; const ox = o[0] - G.position.x, oy = o[1] - G.position.y, oz = o[2] - G.position.z; for (const m of G.children) { const b = m.geometry.boundingSphere, x = b.center.x - ox, y = b.center.y - oy, z = b.center.z - oz, t = x * s[0] + y * s[1] + z * s[2]; if (x * x + y * y + z * z - t * t > b.radius * b.radius || t + b.radius < 0 || t - b.radius > best) continue; const P = m.geometry.attributes.position.array, I = m.geometry.index.array;
+  let best = 1e9, uit = null; for (const p of L) { const G = deelG.get(p.id); if (!G) continue; const ox = o[0] - G.position.x, oy = o[1] - G.position.y, oz = o[2] - G.position.z; for (const m of G.children) { if (m.speel) continue; /* het net van het effect: kneden werkt op de echte vorm */ const b = m.geometry.boundingSphere, x = b.center.x - ox, y = b.center.y - oy, z = b.center.z - oz, t = x * s[0] + y * s[1] + z * s[2]; if (x * x + y * y + z * z - t * t > b.radius * b.radius || t + b.radius < 0 || t - b.radius > best) continue; const P = m.geometry.attributes.position.array, I = m.geometry.index.array;
     for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, ax = P[a], ay = P[a + 1], az = P[a + 2], ux = P[b] - ax, uy = P[b + 1] - ay, uz = P[b + 2] - az, vx = P[c] - ax, vy = P[c + 1] - ay, vz = P[c + 2] - az, hx = s[1] * vz - s[2] * vy, hy = s[2] * vx - s[0] * vz, hz = s[0] * vy - s[1] * vx, det = ux * hx + uy * hy + uz * hz; if (det <= 1e-14) continue; const wx = ox - ax, wy = oy - ay, wz = oz - az, u = wx * hx + wy * hy + wz * hz; if (u < 0 || u > det) continue; const qx = wy * uz - wz * uy, qy = wz * ux - wx * uz, qz = wx * uy - wy * ux, v = s[0] * qx + s[1] * qy + s[2] * qz; if (v < 0 || u + v > det) continue;
       const k = (vx * qx + vy * qy + vz * qz) / det; if (k > 0 && k < best) { best = k; const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(...n) || 1; uit = { laag: p.laag, deel: p.id, n: n.map(v => v / l) } } } } }
   if (uit) uit.p = o.map((v, i) => v + s[i] * best); return uit;
@@ -61,7 +63,7 @@ const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], kneedNu = () => 
 function kneedDruk(e) { // geeft false als er niets te kneden valt
   if (kneedNu()) return true; const H = kneedOp(e); if (H.laag == null) return false; const g = e.shiftKey ? 'glad' : KD.g, t = GEREI[g][3], om = KD.om != (e.ctrlKey || e.metaKey) && GEREI[g][4], schuift = t < 3 || t > 5, R = KD.r / 100 * (g == 'groef' ? .5 : 1), smal = g == 'groef';
   const m = kPlat() && schuift ? { kant: KT } : { as: H.as }; if (m.kant) H.p[2] = 0; const Ts = kPlat() ? kopieen() : kopieen().map(k => { const w = v => { const [u, h, n] = naarK(KT, v); return vecK(KT, [k.a * u + k.c * h, k.b * u + k.d * h, n]) }, as = H.as.map(w), s = vecK(KT, [k.x, k.y, 0]), o = as.map(a => dot3(a, s)); return { a: 1, b: 0, c: 0, d: 1, x: o[0], y: o[1], z: o[2], as } });
-  KR.push({ g, t, om, m, Ts, as: H.as, laag: H.laag, wijzer: e.pointerId, van: H.p, p: H.p, n: H.n, vlak: dot3(H.n, H.p) - R * .04, R, h: smal ? 0 : g == 'haak' ? .6 - KD.z / 330 : .7 * (1 - KD.z / 100), e: smal ? 3 : 1 + KD.z / 50, een: t == 1 || t > 5, wacht: [], weg: [], druk: druk(e), tijd: 0, beurt: ++kneedNr }); kneedStap(KR[KR.length - 1], 1); detailKlein(R); return true;
+  KR.push({ g, t, om, m, Ts, as: H.as, laag: H.laag, wijzer: e.pointerId, van: H.p, p: H.p, n: H.n, vlak: dot3(H.n, H.p) - R * .04, R, h: smal ? 0 : g == 'punt' ? .15 : g == 'haak' ? .6 - KD.z / 330 : .7 * (1 - KD.z / 100), e: smal ? 3 : g == 'punt' ? 1.6 : 1 + KD.z / 50, een: t == 1 || t > 5, wacht: [], weg: [], druk: druk(e), tijd: 0, beurt: ++kneedNr }); kneedStap(KR[KR.length - 1], 1); detailKlein(R); return true;
 } let kneedNr = 0;
 function kneedStap(G, keer) { // één tik van een gereedschap dat opbouwt
   if (G.een || G.t == 0) return; if (kPlat()) { const h = hoogte(G.p[0], G.p[1], zichtbaar().filter(p => p.laag == G.laag)); if (h > -1e8) G.p[2] = h } const k = KD.k / 50 * G.druk * keer, s = { t: G.t, c: G.p.slice(), R: G.R, h: G.h, e: G.e, k: 1 }, om = G.om ? -1 : 1, l = G.wacht[G.wacht.length - 1];
@@ -72,6 +74,7 @@ function kneedBeweeg(e) {
   const G = kneedNu(); if (G?.wijzer != e.pointerId) return; G.druk = druk(e, G.druk); let p; if (kPlat()) { const q = plek(e); p = [...q, G.p[2]] } else { const H = kneedOp(e, G.laag); p = G.t == 0 || G.een || !H.p ? (H.straal || kneedLijn(e))(G.p[2]) : H.p }
   const d = p.map((v, i) => v - G.p[i]), L = Math.hypot(...d), s = { t: G.t, c: G.van.slice(), R: G.R, h: G.h, e: G.e };
   if (G.een) { const D = p.map((v, i) => v - G.van[i]), l = Math.hypot(...D); G.p = p.slice(); G.p[2] = G.van[2]; if (l < .004) G.wacht = []; else G.wacht = [{ ...s, d: G.t == 1 ? [-D[0] / G.R * 1.6, 0, 0] : G.t == 6 ? D.map(v => v / l * Math.min(3, l / G.R)) : D }] }
+  else if (G.g == 'punt') { if (L < G.R * .02) return; for (const q of puntStappen(G.p, d, G.R, G.l || 0, KD.z, cel * 2.5)) G.wacht.push({ ...s, ...q }); G.l = (G.l || 0) + L; G.p = p }
   else if (G.t == 0) { if (L < G.R * .04) return; const n = Math.max(1, Math.ceil(L / (G.R * (G.g == 'haak' ? .16 : .28)))), f = G.g == 'duw' ? .2 + KD.k / 200 : 1; for (let i = 0; i < n; i++) G.wacht.push({ ...s, c: G.p.map((v, a) => v + d[a] * i / n), d: d.map(v => v / n * f) }); G.p = p }
   else { const w = G.R * .16, n = Math.floor(L / w), v = G.p; for (let i = 1; i <= Math.min(n, 40); i++) { G.p = v.map((x, a) => x + d[a] * i * w / L); kneedStap(G, 1) } }
   kneedStuur(G); kneedToon();
@@ -83,6 +86,6 @@ function kneedKlaar(nr) { if (nr) for (const G of KR) G.weg = G.weg.filter(w => 
 const kneedTik = nu => { const G = kneedNu(); if (G && !G.een && G.t && nu - G.tijd > 60) { kneedStap(G, .5); kneedStuur(G); kneedToon() } }, kneedMaat = f => { KD.r = Math.round(klem(KD.r * f + (f > 1 ? .5 : -.5), 4, 150)); kneedUI() };
 function kneedUI() {
   LS.set('kneed', KD); const g = GEREI[KD.g]; zet('gerei', 'g', KD.g); $('o_gerei').value = KD.om && g[4] || g[0]; $('gereiuitleg').textContent = g[2]; $('kneedoml').hidden = !g[4]; if (g[4]) $('kneedoml').firstChild.textContent = 'Andersom: ' + g[4].toLowerCase(); $('kneedom').checked = KD.om;
-  schuif_($('kneedmaten'), [['r', 'Grootte', 4, 150, KD.r], ...(g[3] == 1 || g[3] > 5 || KD.g == 'haak' ? [] : [['k', 'Kracht', 5, 100, KD.k]]), ...(KD.g == 'groef' ? [] : [['z', 'Zachte rand', 0, 100, KD.z]])], (k, v) => { KD[k] = v; LS.set('kneed', KD) });
+  schuif_($('kneedmaten'), [['r', 'Grootte', 4, 150, KD.r], ...(g[3] == 1 || g[3] > 5 || /haak|punt/.test(KD.g) ? [] : [['k', 'Kracht', 5, 100, KD.k]]), ...(KD.g == 'groef' ? [] : [['z', KD.g == 'punt' ? 'Lengte van de punt' : 'Zachte rand', 0, 100, KD.z]])], (k, v) => { KD[k] = v; LS.set('kneed', KD) });
 }
 $('gerei').innerHTML = Object.entries(GEREI).map(([k, [n, d]]) => `<button data-g="${k}"><svg class="i" viewBox="0 0 20 20"><path d="${d}"/></svg>${n}</button>`).join(''); groep('gerei', 'g', g => { KD.g = g; KD.om = false; kneedUI(); hint() }); $('kneedom').onchange = e => { KD.om = e.target.checked; kneedUI() };

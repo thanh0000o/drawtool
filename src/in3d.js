@@ -23,14 +23,15 @@ function opHuid(o, D) { // van een streek op het scherm naar een streek op de vo
   return { ...vast, pts: o.pts.map(naar), loops: o.loops?.map(L => L.map(naar)), vlak: { as: [R, U, N], c: c.map((v, i) => v + N[i] * til) } };
 }
 function begin3(e) { // geeft false als je naast je vorm drukt: dan draait het beeld
-  if (streek) return true; const q = plek(e), D = kijk3(), h = raak3(D, ...q); if (!h && zichtbaar().length && !naastVorm()) return false; D.z = h ? dot3(h.p, D.as[2]) : dot3(D.t, D.as[2]);
+  if (streek) return true; const q = plek(e), D = kijk3(), h = raak3(D, ...q); if (!h && zichtbaar().length && !naastVorm() && !inLucht()) return false; if (h) begin3.p = h.p; else if (doel3 > .5 && zichtbaar().length && !LS.get('luchtgezegd')) { LS.set('luchtgezegd', 1); meld('Je tekent nu naast je figuur. Draaien doe je met de rechtermuisknop, met twee vingers of met de kubus.') } D.z = dot3(h?.p || zichtbaar().length && begin3.p || D.t, D.as[2]); // in de lucht teken je even diep als waar je het laatst op je figuur tekende
   if (pipet || e.altKey) { if (h) pik(q, h.p); return true } if (T.gom && !delen.length) return meld('Er is nog niets om te gommen.'), true; if (!T.verf && !laagAan(T.laag)) return meld('Deze laag staat uit. Zet ze aan om erop te tekenen.'), true;
   if (T.verf) { if (T.verf == 'vul') return h ? (vulHier(h), true) : false; D.laag = h?.laag; return D }
   if (T.gom || /druk|snij/.test(T.stapel)) { if (h && h.laag != T.laag) return meld(`Dit ligt op ${T.lagen.find(l => l.id == h.laag)?.n}. Tik die laag aan om er iets uit te halen.`), true; D.laag = T.laag } return D;
 }
 const naastVorm = () => T.verf && T.verf != 'vul' && doel3 < .5; // plat mag je kwast naast je vorm beginnen, daar valt niets te draaien
+let NAASTAAN = LS.get('lucht', true); const luchtKan = () => doel3 > .5 && T.modus == 'teken' && !T.verf && !T.gom && !/druk|snij/.test(T.stapel) && delen.length > 0, inLucht = () => NAASTAAN && luchtKan() && !pipet; // naast je figuur: verder tekenen, of het beeld draaien
 let zweef3 = 0; function wijs3(e) { // laat vooraf zien of je tekent of draait
-  if (!opVorm() || P.size || e.pointerType == 'touch' || T.modus != 'teken' && T.modus != 'kneed') return; const nu = performance.now(); if (nu - zweef3 < 30) return; zweef3 = nu; const raakt = !zichtbaar().length || naastVorm() || raak3(kijk3(), ...plek(e)); doek.style.cursor = raakt ? pipet ? 'copy' : 'crosshair' : doel3 > .5 ? 'grab' : 'default'; wijs3.mis = !raakt; if (!raakt) geenRing();
+  if (!opVorm() || P.size || e.pointerType == 'touch' || T.modus != 'teken' && T.modus != 'kneed') return; const nu = performance.now(); if (nu - zweef3 < 30) return; zweef3 = nu; const raakt = !zichtbaar().length || naastVorm() || inLucht() || raak3(kijk3(), ...plek(e)); doek.style.cursor = raakt ? pipet ? 'copy' : 'crosshair' : doel3 > .5 ? 'grab' : 'default'; wijs3.mis = !raakt; if (!raakt) geenRing();
 }
 // ---------- de ring op de huid: zo zie je waar je penseel landt ----------
 function gidsRing(p, n, r, N, V) { // N punten rond p die op de huid liggen, met dezelfde afstand r als je penseel. V = de rasters met hoekpunten in de buurt: [getallen, plaats]. Eén keer erdoor is genoeg, een straal per punt was hier veel te traag
