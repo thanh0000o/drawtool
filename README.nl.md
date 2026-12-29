@@ -30,15 +30,17 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 
 ## Wat je ermee kunt
 
-- Tekenen met 177 penselen, van een gewone ronde lijn tot chroom, vacht en doorzichtig plastic, elk met eigen schuiven
+- Tekenen met 200 penselen, van een gewone ronde lijn tot chroom, vacht, jade en porselein, elk met eigen schuiven
 - Je eigen penseel maken van iets dat je tekende of van een plaatje, in 2D of 3D
 - Het materiaal van een hele laag veranderen: glans, metaal, doorzichtig, gloed, fluweel en meer
+- Je eigen licht bewaren, sterretjes zetten waar jij wilt, en alles van licht en achtergrond in één tik uitzetten
 - Tekenen met licht: gloeiende ogen schijnen op de huid eromheen
 - Dunne, strakke 2D-lijnen tekenen, en diep inzoomen voor kleine details
 - Een foto in lijnen veranderen en er verder op tekenen
 - Een lijn, cirkel of driehoek uit de losse hand schetsen, Kneed trekt ze recht
 - De ankerpunten van een lijn verslepen, en uiteinden aan elkaar klikken of verbinden
 - Een heel personage kiezen en met één tik het haar, de trui, de broek of de schoenen wisselen
+- Je personage laten zitten, lopen, dansen of vliegen: 24 houdingen, en alles wat het draagt gaat mee
 - Een hand aantikken en je personage steekt zijn eigen arm op, met een vredesteken, een microfoon, een spuitbus of een sigaret
 - Een personage maken: begin met een bol, tik ogen, oren en slagtanden aan, of laat Kneed een monster voor je maken
 - Een gezicht zelf samenstellen: de ogen van het ene, de neus of mond van het andere
@@ -52,6 +54,9 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 - Een foto op je figuur plakken, zoals een echt oog
 - Een 3D-model openen (GLB, OBJ of STL) en het verder kneden
 - Vormen samenvoegen, uitsnijden en uitlijnen
+- Hele figuren in elkaar laten smelten, en met één schuif kiezen hoe zacht de overgang is
+- Elke vorm herhalen in een rij, een raster of een cirkel
+- Je kleuren uit een foto halen
 - Je eigen logo openen (SVG of PNG) en het in 3D zien in elke stijl
 - Rechtstreeks op je vorm tekenen in het 3D-beeld
 - Eerst boetseren in gewone klei en daarna inkleuren met verf, een kwast of een spuitbus
@@ -59,12 +64,14 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 - Kneden wat je tekende: trekken, duwen, draaien, opblazen, gladmaken
 - Een woord in 3D zetten in veertien stijlen, ook met je eigen lettertypes, of gewone tekst voor een poster
 - Woorden en tekeningen buigen met vijftien warpvormen
-- Werken met lagen en spiegels, en elke laag of losse lijn even verbergen met haar oogje
+- Werken met lagen en spiegels, van elke vorm een klein plaatje zien in de lijst, en elke laag of losse lijn even verbergen met haar oogje
 - Meerdere figuren in één tekening maken, elk met een eigen spiegellijn, en ze in hun geheel verplaatsen
 - Een gloed, rand of schaduw toevoegen
+- Van een personage een speeltje uit een oud computerspel maken, of gevouwen papier
 - Je tekening belichten met studiolampen of een HDRI-foto, ook een eigen, of ze in een eenvoudig landschap zetten
 - Je beeld eerst bekijken voor je het opslaat, met klare camerastanden of een eigen stand
-- Exporteren naar OBJ, GLB, STL, PNG, SVG of een postkaart in PDF
+- Een korte video bewaren waarin je tekening ronddraait
+- Exporteren naar OBJ, GLB, STL, PNG, JPG (tot 8000 pixels), SVG of een postkaart in PDF
 
 ## Goed om te weten
 

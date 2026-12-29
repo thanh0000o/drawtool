@@ -84,11 +84,16 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `src/video.js` | de draaivideo: elk beeld apart maken, inpakken en het MP4-bestand schrijven |
 | `src/herhaal.js` | wat je koos herhalen in een rij, een raster of een cirkel |
 | `src/palet.js` | kleuren uit een foto halen |
+| `src/tabs.js` | de tabs in het paneel: per gereedschap welke secties samen op een tab staan |
 | `src/figuren.js` | meerdere figuren, elk met een eigen spiegellijn |
 | `src/stempel.js` | het rekenwerk achter eigen penselen |
 | `src/penmaken.js` | eigen penselen maken, bewaren en kiezen |
 | `src/kijken.js` | de kubus om van kant te wisselen en de spiegellijn die je versleept |
 | `src/materiaal.js` | het materiaal van een laag: twaalf klare materialen en de schuiven |
+| `src/gewricht.js` | het geraamte van een figuur: waar de gewrichten zitten en hoe elke lijn meebuigt. Elke lijn onthoudt hoe ze was toen het figuur recht stond |
+| `src/houding.js` | de lijst met houdingen en het paneel om er een te kiezen |
+| `src/ster.js` | sterretjes die je zelf zet |
+| `src/mijnlicht.js` | je eigen licht bewaren en weer kiezen |
 | `src/vervorm.js` | het rekenwerk achter het kneden |
 | `tools/proef.py` | opent Kneed op je eigen computer en bewaart elke tekening ook in de map `kopie` |
 | `src/engels.js` | elke tekst als Nederlands\|Engels, en de taalknop |
@@ -121,6 +126,8 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `test/toeval.js` | willekeurige stappen door elkaar, na elke stap moet alles nog kloppen. `node test/toeval.js 0 10` doet tien reeksen |
 | `test/inkleur.js` | inkleuren houdt het materiaal, en de gom brengt terug wat eronder zat |
 | `test/materiaal.js` | materiaal per laag: veilig uit een bestand, en mee in OBJ en GLB |
+| `test/houding.js` | elk figuur in elke houding: voeten op de vloer, niets los, en eigen strepen blijven hangen |
+| `test/beeldlook.js` | de punten van een look zijn op je bewaarde beeld even groot als op het scherm |
 | `test/huid.js` | een streek rond een bol is overal even dik, verf laat de vorm met rust, een vorm vastzetten, klei en Vul |
 | `test/rek.js` | een gerekte vorm heeft de juiste maat, de overkant blijft staan, ze blijft scherp en terug is exact |
 | `test/kneden.js` | elk kneedgereedschap: vorm klopt, net blijft gesloten, terug is exact |
@@ -139,6 +146,8 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `test/leggen.js` | rij, krans, kader en patroon blijven netjes liggen, met elke vorm |
 | `test/effect.js` | gloed, rand, schaduw en de andere effecten rekenen juist |
 | `test/speel.js` | het speelfiguurtje rekent juist |
+| `test/tabs.js` | elke sectie van het paneel staat op precies één tab |
+| `test/stroop.js` | hoe zachter je smelt, hoe dikker de overgang, glad en met de juiste kleuren, en binnen één figuur smelt er niets dat niet hoort |
 | `test/herhaal.js` | herhalen, kleuren uit een foto, dpi in PNG en JPG, en het MP4-bestand |
 | `test/vormmaat.js` | een hele klare vorm groter, kleiner, verslepen, kopiëren en vastzetten |
 | `test/strepen.js` | geen strepen in de zachte schaduw van een naad, ook niet na rekken |

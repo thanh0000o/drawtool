@@ -1,6 +1,7 @@
 // ---------- korrel en oud beeld: papier, korrel en weefsel liggen als dunne vellen over het hele blad, de rest is een laatste ronde over de tekening ----------
 // de getallen komen van opgemeten voorbeelden: drukwerk heeft zwart rond 30 en wit rond 190, met een weefsel van 2 punten op een beeld van 900 hoog; een oud scherm heeft een korrel van 3 à 4 punten en te harde randen
-const korrelS = (w, h) => Math.min(w, h) / 900, vervaagd = () => `rgba(120,103,74,${DL.r.fd / 100 * .33})`; // één egale laag trekt zwart omhoog en wit omlaag
+// korrelS: hoe groot een punt is op een beeld van w bij h. Ze is even groot tegenover je tekening als op het scherm wanneer alles in beeld staat, ook op een smal en hoog beeld
+const korrelS = (w, h) => Math.min(W_, H_) / 900 * Math.max(w / W_, h / H_), vervaagd = () => `rgba(120,103,74,${DL.r.fd / 100 * .33})`; // één egale laag trekt zwart omhoog en wit omlaag
 function korrelVel(wat, s) { // een tegel die aan alle kanten doorloopt: 'korrel' of 'weefsel'
   const c = document.createElement('canvas'), x = c.getContext('2d'), rij = n => Float32Array.from({ length: n }, () => Math.random()), klok = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
   const d = wat == 'weefsel' ? Math.max(1, Math.round(1.1 * s)) : Math.max(1, DL.r.kw * s), n = wat == 'weefsel' ? 2 * Math.round(256 / d) : Math.round(512 / d), N = c.width = c.height = Math.round(n * d), I = x.createImageData(N, N), D = I.data;

@@ -30,14 +30,16 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 
 ## What you can do
 
-- Draw with 188 brushes, from a plain round line to chrome, fur and see-through plastic, each with its own sliders
+- Draw with 200 brushes, from a plain round line to chrome, fur, jade and porcelain, each with its own sliders
 - Make your own brush from something you drew or from a picture, in 2D or 3D
+- Save your own light, place sparkles where you want, and switch off all light and background with one tap
 - Draw with light: glowing eyes shine on the skin around them
 - Draw thin, clean 2D lines, and zoom in deep for small details
 - Turn a photo into lines and keep drawing on it
 - Sketch a line, circle or triangle by hand and Kneed straightens it for you
 - Move the anchor points of a line, and snap or join line ends
 - Pick a whole character and swap the hair, sweater, pants or shoes with one tap
+- Let your character sit, walk, dance or fly: 24 poses, and everything it wears comes along
 - Tap a hand and your character raises its own arm, with a peace sign, a mic, a spray can or a cigarette
 - Build a character: start with a ball, tap eyes, ears and fangs, or let Kneed make a monster for you
 - Mix your own face: the eyes of one, the nose or mouth of another
@@ -51,6 +53,7 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 - Stick a photo on your figure, like a real eye
 - Open a 3D model (GLB, OBJ or STL) and keep sculpting it
 - Join, cut out and line up shapes
+- Melt whole figures into each other, and choose with one slider how soft the join is
 - Repeat any shape in a row, a grid or a circle
 - Get your colors from a photo
 - Open your own logo (SVG or PNG) and see it in 3D in every style
@@ -61,7 +64,7 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 - Sculpt what you drew: grab, push, twist, inflate, smooth
 - Turn a word into 3D in fourteen styles, also with your own fonts, or set plain text for a poster
 - Bend words and drawings with fifteen warp shapes
-- Work with layers and mirrors, and hide any layer or single line with its eye
+- Work with layers and mirrors, see a small picture of every shape in the list, and hide any layer or single line with its eye
 - Make several figures in one drawing, each with its own mirror line, and move them as a whole
 - Add a glow, outline or shadow
 - Turn a character into a toy from an old video game, or into folded paper

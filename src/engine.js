@@ -187,6 +187,18 @@ const BR = {
   chocolade: { naam: 'Chocolade', vorm: 'rond', plak: .14, tint: 'choco', mat: [0, .34, 0, 0], kleur: '#6b3520', set: { size: .14, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .005 } },
   kaas: { naam: 'Kaas', vorm: 'rond', plak: .3, strooi: 'kaas', gat: 1, mat: [0, .38, 0, 0], kleur: '#ffc526', set: { size: .13, bol: 1, chaos: .05, rand: 0, deuk: .05, k: .02 } },
   honing: { naam: 'Honing', vorm: 'rond', web: 'druip', mat: [0, .04, 0, 33], kleur: '#e58a00', set: { size: .06, bol: 1, chaos: .25, rand: 0, deuk: 0, k: .06, tussen: 1.2, lang: .9 } },
+  porselein: { naam: 'Porselein', vorm: 'rond', mat: [0, .12, 0, 48], kleur: '#7fb2d9', set: { size: .1, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .035 } },
+  delfts: { naam: 'Delfts blauw', vorm: 'rond', mat: [0, .12, 0, 49], kleur: '#1b3f9c', set: { size: .13, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .035 } },
+  goudbarst: { naam: 'Gouden barsten', vorm: 'rond', mat: [0, .12, 0, 50], kleur: '#f6f2ec', set: { size: .13, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .035 } },
+  jade: { naam: 'Jadeglas', vorm: 'rond', mat: [0, .16, .8, 51], kleur: '#1c9a50', set: { size: .11, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .045 } },
+  zeeglas: { naam: 'Zeeglas', vorm: 'rond', mat: [0, .24, 0, 51], kleur: '#0f8f86', set: { size: .1, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .045 } },
+  vloeiglas: { naam: 'Vloeibaar glas', vorm: 'rond', mat: [0, .05, 0, 53], kleur: '#b4ccff', set: { size: .1, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .04 } },
+  regenboogbel: { naam: 'Regenboogbel', vorm: 'rond', mat: [0, .04, 0, 54], kleur: '#d9f3ff', set: { size: .13, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .04 } },
+  lichtrubber: { naam: 'Lichtrubber', vorm: 'rond', mat: [0, .46, 0, 52], kleur: '#4a22f2', set: { size: .1, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .045 } },
+  gloeiwas: { naam: 'Gloeiwas', vorm: 'rond', mat: [0, .6, 0, 55], kleur: '#e01212', set: { size: .14, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .03 } },
+  latex: { naam: 'Latex', vorm: 'rond', mat: [0, .42, 0, 57], kleur: '#1b1626', set: { size: .13, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .02 } },
+  satijnmarmer: { naam: 'Satijnmarmer', vorm: 'rond', mat: [.25, .34, 0, 56], kleur: '#a65ec2', set: { size: .09, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .045 } },
+  zijdemetaal: { naam: 'Zijdemetaal', vorm: 'rond', mat: [.5, .3, 0, 58], kleur: '#8a8cf0', set: { size: .08, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .03 } },
   aardbei: { naam: 'Aardbei', vorm: 'rond', mat: [0, .22, .9, 47], kleur: '#e5203a', set: { size: .13, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .03 } },
   wafel: { naam: 'Wafel', vorm: 'rond', plak: .2, tint: 'wafel', twee: 1, mat: [0, .6, .3, 0], kleur: '#e9a850', kleur2: '#a85a1c', set: { size: .13, bol: 1, chaos: 0, rand: 0, deuk: 0, k: .006 } },
   toast: { naam: 'Toast', vorm: 'rond', plak: .34, tint: 'toast', zacht: 1, twee: 1, mat: [0, .85, .38, 5], kleur: '#f6dca4', kleur2: '#8a4a1c', set: { size: .13, bol: 1, chaos: .1, rand: 0, deuk: 0, k: .02 } },
@@ -255,7 +267,7 @@ function kleurM({ kd = 0, kk = 100 } = {}) { // draai de kleur en maak haar fell
 }
 function laagMat(id, m) { // shortcut: parelmoer, was, lichte rand en reliëf bestaan niet in OBJ en GLB, die zie je alleen in Kneed
   const a = K.mats[id], key = id + JSON.stringify(m); if (K.matKey[key] == null) { const C = kleurM(m), lin = [0, 1, 2].map(i => Math.max(0, Math.min(1, a.lin[0] * C[i * 3] + a.lin[1] * C[i * 3 + 1] + a.lin[2] * C[i * 3 + 2]))), v = k => (m[k] || 0) / 100, g = v('gl'), hex = '#' + lin.map(c => Math.round((c <= .0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - .055) * 255).toString(16).padStart(2, '0')).join('');
-    K.matKey[key] = K.mats.push({ ...a, hex, lin, rough: g > 0 ? a.rough + (.03 - a.rough) * g : a.rough + (1 - a.rough) * -g, metal: a.metal + (1 - a.metal) * v('me'), dz: v('dz'), gd: v('gd'), lk: v('lk'), nr: K.mats.length }) - 1 } return K.matKey[key];
+    K.matKey[key] = K.mats.push({ ...a, hex, lin, rough: g > 0 ? a.rough + (.03 - a.rough) * g : a.rough + (1 - a.rough) * -g, metal: a.metal + (1 - a.metal) * v('me'), dz: v('dz'), gd: v('gd'), lk: Math.max(v('lk'), +!!m.gz), nr: K.mats.length }) - 1 } return K.matKey[key];
 }
 function matId(hex, m) { const key = hex + m.join('_'); if (K.matKey[key] == null) K.matKey[key] = K.mats.push({ hex, m, metal: m[0], rough: m[1], stijl: m[3], lin: rgb(hex).map(lin) }) - 1; return K.matKey[key] }
 
@@ -471,7 +483,7 @@ const kreukels = (a, q, zd, breed) => { // plooitjes dwars op een naad: a = hoe 
   const n = Math.floor(a); let u = 0; for (let i = n - 1; i <= n + 1; i++) { const h = h3(i, zd, 11), l = .3 + .65 * h * h, c = i + .5 + .7 * (h3(i, zd, 23) - .5) + .6 * q * (h3(i, zd, 31) - .5), d = (a - c) / (breed * (1 + .9 * q / l)); if (q < l && d < 3 && d > -3) { const w = 1 - q / l; u += (1.35 * Math.exp(-d * d) - .35) * Math.exp(-d * d * .35) * w * w * (.4 + .6 * h3(i, zd, 47)) } } return u };
 // Een draaischijf: de lijn is de as en haar dikte het profiel. Zo is een fles of een kegel overal echt rond, met een vlakke onderkant. Geeft de afstand op elke plek, of niets als de lijn niet recht is
 function draaiVeld(P, size, cell, M) {
-  const a = P[0], b = P[P.length - 1], d0 = [0, 1, 2].map(i => (b[i] || 0) - (a[i] || 0)), L = hyp(...d0); if (!(L > cell * 2)) return null; const d = d0.map(v => v / L); let V = [];
+  const a = P[0], b = P[P.length - 1], d0 = [0, 1, 2].map(i => (b[i] || 0) - (a[i] || 0)), L = hyp(...d0); if (!(L > cell * .5)) return null; const d = d0.map(v => v / L); let V = [];
   for (const p of P) { const w = [0, 1, 2].map(i => (p[i] || 0) - (a[i] || 0)), t = w[0] * d[0] + w[1] * d[1] + w[2] * d[2]; if (hyp(...w.map((v, i) => v - t * d[i])) > L * .02) return null; V.push([t, Math.max(cell * .5, size * (p[3] ?? 1))]) }
   V = [[V[0][0], 0], ...V, [V[V.length - 1][0], 0]]; const b_ = size * .13; V = V.flatMap((q, i) => { if (!i || i == V.length - 1) return [q]; const o = V[i - 1], n = V[i + 1], x = [o[0] - q[0], o[1] - q[1]], y = [n[0] - q[0], n[1] - q[1]], lx = hyp(...x), ly = hyp(...y); if (!lx || !ly) return [q]; const flauw = (x[0] * y[0] + x[1] * y[1]) / lx / ly < -.8, u = Math.min(flauw ? 9 : b_, lx * .48), v = Math.min(flauw ? 9 : b_, ly * .48); return [0, .25, .5, .75, 1].map(k => [0, 1].map(j => q[j] + x[j] / lx * u * (1 - k) ** 2 + y[j] / ly * v * k * k)) }); // scherpe hoeken krijgen een rond kantje
   const R = Math.max(...V.map(q => q[1])), g = cell, w = Math.ceil((L + 2 * M) / g) + 3, h = Math.ceil((R + M) / g) + 3, D = new Float32Array(w * h), N = V.length - 1;
@@ -974,7 +986,9 @@ function sample(p, x, y, z) { // wereldpunt, trilineair
 }
 function xform(p, M, s, c, S = [1, 1, 1]) { // draai (M, kolommen) en schaal rond punt c; S rekt per as
   const cell = K.cell, lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], ap = v => [0, 1, 2].map(i => (M[0][i] * v[0] + M[1][i] * v[1] + M[2][i] * v[2]) * s * S[i] + c[i]), sm = s * Math.min(1, ...S);
-  for (let k = 0; k < 8; k++) { const q = ap([0, 1, 2].map(a => (p.o[a] + (k >> a & 1) * (p.n[a] - 1)) * cell - c[a])); q.forEach((v, a) => { lo[a] = Math.min(lo[a], v); hi[a] = Math.max(hi[a], v) }) }
+  { const [a, b, e] = p.n, F = p.f, leeg = band() * .999, q0 = ap(p.o.map((v, i) => v * cell - c[i])), D = [0, 1, 2].map(i => M.map(m => m[i] * s * S[i] * cell)); let i = 0, iets = 0; // alleen waar iets zit: de doos om een gedraaide doos is al gauw drie keer te groot
+    for (let z = 0; z < e; z++) for (let y = 0; y < b; y++, i += a) { let x0 = 0, x1 = a - 1; while (x0 < a && F[i + x0] >= leeg) x0++; if (x0 == a) continue; while (F[i + x1] >= leeg) x1--; iets = 1; for (let k = 0; k < 3; k++) { const d = D[k], v = q0[k] + d[1] * y + d[2] * z, u = v + d[0] * x0, w = v + d[0] * x1; if (u < lo[k]) lo[k] = u; if (w < lo[k]) lo[k] = w; if (u > hi[k]) hi[k] = u; if (w > hi[k]) hi[k] = w } }
+    if (!iets) for (let k = 0; k < 3; k++) lo[k] = hi[k] = q0[k] }
   const o = lo.map(v => Math.floor(v / cell) - 1), n = hi.map((v, a) => Math.ceil(v / cell) + 2 - o[a]), N = n[0] * n[1] * n[2]; if (N > 3e7) throw teGroot(Math.cbrt(N / 3e7)); const f = new Float32Array(N), C = new Uint8Array(N), C2 = new Uint8Array(N), CM = new Uint8Array(N).fill(255), B = band(), r = { o, n, f, c: C, c2: C2, cm: CM, mg: p.mg * Math.min(1, sm), laag: p.laag }; if (p.vk) { r.vk = new Uint32Array(N); r.vm = new Uint32Array(N) } let i = 0;
   const [A, D, G] = M.map((m, a) => { const k = m.map((v, i) => v / (s * S[i])); return [...k, c[a] / cell - p.o[a] - k.reduce((t, v, i) => t + v * c[i] / cell, 0)] }), F = p.f, [a, b, e] = p.n, sl = a * b; // van een cel hier naar de plek in het oude raster, zonder tussenlijstjes: dit loopt voor miljoenen cellen
   for (let z = o[2]; z < o[2] + n[2]; z++) for (let y = o[1]; y < o[1] + n[1]; y++) { const X0 = A[1] * y + A[2] * z + A[3], Y0 = D[1] * y + D[2] * z + D[3], Z0 = G[1] * y + G[2] * z + G[3]; for (let x = o[0]; x < o[0] + n[0]; x++, i++) { const X = A[0] * x + X0, Y = D[0] * x + Y0, Z = G[0] * x + Z0, k = Math.floor(X), l = Math.floor(Y), m = Math.floor(Z); if (k < 0 || l < 0 || m < 0 || k > a - 2 || l > b - 2 || m > e - 2) { f[i] = B; continue }

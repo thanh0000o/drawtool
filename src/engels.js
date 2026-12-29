@@ -197,12 +197,22 @@ Stijgen|Rise
 Sterkte|Strength
 Links of rechts groter|Left or right bigger
 Boven of onder breder|Top or bottom wider
-1. Typ je tekst|1. Type your text
-2. Kies een stijl|2. Pick a style
-3. Kies een lettertype|3. Pick a font
+Kies een stijl|Pick a style
+Kies een lettertype|Pick a font
 Dit lettertype heeft alleen hoofdletters.|This font only has capitals.
-4. Buig het woord|4. Bend the word
-5. Werk de letters af|5. Finish the letters
+Buig het woord|Bend the word
+Werk de letters af|Finish the letters
+Bouwen|Build
+Kleuren|Color
+Bewaren|Save
+Licht en achtergrond|Light and background
+Zet licht en achtergrond uit|Turn off light and background
+Zet alles weer aan|Turn everything back on
+Hoe zacht|How soft
+Sleep en kies hoe dik ze in elkaar lopen.|Drag to choose how thickly they flow together.
+Glans, metaal, doorzichtig en meer, voor alles op deze laag|Gloss, metal, see-through and more, for everything on this layer
+Verf|Paint
+Onderdelen|Sections
 Zet de vorm terug|Reset the shape
 Tik een letter aan op het vel om alleen die te veranderen.|Tap a letter on the sheet to change only that one.
 Wat wil je doen|What do you want to do
@@ -913,7 +923,7 @@ Er waren nog geen armen, dus die zijn er meteen bij.|There were no arms yet, so 
 Er waren nog geen benen, dus die zijn er meteen bij.|There were no legs yet, so they were added too.
 Links en rechts zitten vast.|Attached left and right.
 Die zit vast aan je lijn. Tik nog eens voor het volgende losse eind.|It is attached to your line. Tap again for the next loose end.
-1. Typ je tekst of open je logo|1. Type your text or open your logo
+Typ je tekst of open je logo|Type your text or open your logo
 Open je logo (SVG of PNG)|Open your logo (SVG or PNG)
 Kleuren van je logo houden|Keep your logo's colors
 Toon het in elke stijl|Show it in every style
@@ -1274,7 +1284,6 @@ Geldt voor alles op deze laag, welk penseel je ook gebruikte. Vacht en platte 2D
 Meer knoppen|More sliders
 Kleur van de lichte rand|Color of the light edge
 Zet terug zoals het was|Put it back the way it was
-Materiaal van deze laag|Material of this layer
 Kiezen, tekenen, kneden, inkleuren|Select, draw, sculpt, color in
 Mat of glanzend|Matte or glossy
 Laklaag|Lacquer coat
@@ -1291,7 +1300,7 @@ Olievlek|Oil slick
 Was|Wax
 Fluweel|Velvet
 Gloeiend|Glowing
-Sterretjes op de glans|Sparkles on the highlights
+Vanzelf op de glans|Automatic on the highlights
 Verloop|Gradient
 Kleurwissel|Color shift
 Worstrand|Tube edge
@@ -1357,7 +1366,6 @@ Bewaar alles als bestand|Save all as a file
 Wat wil je maken?|What do you want to make?
 Kies een begin, of teken meteen op het blad.|Pick a start, or draw on the sheet right away.
 Teken plat, het wordt vanzelf 3D|Draw flat, it turns 3D by itself
-Sculpt|Sculpt
 Begin met een bal klei en duw en trek|Start with a ball of clay, push and pull
 Typ een woord en kies een stijl|Type a word and pick a style
 Knip een foto uit en maak er een dikke sticker van|Cut out a photo and turn it into a thick sticker
@@ -2190,10 +2198,64 @@ Zet kopieën van wat je koos netjes naast elkaar of rond een middelpunt.|Puts co
 Kleuren uit een foto|Colors from a photo
 Kleuren uit je foto|Colors from your photo
 Dit plaatje kan ik niet openen. Probeer een JPG of PNG.|I cannot open this picture. Try a JPG or PNG.
+Porselein|Porcelain
+Jadeglas|Jade glass
+Houding|Pose
+Kies hoe je figuur staat, zit of springt. Wat hij draagt en vasthoudt, gaat mee.|Choose how your figure stands, sits or jumps. What it wears and holds comes along.
+Rechtop|Standing straight
+Zwaaien|Waving
+Hoera|Hooray
+Handen in de zij|Hands on hips
+Nadenken|Thinking
+Wijzen|Pointing
+Vuist in de lucht|Fist in the air
+Iets aanbieden|Offering something
+Lopen|Walking
+Rennen|Running
+Sluipen|Sneaking
+Grote stap opzij|Big step aside
+Springen|Jumping
+Dansen|Dancing
+Zitten op de grond|Sitting on the floor
+Leunen op een hand|Leaning on a hand
+Kleermakerszit|Cross-legged
+Zitten op een stoel|Sitting on a chair
+Op iemands schouders|On someone's shoulders
+Hurken|Squatting
+Op een knie|On one knee
+Vliegen|Flying
+Liggen|Lying down
+Hoofd draaien|Turn head
+Hoofd knikken|Nod head
+Hoofd scheef|Tilt head
+Latex|Latex
+Zeeglas|Sea glass
+Vloeibaar glas|Liquid glass
+Regenboogbel|Rainbow bubble
+Lichtrubber|Glow rubber
+Gloeiwas|Glowing wax
+Satijnmarmer|Satin marble
+Zijdemetaal|Silk metal
+Rond voetstuk|Round base
+Voetstuk|Base
+Delfts blauw|Delft blue
+Gouden barsten|Golden cracks
+Oud porselein|Old porcelain
+Barstjes|Fine cracks
+Mijn licht|My light
+Bewaar dit licht|Save this light
+Licht, achtergrond, look en effecten samen, om in elke tekening terug te zetten|Light, background, look and effects together, to put back in any drawing
+Naam van dit licht|Name of this light
+Deze browser kan je licht niet bewaren.|This browser cannot save your light.
+Dit licht kan ik niet openen.|I cannot open this light.
+Sterretjes|Sparkles
+Zet ze zelf|Place them yourself
+Tik waar je er een wilt. Sleep er een om hem te verplaatsen.|Tap where you want one. Drag one to move it.
+Haal dit sterretje weg|Remove this sparkle
 `.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
 const EN_R = [ // teksten met een getal of naam erin
   [/^(\d+ × \d+) pixels, op papier (.+) cm$/, (a, b) => `${a} pixels, ${b.replace(/,/g, '.')} cm on paper`], [/^(\d+ × \d+) pixels, (\d+) seconden$/, (a, b) => `${a} pixels, ${b} seconds`], [/^Bezig: (\d+)%$/, a => `Working: ${a}%`],
-  [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) vormen gekozen\. Bij Snij uit en Overlap telt welke vorm bovenaan ligt\.$/, a => a + ' shapes selected. For Cut out and Overlap it matters which shape is on top.'], [/^(\d+) dingen gekozen\. Sleep ze samen, of trek aan een hoek\.$/, a => a + ' things selected. Drag them together, or pull a corner.'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Figuur (\d+)$/i, a => 'Figure ' + a], [/^(.+) staat opzij\.$/, a => (naarEN(a) || a) + ' is set aside.'], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^(.+), (?:dikte|grootte) ([\d.]+?)(?:(, |\. )(.+))?$/, (a, b, c, d) => (naarEN(a) ?? a) + ', size ' + b + (d ? c + (naarEN(d) ?? d) : '')], [/^(?:Dikte|Grootte) ([\d.]+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
+  [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) vormen gekozen\. Bij Snij uit en Overlap telt welke vorm bovenaan ligt\.$/, a => a + ' shapes selected. For Cut out and Overlap it matters which shape is on top.'], [/^(\d+) dingen gekozen\. Sleep ze samen, of trek aan een hoek\.$/, a => a + ' things selected. Drag them together, or pull a corner.'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Licht (\d+)$/, a => 'Light ' + a], [/^Meer dan (\d+) sterretjes kan niet\.$/, a => `You can place up to ${a} sparkles.`], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Figuur (\d+)$/i, a => 'Figure ' + a], [/^(.+) staat opzij\.$/, a => (naarEN(a) || a) + ' is set aside.'], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^(.+), (?:dikte|grootte) ([\d.]+?)(?:(, |\. )(.+))?$/, (a, b, c, d) => (naarEN(a) ?? a) + ', size ' + b + (d ? c + (naarEN(d) ?? d) : '')], [/^(?:Dikte|Grootte) ([\d.]+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
   [/^([\d.]+) vlakken$/, a => a.replace(/\./g, ',') + ' faces'], [/^(\d+) keer$/, a => a + ' times'], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
   [/^Ik leg (\d+) keer (.+) voor je klaar\.$/, (n, a) => 'Placing ' + n + ' times ' + naarEN(a) + '.'], [/^Ik maak dit voor je: (.+)\.$/, a => 'Making this for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
   [/^Het lettertype (.+) staat niet op dit toestel\. Pas je het woord aan, dan verandert de vorm\.$/, a => `The font ${a} is not on this device. If you edit the word, its shape changes.`], [/^Je tekening is al echt 3D: (.+) (?:deel|delen) en (.+) vierhoeken, met kleuren en materialen\.$/, (a, b) => `Your drawing is already real 3D: ${a} part${a == 1 ? '' : 's'} and ${b.replace(/\./g, ',')} quads, with colors and materials.`],
