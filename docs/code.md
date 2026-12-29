@@ -128,6 +128,8 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `test/naden.js` | een penseel mag zijn eigen rand niet uitwissen, en de grens tussen twee materialen blijft glad |
 | `test/logo.js` | wordt een plaatje de juiste omtrekken, rond en op maat |
 | `test/poppetje.js` | zit elk onderdeel van een personage echt op het lijf |
+| `test/buis.js` | een ronde lijn die schuin de diepte in loopt is een gladde buis, zonder ribbels |
+| `test/kit.js` | klopt elk onderdeel en elk heel personage, zit elke hand aan de arm vast en elke sigaret op de mond |
 | `test/strak.js` | herkent Strak de juiste vorm, en blijft een losse krabbel met rust |
 | `test/vloei.js` | bij "Loopt over" gaan kleur en glans zonder sprong in elkaar over |
 | `test/leggen.js` | rij, krans, kader en patroon blijven netjes liggen, met elke vorm |

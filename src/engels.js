@@ -868,7 +868,7 @@ Neuzen, wangen en snorharen. Ze zoeken het midden van je gezicht en nemen de kle
 Tik ogen aan. Ze zoeken zelf hun plek op de vorm die je koos.|Tap a pair of eyes. They find their own place on the shape you picked.
 Monden en tanden. Kies in het lagenpaneel elke tand apart aan en geef hem een eigen kleur of penseel, bijvoorbeeld chroom.|Mouths and teeth. Pick each tooth on its own in the layers panel and give it a colour or brush, like chrome.
 Oren, hoorns, sprieten en haar. Ze gaan vanzelf op de kop zitten.|Ears, horns, feelers and hair. They land on the head by themselves.
-Armen en handen. Een losse hand klikt links en rechts vast, en brengt een arm mee als die er nog niet is. Golfarmen en toeters groeien rond je hele figuur, tik nog eens voor meer.|Arms and hands. A single hand snaps on left and right, and brings an arm if there is none yet. Wavy arms and trumpets grow all around your character, tap again for more.
+Armen en handen. Een losse hand klikt links en rechts vast, en brengt een arm mee als die er nog niet is. Een personage steekt er zijn eigen arm voor op. Golfarmen en toeters groeien rond je hele figuur, tik nog eens voor meer.|Arms and hands. A single hand snaps on left and right, and brings an arm if there is none yet. A character raises its own arm for it. Wavy arms and trumpets grow all around your character, tap again for more.
 Benen, voeten en een staart. Een losse voet klikt links en rechts vast, en brengt een been mee als dat er nog niet is.|Legs, feet and a tail. A single foot snaps on left and right, and brings a leg if there is none yet.
 Planten en lucht voor rond je figuur.|Plants and sky to put around your character.
 Handen|Hands
@@ -1461,7 +1461,7 @@ Voet van voren|Foot from the front
 Voetzool|Sole
 Mollige voet|Chubby foot
 Personages|Characters
-Kies een heel figuur, of stel er zelf een samen. Tik je een andere trui aan, dan wisselt die met de oude. Tik je dezelfde nog eens aan, dan gaat hij uit.|Pick a whole character, or put one together yourself. Tap another sweater and it swaps with the old one. Tap the same one again to take it off.
+Kies een heel figuur, of stel er zelf een samen. Tik je een andere trui aan, dan wisselt die met de oude. Tik je dezelfde nog eens aan, dan gaat hij uit. Bij Handen steekt je figuur zijn arm op.|Pick a whole character, or put one together yourself. Tap another sweater and it swaps with the old one. Tap the same one again to take it off. Under Hands your character raises an arm.
 Weg. Tik nog eens om het terug te zetten.|Gone. Tap again to put it back.
 Heel|Whole
 Haar|Hair
@@ -1561,6 +1561,139 @@ Dit soort bestand ken ik niet. Bewaar je model als GLB, OBJ of STL.|I do not kno
 In dit bestand zit geen vorm.|There is no shape in this file.
 Dit is geen gewoon GLB-bestand.|This is not a regular GLB file.
 Dit model is samengeperst. Bewaar het opnieuw als GLB, zonder compressie.|This model is compressed. Save it again as GLB, without compression.
+Even geduld, ik ben nog bezig.|One moment, I am still busy.
+Dit figuur heeft geen armen. Kies eerst een trui bij Personages.|This character has no arms. Pick a sweater under Characters first.
+De armen zijn weer omlaag.|The arms are down again.
+Allebei omhoog. Tik nog eens en de armen gaan weer omlaag.|Both arms up. Tap again to lower them.
+De arm gaat omhoog. Tik nog eens en hij gaat weer omlaag.|One arm up. Tap again to lower it.
+Eén arm omhoog. Tik nog eens voor de andere arm.|One arm up. Tap again for the other arm.
+Hand met sigaret|Hand with cigarette
+Bel me|Call me
+Pistoolhand|Finger gun
+Gekruiste vingers|Crossed fingers
+Vingerhartje|Finger heart
+Dikke hand|Chunky hand
+Witte handschoen|White glove
+Want|Mitten
+Skelethand|Skeleton hand
+Robotgrijper|Robot claw
+Hand met microfoon|Hand with mic
+Hand met spuitbus|Hand with spray can
+Hand met beker|Hand with cup
+Hand met lolly|Hand with lollipop
+Kroontje|Little crown
+Berenkop|Bear head
+Doodskop|Skull
+Tv-hoofd|TV head
+Wolkenkop|Cloud head
+Afro|Afro
+Twee knotjes|Two buns
+Hanenkam|Mohawk
+Lang haar|Long hair
+Emmerhoedje|Bucket hat
+Cowboyhoed|Cowboy hat
+Koptelefoon|Headphones
+Sterrenbril|Star glasses
+Ronde bril|Round glasses
+Skibril|Ski goggles
+Bomberjack|Bomber jacket
+Streepjestrui|Striped sweater
+Pak met das|Suit and tie
+Basketbalshirt|Basketball shirt
+Cargobroek|Cargo pants
+Trainingsbroek|Track pants
+Rokje|Skirt
+Hoge sneakers|High tops
+Badslippers|Pool slides
+Konijnensloffen|Bunny slippers
+Rolschaatsen|Roller skates
+Blote voeten|Bare feet
+Gouden ketting|Gold chain
+Sjaal|Scarf
+Vleugeltjes|Little wings
+Sigaret|Cigarette
+Pijp|Pipe
+Kauwgombel|Bubble gum
+Skateboard|Skateboard
+Gettoblaster|Boombox
+Beertje|Little bear
+Rokend skelet|Smoking skeleton
+Roker|Smoker
+Punker|Punk
+Afro met ster|Afro star
+Kauwgomengel|Bubble gum angel
+Paddo|Shroom
+Tv-kop|TV kid
+Wolkje|Little cloud
+Cowboy|Cowboy
+Koning|King
+Rapper|Rapper
+Spuiter|Sprayer
+Rook|Smoke
+Hartje|Heart
+Nagels|Nails
+Handschoen|Glove
+Rol|Cuff roll
+Naadjes|Seams
+Sterretje|Star
+Botjes|Bones
+Pols|Wrist
+Scharnier|Hinge
+Grijper|Claw
+Kussentjes|Pads
+Schroef|Screw
+Microfoon|Microphone
+Kop|Head
+Rooster|Grille
+Spuitmond|Nozzle
+Rietje|Straw
+Stokje|Stick
+Bekje|Muzzle mouth
+Oogkassen|Eye sockets
+Neusgat|Nose hole
+Scherm|Screen
+Gezichtje|Little face
+Antenne|Antenna
+Knotjes|Buns
+Elastiekjes|Hair ties
+Stiksels|Stitching
+Label|Label
+Band|Band
+Beugel|Headband
+Kussens|Cushions
+Schelpen|Ear cups
+Zakken|Pockets
+Strepen|Stripes
+Hemd|Shirt
+Das|Tie
+Revers|Lapels
+Knopen|Buttons
+Pochet|Pocket square
+Nummer|Number
+Bies|Trim
+Kleppen|Flaps
+Knoopjes|Snaps
+Boorden|Cuffs
+Rok|Skirt
+Sokken|Socks
+Rondje|Patch
+Sloffen|Slippers
+Laarsjes|Boots
+Onderstel|Frame
+Wielen|Wheels
+Rem|Stopper
+Schakels|Links
+Letter|Letter
+Flap|Flap
+Franjes|Fringe
+Bel|Bubble
+Touwtje|String
+Plank|Deck
+Assen|Trucks
+Kast|Case
+Hengsel|Handle
+Luidsprekers|Speakers
+Cassette|Cassette
 `.split('\n').map(r => r.split(/\|(?=[^|]*$)/)));
 const EN_R = [ // teksten met een getal of naam erin
   [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) vormen gekozen\. Bij Snij uit en Overlap telt welke vorm bovenaan ligt\.$/, a => a + ' shapes selected. For Cut out and Overlap it matters which shape is on top.'], [/^(\d+) dingen gekozen\. Sleep ze samen, of trek aan een hoek\.$/, a => a + ' things selected. Drag them together, or pull a corner.'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Figuur (\d+)$/i, a => 'Figure ' + a], [/^(.+) staat opzij\.$/, a => (naarEN(a) || a) + ' is set aside.'], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^(.+), (?:dikte|grootte) ([\d.]+?)(?:(, |\. )(.+))?$/, (a, b, c, d) => (naarEN(a) ?? a) + ', size ' + b + (d ? c + (naarEN(d) ?? d) : '')], [/^(?:Dikte|Grootte) ([\d.]+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
@@ -1568,6 +1701,7 @@ const EN_R = [ // teksten met een getal of naam erin
   [/^Ik leg (\d+) keer (.+) voor je klaar\.$/, (n, a) => 'Placing ' + n + ' times ' + naarEN(a) + '.'], [/^Ik maak dit voor je: (.+)\.$/, a => 'Making this for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
   [/^Het lettertype (.+) staat niet op dit toestel\. Pas je het woord aan, dan verandert de vorm\.$/, a => `The font ${a} is not on this device. If you edit the word, its shape changes.`], [/^Je tekening is al echt 3D: (.+) (?:deel|delen) en (.+) vierhoeken, met kleuren en materialen\.$/, (a, b) => `Your drawing is already real 3D: ${a} part${a == 1 ? '' : 's'} and ${b.replace(/\./g, ',')} quads, with colors and materials.`],
   [/^Let op: je tekening bestaat uit (\d+) stukken die elkaar niet raken\. Die komen ook los uit de printer\.$/, a => `Note: your drawing has ${a} pieces that do not touch. They will come out of the printer separately.`], [/^Maat: (.+)$/, a => 'Size: ' + a.replace(/,/g, '.')],
+  [/^(\S+(?: \S+)?) (links|rechts)$/, (a, k) => (k == 'links' ? 'Left ' : 'Right ') + (naarEN(a) ?? a).toLowerCase()]
 ];
 function naarEN(s) { // geeft null als er geen vertaling is
   const t = s.trim(); if (!/[a-z]{2}/i.test(t)) return s; const om = r => s.replace(t, () => r); if (typeof BR == 'object' && Object.values(BR).some(b => b.eigen && b.naam == t)) return s; /* de naam die iemand aan een eigen penseel gaf */ if (EN.has(t)) return om(EN.get(t)); for (const [r, f] of EN_R) { const m = t.match(r); if (m) return om(f(...m.slice(1))) }

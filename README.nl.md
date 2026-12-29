@@ -39,6 +39,7 @@ Het werkt in je browser, in het Nederlands en het Engels. Je hoeft niets te inst
 - Een lijn, cirkel of driehoek uit de losse hand schetsen, Kneed trekt ze recht
 - De ankerpunten van een lijn verslepen, en uiteinden aan elkaar klikken of verbinden
 - Een heel personage kiezen en met één tik het haar, de trui, de broek of de schoenen wisselen
+- Een hand aantikken en je personage steekt zijn eigen arm op, met een vredesteken, een microfoon, een spuitbus of een sigaret
 - Een personage maken: begin met een bol, tik ogen, oren en slagtanden aan, of laat Kneed een monster voor je maken
 - Een gezicht zelf samenstellen: de ogen van het ene, de neus of mond van het andere
 - Eigen assets bewaren in je bibliotheek, als bestand meenemen, of los als PNG zonder achtergrond ophalen

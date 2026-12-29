@@ -38,6 +38,7 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 - Sketch a line, circle or triangle by hand and Kneed straightens it for you
 - Move the anchor points of a line, and snap or join line ends
 - Pick a whole character and swap the hair, sweater, pants or shoes with one tap
+- Tap a hand and your character raises its own arm, with a peace sign, a mic, a spray can or a cigarette
 - Build a character: start with a ball, tap eyes, ears and fangs, or let Kneed make a monster for you
 - Mix your own face: the eyes of one, the nose or mouth of another
 - Save your own assets in a library, take them along as a file, or get them as a PNG without background
