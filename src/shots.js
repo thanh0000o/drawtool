@@ -11,9 +11,9 @@ function metShot(s, fn) { // zet de camera even anders, maak het beeld en zet al
 }
 const velF = () => shF == 'vel' && velMaat(), velPrecies = () => velF() && !SH && plat() && KT == 'voor';
 function maakBeeld(w, n, s = SH, f = velF() ? velMaat().py / velMaat().px : FORM[shF][1], dicht) { // het plaatje dat je opslaat; het voorbeeld is hetzelfde, maar kleiner
-  return metShot(s, hoe => { const door = $('trans').checked && !dicht, bg = door ? null : 1, schaduw = !door && $('schaduw').checked && !landAan() && !(fotoAan() && V.d3 < .5), vm = velMaat(), o = { bg, schaduw, beurten: n, ...hoe };
+  return metShot(s, hoe => { const door = $('trans').checked && !dicht, bg = door ? null : 1, schaduw = !door && $('schaduw').checked && !grondAan() && !(fotoAan() && V.d3 < .5), vm = velMaat(), o = { bg, schaduw, beurten: n, ...hoe };
     if (velPrecies() && s == SH && f != 1) return kiekje(w, Math.round(w * vm.py / vm.px), { ...o, heel: 1, marge: 0, vak: { lo: [-vm.w / 2, -vm.h / 2, 0], hi: [vm.w / 2, vm.h / 2, 0] } });
-    if (!s && !f && bg && (landAan() || plaatAan())) return kiekje(w, Math.round(w * H_ / W_), { ...o, scherm: 1 });
+    if (!s && !f && bg && (grondAan() || plaatAan())) return kiekje(w, Math.round(w * H_ / W_), { ...o, scherm: 1 });
     return kiekje(w, f ? Math.round(w * f) : 0, { ...o, marge: .05 }) });
 }
 const shOpen = () => $('dlg').open && !$('camrij').hidden && zichtbaar().length;

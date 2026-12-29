@@ -5,16 +5,16 @@ function netUit(u) { // uit een bestand: alleen aannemen wat klopt
   const r = {}, hex = v => /^#[0-9a-f]{6}$/i.test(v); if (!u || typeof u != 'object') return r; for (const k in FX) if (hex(u[k])) r[k] = u[k];
   if (Array.isArray(u.al)) r.al = SFV().filter(k => u.al.includes(k)); const g = netGl(u.gl); if (g.length) r.gl = g;
   if (u.look?.w) r.look = netLook(u.look); if (HDRI[u.licht?.h] || u.licht?.h == 'eigen') r.licht = { h: u.licht.h, f: u.licht.f === true, a: klem(+u.licht.a || 0, 0, 360), s: klem(+u.licht.s || 100, 20, 250) };
-  if (u.achter?.d) r.achter = { d: hex(u.achter.d.e) ? { e: u.achter.d.e } : { k: DECOR[u.achter.d.k] ? u.achter.d.k : 'studio' }, f: u.achter.f === true, p: u.achter.p === true, l: LAND[u.achter.l] ? u.achter.l : '', m: Object.fromEntries(Object.entries(LANDM).map(([k, v]) => [k, klem(+u.achter.m?.[k] || v[1], v[1], v[2])])) }; return r;
+  if (u.achter?.d) r.achter = { d: hex(u.achter.d.e) ? { e: u.achter.d.e } : { k: DECOR[u.achter.d.k] ? u.achter.d.k : 'studio' }, f: u.achter.f === true, p: u.achter.p === true, l: LAND[u.achter.l] ? u.achter.l : '', su: STUDIO[u.achter.su] ? u.achter.su : '', m: Object.fromEntries(Object.entries({ ...LANDM, ...STUDM }).map(([k, v]) => [k, klem(+(u.achter.m?.[k] ?? v[3]) || v[1], v[1], v[2])])) }; return r;
 }
-const achterNaam = () => landAan() ? LAND[DL.l].n : plaatAan() ? 'Eigen foto' : fotoAan() ? 'HDRI' : decorK.e ? 'Kleur' : decor.n, achterAan = () => beeldAan() || decor != DECOR.wit;
+const achterNaam = () => landAan() ? LAND[DL.l].n : suAan() ? 'Studio' : plaatAan() ? 'Eigen foto' : fotoAan() ? 'HDRI' : decorK.e ? 'Kleur' : decor.n, achterAan = () => beeldAan() || decor != DECOR.wit;
 function sfeerL() {
   const u = DL.uit; for (const k of SFX()) if (DL[k]) delete u[k]; if (lookAan()) delete u.look; if (DL.h) delete u.licht; if (achterAan()) delete u.achter; if (DL.gl.length) delete u.gl; // je koos intussen iets nieuws
   return [...DL.gl.length || u.gl ? [{ k: 'gl', n: 'Sterretjes', v: String((u.gl || DL.gl).length), aan: !!DL.gl.length, oog: 1, bak: 1, p: 'ster' }] : [], ...SFX().map(k => ({ k, n: FX[k][0], v: '', kl: k == 'st' && DL.sk.length ? `linear-gradient(90deg,${stipKl().map((c, i, L) => `${c} ${i / L.length * 100}% ${(i + 1) / L.length * 100}%`).join()})` : DL[k] || u[k], aan: !!DL[k], oog: 1, bak: 1, p: 'fx' })),
     { k: 'look', n: 'Look', v: u.look ? lookNaam(u.look) : lookNaam(DL), aan: !u.look, oog: lookAan() || u.look, bak: lookAan() || u.look, p: 'look' },
     { k: 'licht', n: 'Licht', v: landAan() ? 'Van het landschap' : u.licht ? (HDRI[u.licht.h] || EIG.hdri)?.n : hdri?.n || 'Studiolamp', aan: !u.licht, oog: !landAan() && (DL.h || u.licht), bak: !landAan() && (DL.h || u.licht), p: 'hdri' },
     { k: 'schaduw', n: 'Schaduw op het blad', v: '', aan: $('schaduw').checked && !$('schaduw').disabled, oog: !$('schaduw').disabled, p: 'achtergrond' },
-    { k: 'achter', n: 'Achtergrond', v: u.achter ? u.achter.l ? LAND[u.achter.l].n : u.achter.p ? 'Eigen foto' : u.achter.f ? 'HDRI' : u.achter.d.e ? 'Kleur' : DECOR[u.achter.d.k].n : achterNaam(), aan: !u.achter, oog: achterAan() || u.achter, bak: beeldAan(), p: 'achtergrond' }];
+    { k: 'achter', n: 'Achtergrond', v: u.achter ? u.achter.l ? LAND[u.achter.l].n : u.achter.su ? 'Studio' : u.achter.p ? 'Eigen foto' : u.achter.f ? 'HDRI' : u.achter.d.e ? 'Kleur' : DECOR[u.achter.d.k].n : achterNaam(), aan: !u.achter, oog: achterAan() || u.achter, bak: beeldAan(), p: 'achtergrond' }];
 }
 const SFI = { gl: 'M10 2l1.500 6.500L18 10l-6.500 1.500L10 18l-1.500-6.500L2 10l6.500-1.500z', look: 'M10 3a7 7 0 1 0 0 14zM10 3a7 7 0 0 1 0 14', licht: 'M10 6.500a3.500 3.500 0 1 0 .01 0M10 2v1.500M10 16.500V18M2 10h1.500M16.500 10H18M4.500 4.500l1 1M14.500 14.500l1 1M4.500 15.500l1-1M14.500 5.500l1-1', schaduw: 'M10 3a4 4 0 1 0 .01 0M3 15.500c0 2 14 2 14 0s-14-2-14 0', achter: 'M3 4h14v12H3zM3 13.500l4-4 3 3 3-4 4 5' };
 let SFD = LS.get('sfeerdicht', false); // dichtgeklapt?
@@ -31,8 +31,8 @@ async function sfeerZet(k, weg) { // oogje of prullenbak
   if (k == 'schaduw') { $('schaduw').checked = !$('schaduw').checked; vlakken(); return bewaarDecor() }
   if (k == 'look') { const oud = { look: DL.look, hoe: DL.hoe, w: { ...DL.w }, rk: DL.rk }, t = u.look; delete u.look; if (!aan) lookIn(t); else { const w = DL.r.ww; zetLook('gewoon'); DL.r.ww = DL.w.ww = w; DL.rk = '#ffffff'; if (!weg) u.look = oud } return nieuwDecor() }
   if (k == 'licht') { const oud = { h: DL.h, a: DL.a, s: DL.s, f: DL.f }, t = u.licht; delete u.licht; if (!aan) { DL.s = t.s; await zetHdri(t.h); DL.a = t.a; DL.f = t.f && !achterAan(); $('laz').value = t.a; return nieuwDecor() } await zetHdri(''); if (!weg) u.licht = oud; return nieuwDecor() }
-  const oud = { d: decorK, f: DL.f, p: DL.p, l: DL.l, m: Object.fromEntries(Object.keys(LANDM).map(k => [k, DL[k]])) }, t = u.achter; delete u.achter; if (aan) { DL.f = DL.p = false; if (DL.l) zetLand(''); zetDecor(weg ? 'studio' : 'wit'); if (!weg) u.achter = oud; return nieuwDecor() }
-  if (t.d.e) zetDecor(0, t.d.e); else zetDecor(t.d.k); if (t.l) { zetLand(t.l); Object.assign(DL, t.m) } DL.f = t.f && !!hdri; DL.p = t.p && !!EIG.foto; nieuwDecor();
+  const oud = { d: decorK, f: DL.f, p: DL.p, l: DL.l, su: suAan() ? DL.su : '', m: Object.fromEntries(Object.keys({ ...LANDM, ...STUDM }).map(k => [k, DL[k]])) }, t = u.achter; delete u.achter; if (aan) { DL.f = DL.p = false; DL.su = ''; if (DL.l) zetLand(''); zetDecor(weg ? 'studio' : 'wit'); if (!weg) u.achter = oud; return nieuwDecor() }
+  if (t.d.e) zetDecor(0, t.d.e); else zetDecor(t.d.k); DL.su = t.su || ''; if (t.l) zetLand(t.l); Object.assign(DL, t.m); DL.f = t.f && !!hdri; DL.p = t.p && !!EIG.foto; nieuwDecor();
 }
 async function sfeerAlles() { // het oogje van de hele groep: alles uit om rustig te werken, nog een tik en precies dat staat weer aan. DL.uit.al onthoudt wat, voor terug is het één stap
   if (sfeerAlles.nu) return; sfeerAlles.nu = true; stelKijk(); STEL.stil++; const is = (k, aan) => sfeerL().some(l => l.k == k && l.oog && l.aan == aan);

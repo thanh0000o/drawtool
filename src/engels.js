@@ -7,6 +7,14 @@ Naar voor of achter|Forward or back
 Maak een monster|Make a monster
 Monster|Monster
 Landschap|Landscape
+Grijs papier|Grey paper
+Witte studio|White studio
+Spot|Spotlight
+Spiegelvloer|Mirror floor
+Pastel|Pastel
+Fel|Bright
+Lichtvlek|Light spot
+Licht op vloer of wand|Light on floor or wall
 Ander landschap|Another landscape
 Van het landschap|From the landscape
 Je tekening staat op de grond. Sleep ze omhoog met Kies en ze zweeft.|Your drawing stands on the ground. Drag it up with Select and it floats.
@@ -862,7 +870,7 @@ Even geduld|One moment
 Dat lukte niet. Probeer een kleinere maat.|That did not work. Try a smaller size.
 Dit is geen tekening van Kneed.|This is not a Kneed drawing.
 Alles hangt aan elkaar, dus je print is één stuk.|Everything is connected, so your print is one piece.
-Je tekening is groot. Ik werk nu iets grover verder, zodat alles past. Met terug wordt ze weer fijn.|Your drawing is big. I now continue a bit coarser, so everything fits. Undo makes it fine again.
+Je tekening is groot. Ik werk nu iets grover verder, zodat alles past. Maak je ze kleiner, dan wordt ze vanzelf weer fijn.|Your drawing is big. I now continue a bit coarser, so everything fits. Make it smaller and it gets fine again by itself.
 Dit deel raakt niets anders op deze laag.|This part does not touch anything else on this layer.
 Geen|None
 Beton|Concrete
@@ -1169,6 +1177,25 @@ Glaslint|Glass ribbon
 Contour|Contour
 Camouflage|Camouflage
 Gloed|Glow
+Gloeien|Glowing
+G, R, S|G, R, S
+In 3D: schuiven, draaien of schalen wat je koos|In 3D: move, rotate or scale what you picked
+Schuiven, draaien of schalen|Move, rotate or scale
+Schuif over één as (G)|Move along one axis (G)
+Schuif|Move
+Draai rond een as (R). Met Shift per 15 graden|Rotate around an axis (R). Hold Shift for steps of 15 degrees
+Draai|Rotate
+Schaal langs een as (S). Met Shift alles tegelijk|Scale along an axis (S). Hold Shift to scale everything
+Schaal|Scale
+Geef dit een ander materiaal|Give this another material
+Rubber|Rubber
+Zilver|Silver
+Goud|Gold
+Aluminium|Aluminium
+Vloeiglas|Liquid glass
+Zeepbel|Soap bubble
+Alle materialen|All materials
+Helderheid|Brightness
 Echo|Echo
 Aantal lijnen|Number of lines
 Ruimte ertussen|Space between
@@ -1500,6 +1527,109 @@ Bloempotkapsel|Bowl cut
 Pluk|Tuft
 Korte dreads|Short dreads
 Stekelhaar|Spiky hair
+Stekels rondom|Spikes all around
+Ogen met wimpers|Eyes with lashes
+Katogen met eyeliner|Cat eyes with eyeliner
+Dromerige ogen|Dreamy eyes
+Alienogen|Alien eyes
+Volle lippen|Full lips
+Lippen met een lach|Smiling lips
+Vrouw, rond gezicht|Woman, round face
+Vrouw, hartvormig gezicht|Woman, heart-shaped face
+Vrouw, ovaal gezicht|Woman, oval face
+Vrouw, hoekige kaak|Woman, square jaw
+Vrouw, hoge jukbeenderen|Woman, high cheekbones
+Vrouw, smal gezicht|Woman, narrow face
+Vrouw, bolle wangen|Woman, chubby cheeks
+Oma|Grandma
+Hoekige kaak|Square jaw
+Lang gezicht|Long face
+Grote kin|Big chin
+Peerhoofd|Pear head
+Blokhoofd|Block head
+Driehoekhoofd|Triangle head
+Sterrenkop|Star head
+Hartenkop|Heart head
+Maankop|Moon head
+Zonnekop|Sun head
+Vlamkop|Flame head
+Alienkop|Alien head
+Robotkop|Robot head
+Cactuskop|Cactus head
+Ananaskop|Pineapple head
+Burgerkop|Burger head
+Slijmkop|Slime head
+Kwallenkop|Jellyfish head
+Boomstronk|Tree stump
+Varkenskop|Pig head
+Apenkop|Monkey head
+Koeienkop|Cow head
+Eendenkop|Duck head
+Olifantenkop|Elephant head
+Muizenkop|Mouse head
+Lang golvend haar|Long wavy hair
+Hoge paardenstaart|High ponytail
+Knot met losse lokken|Bun with loose strands
+Zomerjurk|Summer dress
+Sportvrouw|Sporty woman
+Zakenvrouw|Businesswoman
+Discodanseres|Disco dancer
+Alien|Alien
+Robot|Robot
+Aap|Monkey
+Varken|Pig
+Burger|Burger
+Oogschaduw|Eyeshadow
+Aantal wimpers|Number of lashes
+Lengte van de wimpers|Lash length
+Grootte van de iris|Iris size
+Breedte van de kaak|Jaw width
+Grootte van de kin|Chin size
+Hoe bol de wangen zijn|Cheek fullness
+Lengte van het gezicht|Face length
+Kuiltje|Dimple
+Lengte van de punten|Length of the points
+Kraters|Craters
+Aantal kraters|Number of craters
+Aantal stralen|Number of rays
+Lengte van de stralen|Ray length
+Kern|Core
+Hoe hoog de vlam is|Flame height
+Hoe groot de schedel is|Skull size
+Antennes|Antennas
+Lengte van de antennes|Antenna length
+Arm|Arm
+Ruiten|Diamonds
+Aantal bladeren|Number of leaves
+Lengte van de bladeren|Leaf length
+Sesam|Sesame
+Sla|Lettuce
+Tomaat|Tomato
+Vlees|Patty
+Onderbroodje|Bottom bun
+Aantal sesamzaadjes|Number of sesame seeds
+Bellen|Bubbles
+Lengte van de druppels|Drip length
+Aantal bellen|Number of bubbles
+Slierten|Tentacles
+Aantal slierten|Number of tentacles
+Lengte van de slierten|Tentacle length
+Schors|Bark
+Hout|Wood
+Jaarringen|Growth rings
+Takje|Twig
+Aantal groeven|Number of grooves
+Grootte van de oren|Ear size
+Vlekken|Patches
+Aantal vlekken|Number of patches
+Ondersnavel|Lower beak
+Lengte van de slurf|Trunk length
+Hoeveel golf|Amount of wave
+Elastiekje|Hair tie
+Knot|Bun
+Lokken|Strands
+Grootte van de knot|Bun size
+Lengte van de lokken|Strand length
 Pet|Cap
 Klep|Visor
 Knoop|Button
@@ -2201,6 +2331,20 @@ Dit plaatje kan ik niet openen. Probeer een JPG of PNG.|I cannot open this pictu
 Porselein|Porcelain
 Jadeglas|Jade glass
 Houding|Pose
+Zelf gezet|Your own pose
+Hoofd|Head
+Borst|Chest
+Heupen|Hips
+Hand|Hand
+Elleboog|Elbow
+Voet|Foot
+Knie|Knee
+Kies een houding, of trek zelf aan de punten op je figuur. Dubbeltik zet een punt terug.|Pick a pose, or pull the points on your figure. Double-tap a point to put it back.
+Bewaar deze houding|Save this pose
+Je kunt ze daarna op elk figuur gebruiken|You can then use it on any figure
+Naam van deze houding|Name of this pose
+Deze browser kan je houding niet bewaren.|This browser cannot save your pose.
+aangepast|adjusted
 Kies hoe je figuur staat, zit of springt. Wat hij draagt en vasthoudt, gaat mee.|Choose how your figure stands, sits or jumps. What it wears and holds comes along.
 Rechtop|Standing straight
 Zwaaien|Waving
@@ -2256,7 +2400,7 @@ Haal dit sterretje weg|Remove this sparkle
 const EN_R = [ // teksten met een getal of naam erin
   [/^(\d+ × \d+) pixels, op papier (.+) cm$/, (a, b) => `${a} pixels, ${b.replace(/,/g, '.')} cm on paper`], [/^(\d+ × \d+) pixels, (\d+) seconden$/, (a, b) => `${a} pixels, ${b} seconds`], [/^Bezig: (\d+)%$/, a => `Working: ${a}%`],
   [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) vormen gekozen\. Bij Snij uit en Overlap telt welke vorm bovenaan ligt\.$/, a => a + ' shapes selected. For Cut out and Overlap it matters which shape is on top.'], [/^(\d+) dingen gekozen\. Sleep ze samen, of trek aan een hoek\.$/, a => a + ' things selected. Drag them together, or pull a corner.'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Licht (\d+)$/, a => 'Light ' + a], [/^Meer dan (\d+) sterretjes kan niet\.$/, a => `You can place up to ${a} sparkles.`], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Figuur (\d+)$/i, a => 'Figure ' + a], [/^(.+) staat opzij\.$/, a => (naarEN(a) || a) + ' is set aside.'], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^(.+), (?:dikte|grootte) ([\d.]+?)(?:(, |\. )(.+))?$/, (a, b, c, d) => (naarEN(a) ?? a) + ', size ' + b + (d ? c + (naarEN(d) ?? d) : '')], [/^(?:Dikte|Grootte) ([\d.]+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
-  [/^([\d.]+) vlakken$/, a => a.replace(/\./g, ',') + ' faces'], [/^(\d+) keer$/, a => a + ' times'], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
+  [/^([\d.]+) vlakken$/, a => a.replace(/\./g, ',') + ' faces'], [/^(\d+) keer$/, a => a + ' times'], [/^Houding (\d+)$/, a => 'Pose ' + a], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
   [/^Ik leg (\d+) keer (.+) voor je klaar\.$/, (n, a) => 'Placing ' + n + ' times ' + naarEN(a) + '.'], [/^Ik maak dit voor je: (.+)\.$/, a => 'Making this for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
   [/^Het lettertype (.+) staat niet op dit toestel\. Pas je het woord aan, dan verandert de vorm\.$/, a => `The font ${a} is not on this device. If you edit the word, its shape changes.`], [/^Je tekening is al echt 3D: (.+) (?:deel|delen) en (.+) vierhoeken, met kleuren en materialen\.$/, (a, b) => `Your drawing is already real 3D: ${a} part${a == 1 ? '' : 's'} and ${b.replace(/\./g, ',')} quads, with colors and materials.`],
   [/^Let op: je tekening bestaat uit (\d+) stukken die elkaar niet raken\. Die komen ook los uit de printer\.$/, a => `Note: your drawing has ${a} pieces that do not touch. They will come out of the printer separately.`], [/^Maat: (.+)$/, a => 'Size: ' + a.replace(/,/g, '.')],

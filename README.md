@@ -40,13 +40,14 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 - Move the anchor points of a line, and snap or join line ends
 - Pick a whole character and swap the hair, sweater, pants or shoes with one tap
 - Let your character sit, walk, dance or fly: 24 poses, and everything it wears comes along
+- Pull its hands, feet, knees or head to make your own pose, save it, and use it on any other character
 - Tap a hand and your character raises its own arm, with a peace sign, a mic, a spray can or a cigarette
 - Build a character: start with a ball, tap eyes, ears and fangs, or let Kneed make a monster for you
 - Mix your own face: the eyes of one, the nose or mouth of another
 - Save your own assets in a library, take them along as a file, or get them as a PNG without background
 - Select several things with a box and move, resize or color them together
 - Pull the handles of a shape to stretch it, with Shift from the middle
-- Move your shape in 3D with three arrows: X, Y and Z
+- Move, rotate and scale anything in 3D, with arrows, rings and little cubes like in Blender
 - Tap one piece of a ready-made shape, like the lips of a mouth, and move, resize or recolor only that piece
 - Drag the end of an arm to bend it, and the hand comes along
 - Pick a color from anything already in your drawing
@@ -59,6 +60,7 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 - Open your own logo (SVG or PNG) and see it in 3D in every style
 - Draw straight onto your shape in the 3D view
 - Sculpt in plain clay first, then color it in with fills, a brush or a spray can
+- Turn a sweater, a head or your whole figure into gold, glass, fur or porcelain with one tap
 - Change the material of a whole layer: gloss, metal, see-through, glow, velvet and more
 - Melt strokes and shapes together, stack them, carve grooves or cut holes
 - Sculpt what you drew: grab, push, twist, inflate, smooth
@@ -68,7 +70,7 @@ It runs in your browser, in English and Dutch. You don't install anything and it
 - Make several figures in one drawing, each with its own mirror line, and move them as a whole
 - Add a glow, outline or shadow
 - Turn a character into a toy from an old video game, or into folded paper
-- Light your drawing with studio lamps or an HDRI photo, also your own, or put it in a simple landscape
+- Light your drawing with studio lamps or an HDRI photo, also your own, or put it in a photo studio in any color, or in a simple landscape
 - See your picture before you save it, with ready-made camera shots or your own
 - Save a short video of your drawing turning around
 - Export to OBJ, GLB, STL, PNG, JPG (up to 8000 pixels), SVG or a PDF postcard

@@ -3,10 +3,10 @@
 // Een sectie die hier niet staat, blijft bij elke tab in beeld.
 const TABS = {
   teken: { Penseel: 'klei pen kleur streek', Vorm: 'vorm stapel diepte', Extra: 'creatief oppervlak fijn', Vel: 'spiegel detail licht' },
-  vormen: { Vormen: 'klei regel oogstreep bib', Houding: 'houding', Vel: 'spiegel detail licht' },
+  vormen: { Vormen: 'klei regel oogstreep gloeien bib', Materiaal: 'pen kleur', Houding: 'houding', Vel: 'spiegel detail licht' },
   tekst: { Woord: 'klei woord stijl', Letters: 'font warp vervorm erbij', Kleur: 'pen kleur', Vel: 'detail licht' },
   foto: { Foto: 'pf1 pflijn pf2 pf3', Vel: 'spiegel' },
-  schik: { Aanpassen: 'regel oogstreep deel warpd', Houding: 'houding', Combineer: 'samen vast herhaal', Materiaal: 'pen kleur streek creatief oppervlak', Vel: 'spiegel detail licht' },
+  schik: { Aanpassen: 'regel oogstreep gloeien deel warpd', Houding: 'houding', Combineer: 'samen vast herhaal', Materiaal: 'pen kleur streek creatief oppervlak', Vel: 'spiegel detail licht' },
   kneed: { Gereedschap: 'gerei', Vel: 'spiegel detail licht' },
   kleur: { Verf: 'verfin pen kleur streek', Materiaal: 'laagmat', Vel: 'spiegel' },
   decor: { Licht: 'hdri fijnlicht', Achtergrond: 'achtergrond camera', Look: 'look korrel materiaal', Effecten: 'fx ster' },

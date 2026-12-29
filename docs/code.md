@@ -15,6 +15,8 @@ Bovenaan staan Vorm, Inkleuren, Licht en Bewaar. In Vorm kies je links het geree
 
 ## Materiaal per laag
 
+Eén stuk apart een ander materiaal geven (Materiaal in de balk bij wat je koos) werkt anders: de lijn houdt haar vorm en krijgt `als`, het penseel waarvan ze de huid leent. Probeer je er een paar na elkaar, dan begint elke keer weer bij je eigen kleuren.
+
 Een laag heeft een eigen `m`, met alleen wat afwijkt van gewoon (`src/materiaal.js`). De vorm en de tegels blijven gelijk: zo'n laag krijgt een kopie van `stof` met eigen getallen (`uMa`, `uMb`, `uMr`, `uMk`) en hetzelfde programma op de videokaart. Daarom werkt elke schuif meteen, ook op een grote tekening. In OBJ en GLB gaan kleur, glans, metaal, doorzichtig, lak en gloed mee. Parelmoer, was, lichte rand en reliëf zie je alleen in Kneed. Licht is `decor`.
 
 Werk je eerst in klei, dan krijgt elke streek `klei: 1`. De werker geeft ze een eigen nummer (`kn`), en dus een eigen tint die je niet ziet. Zo vindt Vul later elk stuk apart terug. Een kopie houdt dat nummer.
@@ -60,7 +62,7 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `src/tekst.js` | het gereedschap Tekst: gewone tekst, stijlen, lettertypes, je eigen logo. Gewone tekst komt op het scherm als scherpe letterranden, het raster eronder blijft nodig om te kneden |
 | `src/alfabet.js` | het eigen alfabet van Kneed |
 | `src/kneden.js` | het gereedschap Kneden en het directe voorproefje |
-| `src/rekken.js` | de acht blokjes rond een gekozen deel (Shift rekt vanuit het midden), de schuiven Breedte, Hoogte en Diepte, en de pijlen X, Y en Z in het 3D-beeld |
+| `src/rekken.js` | de acht blokjes rond een gekozen deel (Shift rekt vanuit het midden), de schuiven Breedte, Hoogte en Diepte, en in het 3D-beeld de pijlen om te schuiven, de ringen om te draaien en de blokjes om te schalen (`HOE`) |
 | `src/effect.js` | de effecten rond je tekening: rand, gloed, schaduw en de vier andere |
 | `src/speel.js` | het effect Speelfiguurtje: je figuur in grote vlakken, driehoekjes of blokjes |
 | `src/lichten.js` | de lichten die Kneed zelf tekent, je eigen HDRI en je eigen achtergrondfoto |
@@ -69,6 +71,7 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `src/vacht.js` | haartjes: dezelfde huid in een reeks laagjes, elk een stukje hoger, met alleen puntjes over. Het raster en de export blijven glad |
 | `src/korrel.js` | de looks met korrel, drukwerk en een oud computerscherm |
 | `src/landschap.js` | grond, lucht, water, wolken en planten rond je tekening |
+| `src/studio.js` | de fotostudio: een wand die in de vloer overloopt, in zes soorten en elke kleur |
 | `src/in3d.js` | tekenen in het 3D-beeld: van een streek op je scherm naar een pad op de vorm, en de ring op de huid |
 | `src/huid.js` | het rekenwerk daarachter: buigt een streek langs de huid, en verft de huid zonder de vorm te veranderen |
 | `src/inkleur.js` | de stap Inkleuren (Vul, Kwast, Spuitbus, Gom) en de schakelaar voor klei |
@@ -92,6 +95,7 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `src/materiaal.js` | het materiaal van een laag: twaalf klare materialen en de schuiven |
 | `src/gewricht.js` | het geraamte van een figuur: waar de gewrichten zitten en hoe elke lijn meebuigt. Elke lijn onthoudt hoe ze was toen het figuur recht stond |
 | `src/houding.js` | de lijst met houdingen en het paneel om er een te kiezen |
+| `src/houdpunt.js` | de punten waaraan je zelf trekt, de snelle kopie die meteen meebuigt, en je eigen houdingen |
 | `src/ster.js` | sterretjes die je zelf zet |
 | `src/mijnlicht.js` | je eigen licht bewaren en weer kiezen |
 | `src/vervorm.js` | het rekenwerk achter het kneden |
@@ -127,6 +131,11 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `test/inkleur.js` | inkleuren houdt het materiaal, en de gom brengt terug wat eronder zat |
 | `test/materiaal.js` | materiaal per laag: veilig uit een bestand, en mee in OBJ en GLB |
 | `test/houding.js` | elk figuur in elke houding: voeten op de vloer, niets los, en eigen strepen blijven hangen |
+| `test/houdpunt.js` | trekken aan een hand, voet, knie, heup of hoofd: botten blijven even lang, de hand komt waar je trekt en dubbeltik zet hem terug |
+| `test/draai3.js` | draaien in 3D: alles kantelt als één stijf ding, en terugdraaien komt precies uit |
+| `test/stof.js` | een ander materiaal in één tik, en je eigen kleuren komen terug |
+| `test/raam.js` | kleine stukken zoals tanden krijgen hun eigen fijne net, zonder kier met de rest |
+| `test/studio.js` | elke studio heeft een kleur en geldige schuiven |
 | `test/beeldlook.js` | de punten van een look zijn op je bewaarde beeld even groot als op het scherm |
 | `test/huid.js` | een streek rond een bol is overal even dik, verf laat de vorm met rust, een vorm vastzetten, klei en Vul |
 | `test/rek.js` | een gerekte vorm heeft de juiste maat, de overkant blijft staan, ze blijft scherp en terug is exact |
