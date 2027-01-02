@@ -3083,10 +3083,10 @@ const mpIds = r => { const S = new Set(), z = A => { for (let i = 3, v = -1; i <
 const mpDoel = () => { const S = new Set([0, 12, ...KLN.bij, ...KLN.sp]); for (const g of tegels.values()) for (const i of g.ids) S.add(i); if (T.lagen.some(l => l.m?.gz)) S.add(48); return [...S].filter(i => i >= 0).sort((a, b) => a - b) }, mpMist = () => !mpDoel().every(mpKent);
 const stofMet = L => { const m = volg(stof.clone()); m.onBeforeCompile = s => { const was = KLN.nu; KLN.nu = L; try { stof.onBeforeCompile(s) } finally { KLN.nu = was } }; m.customProgramCacheKey = () => mpKey(L); return m };
 function mpZet(L) { KLN.nu = L; stof.needsUpdate = true; vuil = true; if (L) LS.set('mp', L) }
-function mpNieuw(L) { const N = L.filter(i => i >= 0 && !mpKent(i)); if (!N.length) return; KLN.bij = [...new Set([...N, ...KLN.bij])].slice(0, 8); if (KLN.vol) mpZet(null); mpStel() } // tot het kleine klaar is zie je het grote, of even de gewone kleur zonder de bijzondere look
+function mpNieuw(L) { const N = L.filter(i => i >= 0 && !mpKent(i)); if (!N.length) return; KLN.bij = [...new Set([...L, ...KLN.bij])].slice(0, Math.max(10, L.length)); if (KLN.vol) mpZet(null); mpStel() } // tot het kleine klaar is zie je het grote, of even de gewone kleur zonder de bijzondere look
 function mpStel() {
-  clearTimeout(KLN.t); KLN.t = setTimeout(async () => {
-    if (KLN.bezig) return; const L = mpDoel(), k = mpKey(L); if (KLN.nu && L.every(mpKent) && KLN.nu.length - L.length < 4) return;
+  KLN.t ||= setTimeout(async () => { // niet telkens opnieuw aftellen: wie wacht vraagt om de 30 ms, en dan begint het nooit
+    KLN.t = 0; if (KLN.bezig) return; const L = mpDoel(), k = mpKey(L); if (KLN.nu && L.every(mpKent) && KLN.nu.length - L.length < 4) return;
     if (KLN.af.has(k)) return mpZet(L); KLN.bezig = true; try { await bouw(stofMet(L)) } catch (e) { console.error(e) } KLN.af.add(k); KLN.bezig = false; mpStel();
   }, 60);
 }
