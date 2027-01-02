@@ -37,12 +37,15 @@ const bestandBeeld = async f => { const u = URL.createObjectURL(f); try { return
 const goedeBeelden = B => Object.fromEntries(Object.entries(B || {}).slice(0, 200).filter(([id, b]) => /^\w{1,24}$/.test(id) && isBeeld(b?.src) && b.k > .01 && b.k < 100 && /^#[0-9a-f]{6}$/i.test(b.rk) && Array.isArray(b.P) && b.P.length > 2 && b.P.length < 200 && b.P.every(p => Array.isArray(p) && p.length == 2 && p.every(v => v >= 0 && v <= 1))).map(([id, b]) => [id, { id, src: b.src, k: b.k, rk: b.rk, P: b.P }]));
 const laadBeelden = L => Promise.all(L.map(async b => { try { b.im = await beeldVan(b.src); pfKlein(b) } catch { } })).then(L => { if (L.length) hernieuw() });
 const neemBeelden = B => { const L = Object.values(goedeBeelden(B)).filter(b => !EIG.beelden[b.id]); for (const b of L) EIG.beelden[b.id] = b; return laadBeelden(L) }; // foto's die op een asset geplakt zijn
-async function zetEig(x) { // uit een bestand: alleen aannemen wat klopt
-  const h = x?.hdri, E = { foto: null, hdri: null, beelden: {} }, nr = ++plaatNr; if (isBeeld(x?.foto?.src)) E.foto = { src: x.foto.src }; if (isBeeld(h?.src) && [h.z, h.k].every(v => Array.isArray(v) && v.length == 3 && v.every(Number.isFinite)) && h.i >= 0) E.hdri = { n: String(h.n).slice(0, 24), src: h.src, z: h.z, k: h.k, i: Math.min(1.5, h.i) };
+const goedEig = x => { // uit een bestand: alleen aannemen wat klopt
+  const h = x?.hdri, E = { foto: null, hdri: null }; if (isBeeld(x?.foto?.src)) E.foto = { src: x.foto.src }; if (isBeeld(h?.src) && [h.z, h.k].every(v => Array.isArray(v) && v.length == 3 && v.every(Number.isFinite)) && h.i >= 0) E.hdri = { n: String(h.n).slice(0, 24), src: h.src, z: h.z, k: h.k, i: Math.min(1.5, h.i) }; return E;
+};
+async function zetEig(x) {
+  const E = { ...goedEig(x), beelden: {}, lg: {} }, nr = ++plaatNr; for (const [i, q] of Object.entries(x?.lg || {}).slice(0, 8)) { const g = goedEig({ foto: q?.foto == 1 ? x.foto : q?.foto, hdri: q?.hdri == 1 ? x.hdri : q?.hdri }); if (g.foto || g.hdri) E.lg[i] = g }
   E.beelden = goedeBeelden(x?.beelden);
   EIG = E; hdriTegels(); laadBeelden(Object.values(E.beelden)); if (E.foto) try { const im = await beeldVan(E.foto.src); if (nr == plaatNr) { E.foto.im = im; nieuwDecor() } } catch { if (EIG == E) E.foto = null }
 }
-const eigUit = () => EIG.foto || EIG.hdri || Object.keys(EIG.beelden).length ? { beelden: Object.fromEntries(Object.values(EIG.beelden).filter(pfNodig).map(({ id, src, k, rk, P }) => [id, { src, k, rk, P }])), ...(EIG.foto && { foto: { src: EIG.foto.src } }), ...(EIG.hdri && { hdri: EIG.hdri }) } : undefined;
+const eigUit = () => EIG.foto || EIG.hdri || Object.keys(EIG.beelden).length || Object.keys(EIG.lg || {}).length ? { beelden: Object.fromEntries(Object.values(EIG.beelden).filter(pfNodig).map(({ id, src, k, rk, P }) => [id, { src, k, rk, P }])), ...(EIG.foto && { foto: { src: EIG.foto.src } }), ...(EIG.hdri && { hdri: EIG.hdri }), ...(EIG.lg && { lg: Object.fromEntries(Object.entries(EIG.lg).map(([i, q]) => [i, { foto: q.foto && (q.foto.src == EIG.foto?.src ? 1 : { src: q.foto.src }), hdri: q.hdri && (q.hdri == EIG.hdri ? 1 : q.hdri) }])) }) } : undefined; // lg = wat bij de andere versies van licht en achtergrond hoort, 1 = hetzelfde als nu
 async function eigenFoto(f) { // je eigen foto als achtergrond, verkleind tot wat een scherm en een A4 nodig hebben
   let im; try { im = await bestandBeeld(f) } catch { return meld('Deze foto kan ik niet openen. Kies een PNG, JPG of WebP.') }
   const k = Math.min(1, 2400 / Math.max(im.width, im.height)), c = opDoek(im, Math.max(1, Math.round(im.width * k)), Math.max(1, Math.round(im.height * k))); EIG = { ...EIG, foto: { src: alsTekst(c), im: c } }; plaatNr++; naarPlaat();

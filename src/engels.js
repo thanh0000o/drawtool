@@ -2342,6 +2342,18 @@ Porselein|Porcelain
 Jadeglas|Jade glass
 Houding|Pose
 Zelf gezet|Your own pose
+Echt licht|Real light
+Kneed rekent uit waar het licht botst en welke kleur het meeneemt. Je ziet het zodra je even niets beweegt.|Kneed works out where the light bounces and which color it picks up. You see it as soon as you stop moving for a moment.
+Deze browser kan dit niet rekenen.|This browser cannot calculate this.
+Lichtinval|Light pattern
+Lamellen|Blinds
+Bundel|Beam
+Weerkaatst licht|Bounced light
+Nog een versie, om te vergelijken|Another version, to compare
+Toon deze versie|Show this version
+Tik om te tonen, dubbeltik voor een andere naam|Tap to show, double tap to rename
+Meer dan acht versies past niet.|More than eight versions do not fit.
+Dit is een kopie. Verander het licht of de achtergrond en vergelijk met de oogjes.|This is a copy. Change the light or the background and compare with the eyes.
 Hoofd|Head
 Borst|Chest
 Heupen|Hips
@@ -2410,7 +2422,7 @@ Haal dit sterretje weg|Remove this sparkle
 const EN_R = [ // teksten met een getal of naam erin
   [/^(\d+ × \d+) pixels, op papier (.+) cm$/, (a, b) => `${a} pixels, ${b.replace(/,/g, '.')} cm on paper`], [/^(\d+ × \d+) pixels, (\d+) seconden$/, (a, b) => `${a} pixels, ${b} seconds`], [/^Bezig: (\d+)%$/, a => `Working: ${a}%`],
   [/^En nog (\d+) lijnen\. Tik ze aan op je tekening\.$/, a => `And ${a} more lines. Tap them on your drawing.`], [/^(\d+) lijnen gekozen$/, a => a + ' lines selected'], [/^(\d+) vormen gekozen\. Bij Snij uit en Overlap telt welke vorm bovenaan ligt\.$/, a => a + ' shapes selected. For Cut out and Overlap it matters which shape is on top.'], [/^(\d+) dingen gekozen\. Sleep ze samen, of trek aan een hoek\.$/, a => a + ' things selected. Drag them together, or pull a corner.'], [/^(\d+) del?en$/, a => a + ' parts'], [/^(\d+) deel$/, a => a + ' part'], [/^Laag (\d+)$/i, a => 'Layer ' + a], [/^Licht (\d+)$/, a => 'Light ' + a], [/^Meer dan (\d+) sterretjes kan niet\.$/, a => `You can place up to ${a} sparkles.`], [/^Groep (\d+)$/i, a => 'Group ' + a], [/^Figuur (\d+)$/i, a => 'Figure ' + a], [/^(.+) staat opzij\.$/, a => (naarEN(a) || a) + ' is set aside.'], [/^Kleur (#\w+)$/, a => 'Color ' + a], [/^Achtergrond (#\w+)$/, a => 'Background ' + a], [/^(Smelt|Erop|Groef|Gat): (.+)$/, (a, b) => naarEN(a) + ': ' + naarEN(b)], [/^(.+) (Shift strijkt glad\.|Sleep naast je vorm om te draaien\.|Sleep ernaast om te draaien\.)$/, (a, b) => naarEN(a) + ' ' + naarEN(b)], [/^(.+), (?:dikte|grootte) ([\d.]+?)(?:(, |\. )(.+))?$/, (a, b, c, d) => (naarEN(a) ?? a) + ', size ' + b + (d ? c + (naarEN(d) ?? d) : '')], [/^(?:Dikte|Grootte) ([\d.]+)$/i, a => 'Size ' + a], [/^spiegel (.+)$/, a => 'mirror ' + naarEN(a)],
-  [/^([\d.]+) vlakken$/, a => a.replace(/\./g, ',') + ' faces'], [/^(\d+) keer$/, a => a + ' times'], [/^Houding (\d+)$/, a => 'Pose ' + a], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
+  [/^([\d.]+) vlakken$/, a => a.replace(/\./g, ',') + ' faces'], [/^(\d+) keer$/, a => a + ' times'], [/^Houding (\d+)$/, a => 'Pose ' + a], [/^Versie (\d+)$/, a => 'Version ' + a], [/^Teken op deze kant: (.+)$/, a => 'Draw on this side: ' + naarEN(a)], [/^Klik nog eens voor (.+)$/, a => 'Click again for ' + naarEN(a)], [/^Andersom: (.+)$/, a => 'Reverse: ' + naarEN(a)], [/^Past bij (.+)$/, a => 'Goes with ' + naarEN(a)], [/^Bewaard: (.+)$/, a => 'Saved: ' + a],
   [/^Ik leg (\d+) keer (.+) voor je klaar\.$/, (n, a) => 'Placing ' + n + ' times ' + naarEN(a) + '.'], [/^Ik maak dit voor je: (.+)\.$/, a => 'Making this for you: ' + naarEN(a) + '.'], [/^(.+)\. Rechtsklik om te verwijderen$/, a => a + '. Right-click to remove'], [/^(\d+) lettertypes toegevoegd\.$/, a => a + ' fonts added.'], [/^(.+) kan ik niet lezen\. Kies een ttf, otf, woff of woff2\.$/, a => 'I cannot read ' + a + '. Choose a ttf, otf, woff or woff2.'],
   [/^Het lettertype (.+) staat niet op dit toestel\. Pas je het woord aan, dan verandert de vorm\.$/, a => `The font ${a} is not on this device. If you edit the word, its shape changes.`], [/^Je tekening is al echt 3D: (.+) (?:deel|delen) en (.+) vierhoeken, met kleuren en materialen\.$/, (a, b) => `Your drawing is already real 3D: ${a} part${a == 1 ? '' : 's'} and ${b.replace(/\./g, ',')} quads, with colors and materials.`],
   [/^Let op: je tekening bestaat uit (\d+) stukken die elkaar niet raken\. Die komen ook los uit de printer\.$/, a => `Note: your drawing has ${a} pieces that do not touch. They will come out of the printer separately.`], [/^Maat: (.+)$/, a => 'Size: ' + a.replace(/,/g, '.')],

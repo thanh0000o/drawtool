@@ -9,7 +9,7 @@ const TABS = {
   schik: { Aanpassen: 'regel oogstreep gloeien deel warpd', Kleur: 'pen kleur streek creatief oppervlak', Combineer: 'samen vast herhaal', Vel: 'spiegel detail licht' },
   kneed: { Gereedschap: 'gerei', Vel: 'spiegel detail licht' },
   kleur: { Verf: 'verfin pen kleur streek', Materiaal: 'laagmat', Vel: 'spiegel' },
-  decor: { Licht: 'hdri fijnlicht', Achtergrond: 'achtergrond camera', Look: 'look korrel materiaal', Effecten: 'fx ster' },
+  decor: { Licht: 'echt inval hdri fijnlicht', Achtergrond: 'achtergrond camera', Look: 'look korrel materiaal', Effecten: 'fx ster' },
 };
 // <scherm>
 const VAKKEN = $$('#paneel>[data-k]'), tabM = () => T.verf && T.modus == 'teken' ? 'kleur' : T.modus, tabVan = k => Object.keys(TABS[tabM()] || {}).find(n => TABS[tabM()][n].split(' ').includes(k)), TAB = LS.get('tabs', {});

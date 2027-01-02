@@ -43,6 +43,8 @@ Alles van de stap Licht staat in `decorK` (de achtergrondkleur) en `DL` (de rest
 
 In het lagenpaneel krijgt elk van die dingen een rij (`src/sfeer.js`). Zet je er een uit, dan gaat haar instelling naar `DL.uit` en staat het gewone in de plaats. De rest van de code hoeft dus niet te weten dat er iets uit staat.
 
+Van licht en achtergrond kun je meerdere versies hebben, om te vergelijken. De versie die je ziet staat gewoon in `DL`. De andere bewaren hun stand in `LGN`, en hun eigen foto of HDRI in `EIG.lg`. Tonen is dus hetzelfde als een tekening openen: `neemDecor` met die stand.
+
 Een look is `DL.w`, de waarden waar ze naartoe wil. Wat je ziet is `DL.r`: gewoon plus het verschil keer `DL.hoe`. Elke look in `LOOK` noemt ook de schuiven die erbij horen.
 
 ## Terug en opnieuw
@@ -97,6 +99,7 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `src/houding.js` | de lijst met houdingen en het paneel van de stap Houding om er een te kiezen |
 | `src/houdpunt.js` | de punten waaraan je zelf trekt, alleen in de stap Houding, de snelle kopie die meteen meebuigt, en je eigen houdingen |
 | `src/ster.js` | sterretjes die je zelf zet |
+| `src/straal.js` | echt licht: een blok met afstanden uit je tekening (processor, op de achtergrond), en daar stralen doorheen (videokaart, als je stilzit) |
 | `src/mijnlicht.js` | je eigen licht bewaren en weer kiezen |
 | `src/vervorm.js` | het rekenwerk achter het kneden |
 | `tools/proef.py` | opent Kneed op je eigen computer en bewaart elke tekening ook in de map `kopie` |

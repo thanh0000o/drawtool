@@ -34,7 +34,7 @@ else if(ty==4){float h=dot(q,d)-b.w;if(h>0.){s=min(1.,s*kT(2,i).x);q-=d*h*s;m=no
 else if(ty==6){float l=length(d);vec3 e=d/max(l,1e-6);float h=dot(e,q-c);m=kH(m,e,l*(s*e+h*g));q+=e*l*h*s;}}
 m=normalize(m);no=A.xyz*m.x+B.xyz*m.y+C.xyz*m.z;w=A.xyz*(q.x+A.w)+B.xyz*(q.y+B.w)+C.xyz*(q.z+C.w);}}
 p=w-modelMatrix[3].xyz;}`;
-const kstof = stof.clone(); kstof.onBeforeCompile = s => { stof.onBeforeCompile(s); s.uniforms.uKn = { value: 1 } }; stof.customProgramCacheKey = () => 'kneed'; volg(kstof); // zelfde materiaal en zelfde programma op de videokaart, alleen staat het vervormen hier aan
+const kstof = stof.clone(); kstof.onBeforeCompile = s => { stof.onBeforeCompile(s); s.uniforms.uKn = { value: 1 } }; stof.customProgramCacheKey = () => mpKey(KLN.nu); volg(kstof); // zelfde materiaal en zelfde programma op de videokaart, alleen staat het vervormen hier aan
 function kneedToon() {
   const aan = T.modus == 'kneed' || KR.length, G = KR[0];
   pfRijen(); if (!vorst) for (const p of delen) { const g = deelG.get(p.id); if (g) kleed(g, p.laag, aan && (!G || p.laag == G.laag)) }

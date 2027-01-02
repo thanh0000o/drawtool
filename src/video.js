@@ -22,6 +22,7 @@ function vidVoor() { // het voorbeeld: kleine beelden, één per keer gemaakt, e
 async function vidMaak() {
   if (VID.bezig) return; const [width, height] = VMAAT[VID.f], N = $('vsec').value * VFPS, cfg = { width, height, framerate: VFPS, bitrate: 16e6, avc: { format: 'avc' } }, M = [], knop = $('xvid'), tekst = knop.textContent; let codec, soort, fout, E; VID.bezig = true; knop.disabled = true; $('vstop').hidden = false;
   try {
+    await elKlaar();
     if (window.VideoEncoder) for (const c of ['avc1.42e033', 'avc1.42e02a', 'avc1.42e028', 'avc1.4d0028', 'avc1.640028']) if ((await VideoEncoder.isConfigSupported({ ...cfg, codec: c }).catch(() => 0)).supported) { codec = c; break } if (!codec) return meld('Deze browser kan geen video maken. Open Kneed in Chrome, Edge of Safari.');
     E = new VideoEncoder({ output: (c, m) => { const d = new Uint8Array(c.byteLength), s = m?.decoderConfig?.description; c.copyTo(d); M.push({ d, key: c.type == 'key' }); if (s) soort ??= s.buffer ? new Uint8Array(s.buffer, s.byteOffset, s.byteLength).slice() : new Uint8Array(s.slice(0)) }, error: e => fout = e }); E.configure({ ...cfg, codec });
     const adem = () => new Promise(r => { const m = new MessageChannel; m.port1.onmessage = r; m.port2.postMessage(0) }), b = SH || shNu(), vast = vidVak(b, width, height); // geen setTimeout: die staat bijna stil als je even een ander tabblad opent
