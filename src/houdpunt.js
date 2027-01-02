@@ -1,8 +1,8 @@
 // ---------- punten op je figuur: trek aan een hand, een voet of het hoofd ----------
-// Zolang de tab Houding open staat, zie je de botten van je figuur met punten erop. Slepen toont meteen een snelle kopie die meebuigt, en bij het loslaten rekent de werker het netjes uit.
-const HP = { f: null, sig: '', nr: 0, sleep: null, wijs: null, tik: null, M: null }; // f = het figuur: zijn rechte lijnen, zijn houding en waar de punten zitten. M = de netten die nu meebuigen
+// Zolang de stap Houding open staat, zie je de botten van je figuur met punten erop. Slepen toont meteen een snelle kopie die meebuigt, en bij het loslaten rekent de werker het netjes uit.
+const HP = { wie: null, f: null, sig: '', nr: 0, sleep: null, wijs: null, tik: null, M: null }; // wie = het figuur dat je in de stap Houding aantikte. f = het figuur: zijn rechte lijnen, zijn houding en waar de punten zitten. M = de netten die nu meebuigen
 const HPN = { neus: 'Hoofd', borst: 'Borst', heup: 'Heupen', hand: 'Hand', elleboog: 'Elleboog', voet: 'Voet', knie: 'Knie' }, hpNaam = p => HPN[p.replace(/-?1$/, '')], hpGroot = p => /neus|hand|voet/.test(p);
-const hpAan = () => klaar && !$('houdvak').hidden && !$('houdvak').classList.contains('tabuit');
+const hpAan = () => klaar && T.modus == 'houding' && !$('houdvak').hidden;
 function hpUI() {
   if (!hpAan()) { HP.sig = ''; HP.f = null; if (HP.sleep) hpStop(); return hpTeken() } if (HBEZIG || HP.sleep) return; const { een, hd } = kitFig(), sig = JSON.stringify([een.vs, hd || 0, zichtbaar().map(p => p.id), werk.n]); if (sig == HP.sig) return hpTeken(); HP.sig = sig; const nr = ++HP.nr, H = houdVraag(een.vs, hd);
   vraag('geraamte', { H }).then(d => { if (nr != HP.nr || !hpAan()) return; if (!d) { HP.f = null; return hpTeken() } const z = houdZ(hd) || {}, h = hd || {}; HP.f = { vs: een.vs, ...d, z, hd: h, st: zetOp(d.E, z, h, HSOORT) }; HP.f.net = HP.f.st; HP.M = null; hpTeken() });
@@ -21,8 +21,11 @@ const hpDoel = e => { const s = HP.sleep, D = kijk3(), q = plek(e); return { T: 
 function hpPak(e) { // geeft waar als je een punt vastpakt
   const punt = hpBij(e); if (!punt) return false; const f = HP.f, w = stP(f.G0, houdPunten(f.st)[punt]); HP.sleep = { wijzer: e.pointerId, punt, x: e.clientX, y: e.clientY, w, af: [0, 0, 0], van: { st: f.st, ...losHouding(f.st, f.z, f.hd) } }; const T = hpDoel(e).T, p = houdPunten(f.st)[punt]; HP.sleep.af = p.map((v, i) => v - T[i]); hpTeken(); return true;
 }
+function hpTik(e) { // tik op een ander figuur, dan krijgt dat de punten
+  const q = plek(e), p = doel3 > .5 ? delen.find(p => p.id == raak3(kijk3(), ...q)?.deel) : deelOp(q), r = p && lijnenIn(p).find(r => KITS[r.nm] && r.vs != null); if (r && r.vs != kitFig().een?.vs) { HP.wie = r.vs; hernieuw() }
+}
 function hpTrek(e) {
-  const s = HP.sleep, f = HP.f; if (!s.los && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 4) return; if (!s.los && gekozen()) { laatLos(); hernieuw() } s.los = true; s.e = { clientX: e.clientX, clientY: e.clientY }; if (s.wacht) return; s.wacht = requestAnimationFrame(() => { s.wacht = 0; if (HP.sleep != s) return; hpReken(s, f) }); // hoogstens één keer per beeld
+  const s = HP.sleep, f = HP.f; if (!s.los && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 4) return; s.los = true; s.e = { clientX: e.clientX, clientY: e.clientY }; if (s.wacht) return; s.wacht = requestAnimationFrame(() => { s.wacht = 0; if (HP.sleep != s) return; hpReken(s, f) }); // hoogstens één keer per beeld
 }
 function hpReken(s, f) { const { T, N } = hpDoel(s.e), n = trekHouding(s.van, s.punt, T, N); f.z = n.z; f.hd = n.hd; f.st = zetOp(f.E, n.z, n.hd, HSOORT); hpBuig(); hpTeken() }
 function hpLos(e) {

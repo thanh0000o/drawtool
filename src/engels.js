@@ -1300,7 +1300,13 @@ Strak|Clean
 Wat verandert er|What changes
 Kneden: duw en trek aan je vorm (K)|Sculpt: push and pull your shape (K)
 Inkleuren (P)|Color it in (P)
-Klaar? Ga inkleuren|Done? Go color it in
+In je tekening zit nog klei zonder kleur.|Your drawing still has clay without color.
+Eigen kleuren terug|Bring back own colors
+Alles krijgt de kleur en het materiaal van zijn penseel of asset|Everything gets the color and material of its brush or asset
+Zelf inkleuren|Color it myself
+Dubbeltik zet het terug.|Double-tap puts it back.
+Een houding werkt op een figuur met armen of benen. Kies er eerst een bij Personages.|A pose works on a figure with arms or legs. Pick one under Characters first.
+Kies een figuur|Pick a figure
 Alleen kleur|Color only
 Ook materiaal|Material too
 Het materiaal blijft.|The material stays.
@@ -2209,6 +2215,9 @@ Hoe ver ze hangen|Droop
 Aantal|Number
 Lepel|Spoon
 Kom|Bowl
+Takjes|Twigs
+Bovenrand|Rim
+Eitjes|Eggs
 Helm|Helmet
 Vizier|Visor
 Sleuven|Slits
@@ -2340,7 +2349,7 @@ Hand|Hand
 Elleboog|Elbow
 Voet|Foot
 Knie|Knee
-Kies een houding, of trek zelf aan de punten op je figuur. Dubbeltik zet een punt terug.|Pick a pose, or pull the points on your figure. Double-tap a point to put it back.
+Kies een houding, of trek zelf aan de punten op je figuur. Dubbeltik zet een punt terug. Heb je meer figuren, tik dan op het figuur dat je wilt.|Pick a pose, or pull the points on your figure. Double-tap a point to put it back. With more figures, tap the one you want.
 Bewaar deze houding|Save this pose
 Je kunt ze daarna op elk figuur gebruiken|You can then use it on any figure
 Naam van deze houding|Name of this pose

@@ -5,7 +5,7 @@
 1. De lijn wordt gladgestreken (`Rustige hand`) en krijgt per punt een dikte, met pendruk als je een pen gebruikt.
 2. Van die lijn maakt de motor een afstandsveld: een fijn 3D-raster dat voor elk punt zegt hoe ver het oppervlak is. Penselen vervormen dat veld.
 3. Streken smelten samen in dat raster. Alleen het geraakte stuk verandert.
-4. Daaruit komt een net van vierhoeken. Elk punt schuift nog precies op het oppervlak. Waar een vorm sterk bolt, zoals bij een dunne vinger, krijgt het net op het scherm vanzelf extra punten (`verfijn`). De export houdt de gewone vierhoeken.
+4. Daaruit komt een net van vierhoeken. Elk punt schuift nog precies op het oppervlak. Waar een vorm sterk bolt, zoals bij een dunne vinger, krijgt het net op het scherm vanzelf extra punten (`verfijn`). De export houdt de gewone vierhoeken. Zitten er kleine stukken in een deel, zoals tanden, dan rekent Kneed dat deel voor het bestand opnieuw uit, twee keer fijner (`netUit` in `src/werker.js`).
 
 Dat rekenwerk gebeurt in een werker op de achtergrond. Het scherm tekent intussen een voorproefje. Elk deel onthoudt uit welke streken het gemaakt is. Verander je later een streek, dan speelt de werker die stappen opnieuw af vanaf dat punt. Zodra je stilzit, stapelt het tot 28 beelden met een licht verschoven lamp, voor zachte schaduwen en gladde randen.
 
@@ -94,8 +94,8 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `src/kijken.js` | de kubus om van kant te wisselen en de spiegellijn die je versleept |
 | `src/materiaal.js` | het materiaal van een laag: twaalf klare materialen en de schuiven |
 | `src/gewricht.js` | het geraamte van een figuur: waar de gewrichten zitten en hoe elke lijn meebuigt. Elke lijn onthoudt hoe ze was toen het figuur recht stond |
-| `src/houding.js` | de lijst met houdingen en het paneel om er een te kiezen |
-| `src/houdpunt.js` | de punten waaraan je zelf trekt, de snelle kopie die meteen meebuigt, en je eigen houdingen |
+| `src/houding.js` | de lijst met houdingen en het paneel van de stap Houding om er een te kiezen |
+| `src/houdpunt.js` | de punten waaraan je zelf trekt, alleen in de stap Houding, de snelle kopie die meteen meebuigt, en je eigen houdingen |
 | `src/ster.js` | sterretjes die je zelf zet |
 | `src/mijnlicht.js` | je eigen licht bewaren en weer kiezen |
 | `src/vervorm.js` | het rekenwerk achter het kneden |
@@ -134,7 +134,7 @@ De werker houdt bij wat je tekent. Wat je instelt staat in `STEL`: een foto van 
 | `test/houdpunt.js` | trekken aan een hand, voet, knie, heup of hoofd: botten blijven even lang, de hand komt waar je trekt en dubbeltik zet hem terug |
 | `test/draai3.js` | draaien in 3D: alles kantelt als één stijf ding, en terugdraaien komt precies uit |
 | `test/stof.js` | een ander materiaal in één tik, en je eigen kleuren komen terug |
-| `test/raam.js` | kleine stukken zoals tanden krijgen hun eigen fijne net, zonder kier met de rest |
+| `test/raam.js` | kleine stukken zoals tanden krijgen hun eigen fijne net, zonder kier met de rest, ook in een 3D-bestand en ook als je erop verft |
 | `test/studio.js` | elke studio heeft een kleur en geldige schuiven |
 | `test/beeldlook.js` | de punten van een look zijn op je bewaarde beeld even groot als op het scherm |
 | `test/huid.js` | een streek rond een bol is overal even dik, verf laat de vorm met rust, een vorm vastzetten, klei en Vul |
